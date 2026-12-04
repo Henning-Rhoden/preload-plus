@@ -1,4 +1,4 @@
-/* Preload+ – Hintergrund-Worker (v1.7.2)
+/* Preload+ – Hintergrund-Worker (v1.8.0)
  *
  * Kümmert sich um die Tastenkürzel und das Badge am Toolbar-Symbol.
  * Es werden keine Inhalte gelesen oder gespeichert; der Worker reicht nur
@@ -10,18 +10,28 @@ const BADGE_COLOR = '#e11d2e';
 // Der Punkt soll auch bei sehr kurzen Sprüngen wahrnehmbar bleiben.
 const BADGE_LINGER_MS = 1200;
 
+// Ein Tab kann einen Sprung laufen haben, ein anderer nicht. Der Punkt am
+// Symbol bleibt, solange irgendein Tab beschäftigt ist.
+const busyTabs = new Set();
 let clearTimer = null;
 
-function setBusyBadge(busy) {
+function updateBadge() {
   clearTimeout(clearTimer);
   clearTimer = null;
-  if (busy) {
+  if (busyTabs.size > 0) {
     chrome.action.setBadgeText({ text: '•' });
     return;
   }
   clearTimer = setTimeout(() => {
     chrome.action.setBadgeText({ text: '' });
   }, BADGE_LINGER_MS);
+}
+
+function setTabBusy(tabId, busy) {
+  if (tabId === undefined || tabId === null) return;
+  if (busy) busyTabs.add(tabId);
+  else busyTabs.delete(tabId);
+  updateBadge();
 }
 
 async function toggleEnabled() {
@@ -43,16 +53,27 @@ chrome.action.setBadgeText({ text: '' });
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.action.setBadgeBackgroundColor({ color: BADGE_COLOR });
-  setBusyBadge(false);
+  busyTabs.clear();
+  updateBadge();
 });
 
 chrome.runtime.onStartup.addListener(() => {
-  setBusyBadge(false);
+  busyTabs.clear();
+  updateBadge();
 });
 
-chrome.runtime.onMessage.addListener((msg) => {
+chrome.runtime.onMessage.addListener((msg, sender) => {
   if (!msg || msg.type !== 'badge') return;
-  setBusyBadge(Boolean(msg.busy));
+  setTabBusy(sender && sender.tab ? sender.tab.id : undefined, Boolean(msg.busy));
+});
+
+// Geschlossene oder neu geladene Tabs dürfen keinen hängenden Punkt hinterlassen.
+chrome.tabs.onRemoved.addListener((tabId) => {
+  if (busyTabs.delete(tabId)) updateBadge();
+});
+
+chrome.tabs.onUpdated.addListener((tabId, info) => {
+  if (info && info.status === 'loading' && busyTabs.delete(tabId)) updateBadge();
 });
 
 chrome.commands.onCommand.addListener((command) => {

@@ -7,7 +7,7 @@ dazu bringt, deutlich mehr als die üblichen 10–25 Sekunden vorzuladen. Sie nu
 kurze, vorsichtige Sprünge, eine adaptive Sprungweite und ein Freeze-Frame-Overlay
 – ohne Downloads, ohne externe Server, ohne Telemetrie.
 
-`Version 1.7.2` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
+`Version 1.8.0` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
 
 **Deutsch** · **[English](README.md)**
 
@@ -27,7 +27,10 @@ vorhandenen Player nur dazu, mehr von dem zu laden, was ohnehin gestreamt wird.
 
 - **Automatisches Vorladen** bis zum einstellbaren Zielpuffer
 - **Puffer auffüllen mit einem Klick** – pausiert ein laufendes Video, lädt im
-  Pausenzustand nach und spielt automatisch weiter, ohne sichtbaren Sprung
+  Pausenzustand nach und spielt automatisch weiter, ohne sichtbaren Sprung;
+  das Popup meldet „Puffer voll“ oder einen teilweise gefüllten Puffer
+- **Badge pro Tab** – der Punkt bleibt nur, solange der zugehörige Tab arbeitet;
+  Schließen oder Neuladen des Tabs räumt ihn auf
 - **Kein Ruckler beim Abspielen** – standardmäßig wird nur bei pausiertem Video
   gesprungen
 - **Adaptive Sprungweite**, die den tatsächlichen Zugewinn misst und sich selbst
@@ -79,20 +82,23 @@ angezeigt wird; die ferne Pufferposition blitzt dabei nicht auf.
    (die ZIP vorher entpacken).
 4. Eine YouTube-Watch-Seite öffnen und auf das Symbol in der Toolbar klicken.
 
+Nach Änderungen am Quellcode: Erweiterung auf der Erweiterungsseite neu laden und
+den YouTube-Tab aktualisieren.
+
 ## Chrome Web Store
 
 Das Store-Paket (Listing, Privacy-Policy, Screenshots, Promo-Tile) liegt in
 `store/`. Bis das Listing live ist, die Erweiterung wie oben entpackt laden.
-
-Nach Änderungen am Quellcode: Erweiterung auf der Erweiterungsseite neu laden und
-den YouTube-Tab aktualisieren.
 
 ## Bedienung
 
 Das Popup zeigt den Puffer voraus, das Ziel, die insgesamt geladene Menge und
 einen Fortschrittsbalken. **Puffer auffüllen** pausiert ein laufendes Video, lädt
 im Pausenzustand nach und spielt automatisch weiter – der Puffer wächst ohne
-sichtbaren Sprung. Der Button ist nur auf echten Watch-Seiten aktiv. Darunter
+sichtbaren Sprung. Ist das Ziel bereits gepuffert, heißt der Button **Puffer
+voll**; Livestreams, Shorts, Werbung und Videos unter zwei Minuten zeigen einen
+kurzen Hinweis. Erreicht ein Fülllauf in 60 Sekunden nur einen Teil des Ziels,
+meldet das Popup das. Der Button ist nur auf echten Watch-Seiten aktiv. Darunter
 zeigt ein kleiner Diagnoseblock die aktuelle Sprungweite, ob der Player erkannt
 wurde, warum gerade nicht vorgeladen wird und das Ergebnis des letzten Sprungs.
 Die Fußzeile führt zu den Einstellungen und zur Über-Seite.
@@ -100,7 +106,8 @@ Die Fußzeile führt zu den Einstellungen und zur Über-Seite.
 Tastenkürzel: **Alt+Shift+S** schaltet die Erweiterung um, **Alt+Shift+F** füllt
 den Puffer. Beide lassen sich unter `brave://extensions/shortcuts` bzw.
 `chrome://extensions/shortcuts` ändern. Ein Punkt am Toolbar-Symbol zeigt,
-während ein Sprung läuft.
+während ein Sprung läuft; er gehört zu den Tabs, ein zweiter YouTube-Tab kann ihn
+nicht vorzeitig löschen.
 
 Einstellungen gelten sofort für offene YouTube-Tabs. Die Optionsseite schreibt
 geklemmte Werte sichtbar zurück, bietet **Auf Standard zurücksetzen** und kopiert
@@ -160,6 +167,10 @@ deutlich mehr wird vom Browser wieder verworfen.
   Hintergrund-Tabs. Das Vorladen pausiert praktisch, sobald der YouTube-Tab nicht
   sichtbar ist. Die Option *Auch bei unsichtbarem Video vorladen* hebt das auf,
   dann können Sprünge aber verspätet kommen oder hängen bleiben.
+- **Kurze Stille beim Hintergrund-Vorladen:** Mit *Auch bei unsichtbarem Video
+  vorladen* wird ein weggescrolltes, aber hörbares Video für die Dauer eines
+  Sprungs stummgeschaltet (bis 1,2 s). Das ist Absicht – es verhindert hörbare
+  Aussetzer.
 - **Nicht betroffen:** Werbung, Livestreams, Shorts und Videos unter zwei Minuten
   werden übersprungen.
 - **Kein Offline-Speicher:** Es wird nichts dauerhaft gespeichert; nach einem
@@ -236,6 +247,7 @@ i18n.js              Automatische Spracherkennung
 _locales/            Deutsche und englische UI-Texte
 icons/               16 / 32 / 48 / 128 px Icons
 tests/               Node-Tests (ohne Abhängigkeiten)
+test/e2e/            Lokale Browsertests (Brave oder Chrome)
 store/               Store-Listing, Checkliste, Screenshots, Promo-Tile
 PRIVACY.md           Datenschutzerklärung für den Store
 package.json         Test- und Prüfskripte
@@ -248,12 +260,17 @@ README.de.md         Deutsche Dokumentation
 ## Entwicklung
 
 ```bash
-npm test        # Unit- und Konsistenztests, ohne Abhängigkeiten
-npm run check   # Syntaxprüfung aller Skripte
+npm test             # Unit- und Konsistenztests, ohne Abhängigkeiten
+npm run check        # Syntaxprüfung aller Skripte
+npm run test:e2e     # Popup, Options und About im echten Browser
 ```
 
-Die Tests prüfen Einstellungs-Validierung, Manifest, Locale-Parität, HTML-IDs
-und Dateiverweise. Ein Build-Schritt existiert nicht.
+Die Node-Tests prüfen Einstellungs-Validierung, Manifest, Locale-Parität,
+HTML-IDs, Dateiverweise und das Badge pro Tab. Die Browsertests rendern die drei
+Seiten und prüfen die neuen Füllzustände; sie brauchen ein lokales Brave oder
+Chrome (Pfad über `BROWSER_PATH`, Standard `brave-browser`).
+`npm run test:e2e:youtube` prüft zusätzlich eine echte Watch-Seite (Netz nötig)
+auf Pufferwachstum und Auto-Resume. Ein Build-Schritt existiert nicht.
 
 ## Datenschutz
 

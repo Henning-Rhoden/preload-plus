@@ -2,6 +2,10 @@
 
 Work through this once, top to bottom. Nothing here needs code changes.
 
+> **TODO before publishing (blocking):** `<REPOSITORY_URL>` and `<PRIVACY_URL>`
+> are still placeholders in `PRIVACY.md`, `store/listing.md` and this file.
+> They must be replaced with reachable URLs; see section 0.
+
 ## 0. Before anything else (5 minutes)
 
 - [ ] Replace `<REPOSITORY_URL>` in `PRIVACY.md` (the contact address
@@ -30,7 +34,7 @@ rm -rf dist && mkdir -p dist/stage
 cp -r manifest.json background.js content.js settings.js i18n.js \
       popup.html popup.js options.html options.js about.html about.js \
       ui.css icons _locales LICENSE.md dist/stage/
-cd dist/stage && zip -r ../preload-plus-1.7.2.zip . && cd ../..
+cd dist/stage && zip -r ../preload-plus-1.8.0.zip . && cd ../..
 rm -rf dist/stage
 ```
 
@@ -38,11 +42,11 @@ Check before uploading:
 
 - [ ] `manifest.json` is at the ZIP root (not inside a folder).
 - [ ] No `store/`, `tests/`, `.git/` or `node_modules/` in the ZIP.
-- [ ] The version in the ZIP matches the listing (`1.7.2`).
+- [ ] The version in the ZIP matches the listing (`1.8.0`).
 
 ## 3. Upload
 
-- [ ] Dashboard → **New item** → upload `dist/preload-plus-1.7.2.zip`.
+- [ ] Dashboard → **New item** → upload `dist/preload-plus-1.8.0.zip`.
 - [ ] Wait for the automatic package validation.
 
 ## 4. Store listing
@@ -79,11 +83,11 @@ The project folder is already a git repository after setup.
 ```bash
 git remote add origin git@github.com:<USER>/preload-plus.git
 git push -u origin main
-git tag -a v1.7.2 -m "Preload+ 1.7.2"
-git push origin v1.7.2
+git tag -a v1.8.0 -m "Preload+ 1.8.0"
+git push origin v1.8.0
 ```
 
-- [ ] Attach `dist/preload-plus-1.7.2.zip` to the GitHub release.
+- [ ] Attach `dist/preload-plus-1.8.0.zip` to the GitHub release.
 - [ ] Replace the "store package is prepared" note in both READMEs with the real
       store link once the listing is live.
 
@@ -103,7 +107,8 @@ git push origin v1.7.2
 - [ ] Watch the first reviews for two recurring themes: data usage and the
       still frame during playback. Both are documented in the listing; if they
       still surprise people, adjust the description, not the code.
-- [ ] Keep the tests running (`npm test`, `npm run check`) before every update.
+- [ ] Keep the tests running (`npm test`, `npm run check`, `npm run test:e2e`)
+      before every update.
 - [ ] Expect YouTube player changes; a broken release can be fixed and pushed as
       a new version within the review window.
 

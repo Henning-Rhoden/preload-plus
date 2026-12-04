@@ -38,6 +38,18 @@
   "filling": {
     "message": "Puffer wird gefüllt …"
   },
+  "fillFull": {
+    "message": "Puffer voll"
+  },
+  "hintFull": {
+    "message": "Zielpuffer erreicht."
+  },
+  "hintNotFillable": {
+    "message": "Livestreams, Kurzvideos und Werbung lassen sich nicht vorladen."
+  },
+  "hintFillPartial": {
+    "message": "Füllen beendet – der Puffer ist nur teilweise gefüllt."
+  },
   "hintPauseOnly": {
     "message": "Während der Wiedergabe wird nicht vorgepuffert. „Puffer auffüllen“ pausiert kurz, füllt nach und spielt weiter."
   },
@@ -330,7 +342,7 @@
     "message": "Keine Telemetrie, keine externen Server, keine Werbung"
   },
   "feature9": {
-    "message": "Puffer auffüllen: pausiert kurz, füllt nach und spielt automatisch weiter"
+    "message": "Puffer auffüllen: pausiert kurz, füllt nach, spielt weiter – inklusive Status „Puffer voll“"
   },
   "feature10": {
     "message": "Diagnose im Popup: Player, Status, letzter Sprung und Sperre"

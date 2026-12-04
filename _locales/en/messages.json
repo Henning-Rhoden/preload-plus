@@ -38,6 +38,18 @@
   "filling": {
     "message": "Filling buffer …"
   },
+  "fillFull": {
+    "message": "Buffer full"
+  },
+  "hintFull": {
+    "message": "Target buffer reached."
+  },
+  "hintNotFillable": {
+    "message": "Live streams, Shorts and ads can't be preloaded."
+  },
+  "hintFillPartial": {
+    "message": "Fill stopped – the buffer is only partly filled."
+  },
   "hintPauseOnly": {
     "message": "Preloading pauses during playback. “Fill buffer” pauses briefly, buffers and continues."
   },
@@ -330,7 +342,7 @@
     "message": "No telemetry, no external servers, no advertising"
   },
   "feature9": {
-    "message": "Fill buffer: pauses briefly, buffers and resumes automatically"
+    "message": "Fill buffer: pauses briefly, buffers, resumes – and reports when the target is reached"
   },
   "feature10": {
     "message": "Diagnostics in the popup: player, status, last hop and lock"

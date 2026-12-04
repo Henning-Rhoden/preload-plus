@@ -1,10 +1,29 @@
 # Changelog
 
+## 1.8.0
+
+- **Puffer-Status im Popup:** Bei erreichtem Ziel heißt der Button „Puffer
+  voll“; Livestreams, Shorts und Werbung werden als nicht vorladbar
+  ausgewiesen, statt ins Leere zu klicken.
+- **Rückmeldung nach dem Füllen:** Erreicht der 60-Sekunden-Lauf nur einen Teil
+  des Zielpuffers, sagt das Popup das jetzt.
+- **Badge pro Tab:** Der Punkt am Symbol bleibt nur, solange der zugehörige Tab
+  arbeitet; geschlossene oder neu geladene Tabs räumen ihn auf.
+- **Overlay:** Das Standbild bleibt bis zu 700 ms stehen, damit auch langsame
+  Decoder das neue Bild zeigen.
+- **Icon:** Das Plus ist jetzt ab 32 px sichtbar, 16 px bleibt beim
+  vereinfachten P.
+- **Barrierefreiheit:** Die Zielpuffer-Warnung wird angesagt, die Kontraste für
+  Einheiten und Autorenkürzel sind angehoben.
+- **Doku und Store:** Screenshots 03/04 enden auf Zeilengrenzen und zeigen den
+  Datensparmodus; README, About und Listing aktualisiert, lokale E2E-Tests
+  ergänzt.
+
 ## 1.7.2
 
 - **Neuer Name:** Aus „YouTube Preload+“ wird **Preload+**. Der Name enthält
   keine fremde Marke mehr; „YouTube“ steht nur noch beschreibend in der Doku.
-- **Neutrales Icon** (ansteigende Pufferbalken statt Play-Button).
+- **Neutrales Icon:** Monogramm „P+“ statt Play-Button; ab 32 px mit Plus.
 - **Store-Paket:** Privacy-Policy, Store-Beschreibung (DE/EN), Screenshots im
   Store-Format, Promo-Tile, Release-ZIP und Upload-Checkliste.
 - Klarstellung in Doku und About: unabhängiges Projekt, nicht mit YouTube oder

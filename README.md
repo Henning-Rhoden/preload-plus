@@ -7,7 +7,7 @@ to buffer well beyond its usual 10–25 seconds. It uses short, careful seeks, a
 adaptive hop size and a freeze-frame overlay – no downloads, no external servers,
 no telemetry.
 
-`Version 1.7.2` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
+`Version 1.8.0` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
 
 **[Deutsch](README.de.md)** · **English**
 
@@ -27,7 +27,10 @@ player to fetch more of what it is already streaming.
 
 - **Automatic preloading** up to a configurable target buffer
 - **Fill buffer in one click** – pauses a playing video, preloads while paused
-  and resumes automatically, without the visible hop
+  and resumes automatically, without the visible hop; the popup reports
+  "Buffer full" or a partial fill
+- **Toolbar badge per tab** – the dot only stays while the tab it belongs to is
+  working; closing or reloading the tab clears it
 - **No stutter during playback** – by default it only hops while the video is
   paused
 - **Adaptive hop size** that measures the actual gain and shrinks itself when a
@@ -79,21 +82,24 @@ distant buffer position never flashes up.
    (or unpack the release zip first).
 4. Open a YouTube watch page and click the toolbar icon.
 
+After changing the source, reload the extension on the extensions page and reload
+the YouTube tab.
+
 ## Chrome Web Store
 
 The store package (listing, privacy policy, screenshots, promo tile) lives in
 `store/`. Until the listing is live, install the extension unpacked as described
 above.
 
-After changing the source, reload the extension on the extensions page and reload
-the YouTube tab.
-
 ## Usage
 
 The popup shows the forward buffer, the target, the total buffered amount and a
 progress bar. **Fill buffer** pauses a playing video, preloads while paused and
 resumes automatically – the buffer grows without a visible hop. It only works on
-real watch pages. Under the button a small diagnostics block shows the current
+real watch pages. When the target is already buffered the button reads **Buffer
+full**; live streams, Shorts, ads and videos under two minutes show a short hint
+instead. A fill that reaches only part of the target within 60 seconds reports
+that in the popup. Under the button a small diagnostics block shows the current
 hop size, whether the player was detected, why preloading is idle right now and
 the result of the last hop. The footer links to the settings and to the About
 page.
@@ -101,7 +107,7 @@ page.
 Keyboard shortcuts: **Alt+Shift+S** toggles the extension, **Alt+Shift+F** fills
 the buffer. Both can be changed under `brave://extensions/shortcuts` or
 `chrome://extensions/shortcuts`. A dot on the toolbar icon shows while a hop is
-running.
+running; it belongs to the tabs, so a second YouTube tab cannot clear it.
 
 Settings apply immediately to open YouTube tabs. The options page clamps invalid
 values visibly, offers **Reset to defaults**, and can copy the Chromium launch
@@ -158,6 +164,9 @@ more will be discarded by the browser.
   tabs, so preloading effectively pauses when the YouTube tab is not visible.
   The optional *Preload while the video is not visible* setting lifts that, but
   hops may run late or stall.
+- **Short mute when preloading unseen:** with *Preload while the video is not
+  visible* on, a scrolled-away but audible video is muted for the length of a
+  hop (up to 1.2 s). The mute is deliberate – it prevents audible dropouts.
 - **Not affected:** ads, live streams, Shorts and videos shorter than two
   minutes are skipped.
 - **Not offline:** nothing is stored permanently; reloading the tab discards the
@@ -233,6 +242,7 @@ i18n.js              Automatic language handling
 _locales/            German and English UI strings
 icons/               16 / 32 / 48 / 128 px icons
 tests/               Node tests (no dependencies)
+test/e2e/            Local browser tests (Brave or Chrome)
 store/               Store listing, checklist, screenshots, promo tile
 PRIVACY.md           Privacy policy for the store
 package.json         Test and check scripts
@@ -245,12 +255,17 @@ README.de.md         German documentation
 ## Development
 
 ```bash
-npm test        # unit and consistency tests, no dependencies
-npm run check   # syntax check of all scripts
+npm test             # unit and consistency tests, no dependencies
+npm run check        # syntax check of all scripts
+npm run test:e2e     # popup, options and About in a real browser
 ```
 
-The tests cover settings normalisation, the manifest, locale parity, HTML ids
-and file references. There is no build step.
+The Node tests cover settings normalisation, the manifest, locale parity, HTML
+ids, file references and the per-tab badge. The browser tests render the three
+pages and check the new fill states; they need a local Brave or Chrome (path in
+`BROWSER_PATH`, default `brave-browser`). `npm run test:e2e:youtube` additionally
+checks a real watch page (network required) for buffer growth and auto-resume.
+There is no build step.
 
 ## Privacy
 

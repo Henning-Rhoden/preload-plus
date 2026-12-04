@@ -1,5 +1,5 @@
 /*
- * Preload+ – Content Script (v1.7.2)
+ * Preload+ – Content Script (v1.8.0)
  *
  * Idee: Der YouTube-Player lädt über DASH nur einen kleinen Puffer vor. Ein
  * Content Script kann diese Zielgröße nicht direkt ändern, aber es kann den
@@ -8,7 +8,7 @@
  * Der bereits geladene Bereich bleibt im SourceBuffer liegen, bis Chromium
  * seine Speichergrenzen erreicht.
  *
- * v1.7.2: Das Standbild bleibt nach dem Rücksprung stehen, bis das neue Bild
+ * Das Standbild bleibt nach dem Rücksprung stehen, bis das neue Bild
  * angezeigt wird – kein kurzes Aufblitzen der fernen Pufferposition mehr.
  */
 (() => {
@@ -28,7 +28,8 @@
   // nur kurz stehen bleiben, auch wenn der Puffer am fernen Punkt noch fehlt.
   const PLAYING_HOLD_MAX_MS = 1200;
   // Nach dem Rücksprung bleibt das Standbild, bis das neue Bild wirklich da ist.
-  const FIRST_FRAME_TIMEOUT_MS = 400;
+  // 700 ms geben auch langsamen Decodern eine Chance; danach wird freigegeben.
+  const FIRST_FRAME_TIMEOUT_MS = 700;
   const HOP_GROWTH_STEP = 0.5;
   // Nach einem Fehlschlag bleibt die Weite kurz klein und wächst danach wieder.
   const HOP_RECOVERY_MS = 90000;
@@ -58,6 +59,8 @@
   // Diagnose für das Popup.
   let lastReason = 'init';
   let lastJumpResult = 'none';
+  // Ergebnis des letzten manuellen Füllens (für das Popup).
+  let lastFill = null;
   // Ob das Video gerade im Viewport liegt (für unsichtbares Vorladen).
   let videoVisible = true;
   let videoObserver = null;
@@ -93,6 +96,11 @@
   });
 
   /* ------------------------------------------------------------------- Video */
+
+  /** Ob sich ein manuelles Füllen für dieses Video lohnt. */
+  function isFillable(v) {
+    return Boolean(v) && Number.isFinite(v.duration) && v.duration >= MIN_VIDEO_SECONDS && !adPlaying();
+  }
 
   function currentVideo() {
     const found =
@@ -518,6 +526,10 @@
       }
     } finally {
       manualRunning = false;
+      lastFill = {
+        result: v.isConnected && bufferedAhead(v) >= settings.targetSeconds ? 'full' : 'partial',
+        at: Date.now()
+      };
       // Nur fortsetzen, wenn der Nutzer nicht selbst eingegriffen hat.
       const touchedByUser = lastUserActionAt > startedAt;
       if (wasPlaying && v.isConnected && v.paused && !touchedByUser) {
@@ -550,7 +562,10 @@
       reason: lastReason,
       lastJump: lastJumpResult,
       videoVisible,
-      dataSaver: dataSaverActive()
+      dataSaver: dataSaverActive(),
+      fillable: isFillable(v),
+      full: Boolean(v) && bufferedAhead(v) >= settings.targetSeconds,
+      lastFill
     };
     if (!v) return { ...base, hasVideo: false };
 
@@ -620,6 +635,7 @@
     hopLockedUntil = 0;
     lastGain = 0;
     lastJumpResult = 'none';
+    lastFill = null;
     lastReason = 'init';
     lastJumpAt = Date.now();
     lastUserActionAt = Date.now();

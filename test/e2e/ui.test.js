@@ -1,0 +1,113 @@
+'use strict';
+
+/*
+ * Prüft die drei Erweiterungsseiten in einem echten Browser:
+ * neue Füllzustände, Warnungs-Live-Region, Laden der Icons, keine Fehler.
+ */
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { browserPath, launch } = require('./helpers');
+
+const binary = browserPath();
+const skip = !binary
+  ? 'Kein Brave/Chrome gefunden (BROWSER_PATH setzen)'
+  : typeof WebSocket === 'undefined'
+    ? 'Node 22 oder neuer nötig (WebSocket)'
+    : false;
+
+const BASE = {
+  onWatchPage: true,
+  enabled: true,
+  targetSeconds: 240,
+  jumpInProgress: false,
+  manualPreload: false,
+  effectiveHop: 3,
+  hopLocked: false,
+  reason: 'interval',
+  lastJump: 'ok',
+  videoVisible: true,
+  dataSaver: false,
+  hasVideo: true,
+  paused: true,
+  currentTime: 120,
+  duration: 634,
+  bufferedAhead: 186,
+  bufferedTotal: 214,
+  fillable: true,
+  full: false,
+  lastFill: null
+};
+
+const render = (status) =>
+  `(async () => {
+    await globalThis.I18N.ready;
+    render(${JSON.stringify(status)});
+    return {
+      label: document.getElementById('fill-label').textContent,
+      disabled: document.getElementById('fill').disabled,
+      hint: document.getElementById('hint').hidden ? '' : document.getElementById('hint').textContent
+    };
+  })()`;
+
+test('Popup zeigt Puffer-voll-, Teilfüll- und Nicht-vorladbar-Zustand', { skip }, async (t) => {
+  const ctx = await launch();
+  t.after(() => ctx.close());
+
+  const options = await ctx.newPage(`chrome-extension://${ctx.extId}/options.html`);
+  await options.evaluate("chrome.storage.sync.set({ language: 'de' })");
+  await options.close();
+
+  const popup = await ctx.newPage(`chrome-extension://${ctx.extId}/popup.html`);
+
+  const idle = await popup.evaluate(render(BASE));
+  assert.equal(idle.label, 'Puffer auffüllen');
+  assert.equal(idle.disabled, false);
+
+  const full = await popup.evaluate(render({ ...BASE, bufferedAhead: 240, full: true }));
+  assert.equal(full.label, 'Puffer voll');
+  assert.equal(full.disabled, true);
+  assert.match(full.hint, /Zielpuffer erreicht/);
+
+  const partial = await popup.evaluate(
+    render({ ...BASE, lastFill: { result: 'partial', at: Date.now() } })
+  );
+  assert.match(partial.hint, /nur teilweise/);
+
+  const live = await popup.evaluate(render({ ...BASE, duration: 0, fillable: false }));
+  assert.equal(live.disabled, true);
+  assert.match(live.hint, /Livestreams/);
+
+  assert.deepEqual(popup.errors, [], 'keine Konsolenfehler im Popup');
+  await popup.close();
+});
+
+test('Options-Warnung ist Live-Region und erscheint bei großem Ziel', { skip }, async (t) => {
+  const ctx = await launch();
+  t.after(() => ctx.close());
+
+  const page = await ctx.newPage(`chrome-extension://${ctx.extId}/options.html`);
+  const attrs = await page.evaluate(
+    "(() => { const w = document.getElementById('target-warning'); const i = document.getElementById('targetMinutes'); i.value = '6'; i.dispatchEvent(new Event('input', { bubbles: true })); return { role: w.getAttribute('role'), hidden: w.hidden }; })()"
+  );
+  assert.equal(attrs.role, 'status');
+  assert.equal(attrs.hidden, false);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('About-Seite lädt Icons und zeigt Version 1.8.0', { skip }, async (t) => {
+  const ctx = await launch();
+  t.after(() => ctx.close());
+
+  const page = await ctx.newPage(`chrome-extension://${ctx.extId}/about.html`);
+  const info = await page.evaluate(
+    "(() => ({ lang: document.documentElement.lang, badge: document.getElementById('version-badge').textContent, images: [...document.images].map((i) => i.naturalWidth > 0) }))()"
+  );
+  assert.equal(info.lang, 'de');
+  assert.equal(info.badge, '1.8.0');
+  assert.ok(info.images.length >= 2);
+  assert.ok(info.images.every(Boolean), 'alle Icons laden');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});

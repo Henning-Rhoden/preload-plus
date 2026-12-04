@@ -2,6 +2,10 @@
 
 Last updated: 4 December 2026
 
+> **TODO before publishing (blocking):** replace **<REPOSITORY_URL>** in the
+> contact section with the public repository URL. This policy must not be
+> published with the placeholder.
+
 Preload+ is a browser extension that preloads video data on YouTube watch pages.
 This policy explains what it does with data – which is deliberately very little.
 
@@ -20,9 +24,10 @@ stays in the page and is never sent anywhere.
 
 ## What the extension sends
 
-Nothing. It makes no network requests of its own, uses no analytics, no crash
+Nothing. It makes no external network requests, uses no analytics, no crash
 reporting and no remote code. It does not communicate with the developer or any
-third party.
+third party. (Loading the packaged UI strings from the extension folder is
+local and never leaves the browser.)
 
 ## Permissions
 

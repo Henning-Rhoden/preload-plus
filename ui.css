@@ -1,4 +1,4 @@
-/* YouTube Preload+ – gemeinsames UI (v1.6.1)
+/* Preload+ – gemeinsames UI
  * Design-System für popup.html, options.html und about.html.
  */
 
@@ -9,10 +9,11 @@
   --panel: #ffffff;
   --panel-2: #f6f7f9;
   --fg: #17181c;
-  --muted: #6b7280;
+  --muted: #5b6270;
   --line: #e4e7ec;
   --line-strong: #d3d8e0;
   --accent: #e11d2e;
+  --accent-ink: #a80f1c;
   --accent-2: #ff4d5e;
   --accent-soft: rgba(225, 29, 46, 0.08);
   --success: #16a34a;
@@ -35,6 +36,7 @@
     --line: #262c36;
     --line-strong: #353d4a;
     --accent: #ff4d5e;
+    --accent-ink: #ff4d5e;
     --accent-2: #ff7a86;
     --accent-soft: rgba(255, 77, 94, 0.12);
     --success: #4ade80;
@@ -697,7 +699,7 @@ body.popup {
   height: 44px;
   border-radius: 12px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-ink);
   font-size: 15px;
   font-weight: 700;
   flex: none;

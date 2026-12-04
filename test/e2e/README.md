@@ -1,0 +1,57 @@
+# Browser-Tests (lokal)
+
+Die Node-Tests (`npm test`) prüfen Statik, Logik und das Badge. Diese Tests
+prüfen die echte Erweiterung in Brave oder Chrome. Sie brauchen **keine
+npm-Abhängigkeit**: Ein kleiner CDP-Treiber steuert den Browser über Node's
+eingebautes `WebSocket`.
+
+## Voraussetzungen
+
+- Node 22 oder neuer
+- Brave oder Chrome lokal installiert
+- Linux ohne Display: `xvfb-run` verwenden
+- Für den YouTube-Test: Internetzugang
+
+Der Browser wird über `BROWSER_PATH` gesetzt; sonst werden die üblichen Pfade
+(`brave-browser`, `google-chrome`, `chromium`) durchprobiert.
+
+## Befehle
+
+```bash
+npm run test:e2e           # Popup, Options und About (ohne Netzwerk)
+xvfb-run -a npm run test:e2e
+npm run test:e2e:youtube   # echte Watch-Seite, Netzwerk nötig
+YTP_E2E_URL=https://www.youtube.com/watch?v=... npm run test:e2e:youtube
+```
+
+`test:e2e` prüft:
+
+- „Puffer voll“, Teilfüll-Hinweis und „nicht vorladbar“ im Popup
+- `role="status"` und Sichtbarkeit der Zielpuffer-Warnung
+- Laden der Icons und Version 1.8.0 auf der About-Seite
+- keine Konsolenfehler auf den drei Seiten
+
+`test:e2e:youtube` prüft zusätzlich:
+
+- manuelles Füllen vergrößert den Puffer um mindestens 20 s
+- nach dem Füllen läuft die Wiedergabe automatisch weiter (Regression)
+
+## Manueller Leitfaden
+
+Was die Automatik nicht abdeckt, vor einer Veröffentlichung einmal prüfen:
+
+1. **Toolbar-Icon:** 16 px wirkt als P, 32/48 px als P+; auf hellem und dunklem
+   Browser-Theme ansehen.
+2. **Overlay:** Video pausieren, „Puffer auffüllen“ starten, beobachten, ob das
+   Standbild bis zum neuen Frame steht (kein Aufblitzen der fernen Position).
+3. **Auto-Resume:** Nach dem Füllen muss die Wiedergabe ohne zweiten Klick
+   weiterlaufen.
+4. **Zustände:** Ziel auf 1 Minute stellen, Puffer füllen (Button wird „Puffer
+   voll“); Livestream/Short öffnen (Button aus, Hinweis sichtbar).
+5. **Badge:** Zwei YouTube-Tabs öffnen, in einem füllen, Tab schließen – der
+   Punkt darf nicht hängen bleiben.
+6. **Tastenkürzel:** `Alt+Shift+S` und `Alt+Shift+F` auf einer Watch-Seite.
+7. **Sprachen:** Einstellungen → Sprache auf Englisch, Popup und About neu
+   öffnen; alle neuen Texte müssen übersetzt sein.
+8. **Store-Installation:** ZIP in einem frischen Profil installieren (nicht im
+   Entwicklerprofil) und eine Watch-Seite testen.

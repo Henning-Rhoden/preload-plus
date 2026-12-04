@@ -1,7 +1,12 @@
 # Preload+ – Chrome Web Store listing
 
-Copy the blocks below into the Developer Dashboard. Replace `<…>` placeholders
-before publishing.
+Copy the blocks below into the Developer Dashboard.
+
+> **TODO before publishing (blocking):** replace `<REPOSITORY_URL>` (support
+> URL, contact in `PRIVACY.md`) and both `<PRIVACY_URL>` occurrences with the
+> public repository and the hosted privacy policy. The dashboard rejects
+> unreachable URLs, and the placeholders would otherwise appear verbatim in the
+> listing.
 
 ## Common fields
 
@@ -55,6 +60,8 @@ returning to your position.
 WHAT IT DOES
 • Preloads while the video is paused, so you never see a jump
 • “Fill buffer” pauses briefly, preloads and resumes automatically
+• Reports “Buffer full” and partial fills; live streams, Shorts and ads are
+  marked as not fillable
 • Optional preloading while the video is not visible (background tab)
 • Freeze frame and mute during the short hop
 • Diagnostics in the popup: buffer, hop size, status, last hop
@@ -109,6 +116,8 @@ voraus, danach kehrt die Wiedergabe an deine Position zurück.
 WAS ES MACHT
 • Lädt bei pausiertem Video nach – ohne sichtbaren Sprung
 • „Puffer auffüllen“ pausiert kurz, lädt nach und spielt automatisch weiter
+• Meldet „Puffer voll“ und teilweise gefüllte Puffer; Livestreams, Shorts und
+  Werbung sind als nicht auffüllbar gekennzeichnet
 • Optionales Vorladen, wenn das Video nicht sichtbar ist (Hintergrund-Tab)
 • Freeze-Frame und Stummschaltung während des kurzen Sprungs
 • Diagnose im Popup: Puffer, Sprungweite, Status, letzter Sprung
