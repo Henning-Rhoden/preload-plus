@@ -127,12 +127,32 @@ function persist(settings, message) {
 function scheduleSave() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
+    saveTimer = null;
     persist(fromForm());
   }, 400);
 }
 
 chrome.storage.sync.get(DEFAULTS, (stored) => {
   toForm(sanitize(stored));
+});
+
+// Änderungen aus einem anderen Tab (oder über Popup/Tastenkürzel) übernehmen,
+// aber niemals ein Feld überschreiben, in dem gerade getippt wird.
+let editing = false;
+for (const element of document.querySelectorAll('input, select')) {
+  element.addEventListener('focus', () => {
+    editing = true;
+  });
+  element.addEventListener('blur', () => {
+    editing = false;
+  });
+}
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'sync' || editing) return;
+  chrome.storage.sync.get(DEFAULTS, (stored) => {
+    if (!editing) toForm(sanitize(stored));
+  });
 });
 
 for (const element of document.querySelectorAll('input')) {

@@ -51,7 +51,7 @@
     "message": "Fill stopped – the buffer is only partly filled."
   },
   "hintPauseOnly": {
-    "message": "Preloading pauses during playback. “Fill buffer” pauses briefly, buffers and continues."
+    "message": "Preloading is skipped during playback. “Fill buffer” pauses briefly, buffers and continues."
   },
   "playerLabel": {
     "message": "Player"
@@ -165,7 +165,7 @@
     "message": "Extension enabled"
   },
   "enabledDesc": {
-    "message": "Preload automatically on every watch page."
+    "message": "Preload automatically on every watch page. Manual filling still works."
   },
   "targetTitle": {
     "message": "Target buffer"
@@ -201,7 +201,7 @@
     "message": "Freeze frame during the hop"
   },
   "freezeDesc": {
-    "message": "Shows a still frame for the short hop instead of switching to the distant buffer position. It stays until the new frame is there."
+    "message": "Shows a still frame for the short hop instead of switching to the distant buffer position. It stays until the new frame is there, at most 700 ms."
   },
   "pauseOnlyTitle": {
     "message": "Preload only while paused"
@@ -246,7 +246,7 @@
     "message": "Copy flags"
   },
   "limitNote2": {
-    "message": "On Linux, add the flags after <em>Exec=</em> in the <strong>.desktop</strong> file or start the browser from the command line. The limit only applies after a full browser restart. Without these flags, a target buffer of about 3–5 minutes makes sense."
+    "message": "On Linux, add the flags after <em>Exec=</em> in the <strong>.desktop</strong> file or start the browser from the command line; on Windows and macOS, adjust the shortcut or launcher accordingly. The limit only applies after a full browser restart. Without these flags, a target buffer of about 3–5 minutes makes sense."
   },
   "sectionKnowTitle": {
     "message": "Good to know"
@@ -324,7 +324,7 @@
     "message": "Adaptive timing and self-correcting hop size"
   },
   "feature3": {
-    "message": "Freeze frame against visible jumps – held until the new frame arrives"
+    "message": "Freeze frame against visible jumps – held until the new frame arrives (max. 700 ms)"
   },
   "feature4": {
     "message": "Mute during the hop and preloading while paused"
@@ -369,7 +369,7 @@
     "message": "Short and complete."
   },
   "privacyNote": {
-    "message": "The extension processes everything locally that is needed for preloading. Settings are stored through Brave's or Chrome's browser sync. No data is sent to the developer or to third parties."
+    "message": "The extension processes everything locally that is needed for preloading. Settings are stored through Brave's or Chrome's browser sync. No data is sent to the developer or to third parties; there is no analytics and no advertising."
   },
   "toSettings": {
     "message": "Open settings"

@@ -11,12 +11,17 @@
   arbeitet; geschlossene oder neu geladene Tabs räumen ihn auf.
 - **Overlay:** Das Standbild bleibt bis zu 700 ms stehen, damit auch langsame
   Decoder das neue Bild zeigen.
+- **Füllen:** Ein alter Teilfüll-Hinweis verschwindet beim Start eines neuen
+  Laufs. Die Wiedergabe wird erst freigegeben, wenn sie wirklich läuft; der
+  automatische Vorlauf kann sie nicht mehr im Pausen-Moment wieder anhalten.
+- **Einstellungen:** Die Optionsseite übernimmt Änderungen aus einem anderen
+  Tab sofort, ohne ein Feld zu überschreiben, in dem gerade getippt wird.
 - **Icon:** Das Plus ist jetzt ab 32 px sichtbar, 16 px bleibt beim
   vereinfachten P.
 - **Barrierefreiheit:** Die Zielpuffer-Warnung wird angesagt, die Kontraste für
   Einheiten und Autorenkürzel sind angehoben.
-- **Doku und Store:** Screenshots 03/04 enden auf Zeilengrenzen und zeigen den
-  Datensparmodus; README, About und Listing aktualisiert, lokale E2E-Tests
+- **Doku und Store:** Screenshots 03/04 enden auf Zeilengrenzen; 04 zeigt den
+  Datensparmodus. README, About und Listing aktualisiert, lokale E2E-Tests
   ergänzt.
 
 ## 1.7.2

@@ -70,9 +70,10 @@ changed hop setting resets it immediately.
 Because the seek target is the end of the buffer, the player can jump several
 minutes ahead for a few hundred milliseconds. The **freeze-frame** option keeps
 the current frame on screen during that moment, so the user sees a short still
-frame instead of a scene change. The still frame does not disappear until the hop
-back is complete and the new frame at the old position is really rendered – the
-distant buffer position never flashes up.
+frame instead of a scene change. The still frame stays until the hop back is
+complete and the new frame at the old position is rendered – or for at most
+700 ms if a slow decoder needs longer. In normal playback that is enough to keep
+the distant buffer position from flashing up.
 
 ## Installation
 
@@ -122,7 +123,7 @@ extension pages update immediately.
 | Option | Default | Description |
 | --- | --- | --- |
 | Language | Automatic | Follow the browser language, or fix the UI to German or English |
-| Extension enabled | on | Preload automatically on every watch page |
+| Extension enabled | on | Preload automatically on every watch page; manual filling still works |
 | Target buffer | 4 min | How much video should be buffered ahead |
 | Hop past the buffer end | 3 s | Measured to be seamless; halved automatically on gaps or timeouts |
 | Pause between hops | 6 s | Smaller is more aggressive and more noticeable |
@@ -146,8 +147,9 @@ brave-browser --mse-video-buffer-size-limit-mb=512 --mse-audio-buffer-size-limit
 ```
 
 On Linux, add the flags after `Exec=` in the `.desktop` file (preferably a copy
-under `~/.local/share/applications/`) or start the browser from a terminal. The
-limit only applies after a full browser restart.
+under `~/.local/share/applications/`) or start the browser from a terminal. On
+Windows and macOS, add them to the shortcut or launcher you use to start the
+browser. The limit only applies after a full browser restart.
 
 Without these flags, a target buffer of three to five minutes makes sense; much
 more will be discarded by the browser.
@@ -223,7 +225,8 @@ position is actually shown:
 | Playback hop | 2 | −2 to +3 ms | 32–511 ms |
 
 The still frame therefore stays until the new frame arrives (the deviation is in
-the millisecond range, essentially callback ordering). Before 1.7.1 it was
+the millisecond range, essentially callback ordering), or at most 700 ms if the
+decoder is slower. Before 1.7.1 it was
 removed directly after the seek back – measured roughly 180–500 ms too early,
 with the distant buffer position visible during that time.
 

@@ -7,7 +7,8 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { browserPath, launch } = require('./helpers');
+const { browserPath, launch, waitFor } = require('./helpers');
+const { version } = require('../../manifest.json');
 
 const binary = browserPath();
 const skip = !binary
@@ -74,6 +75,18 @@ test('Popup zeigt Puffer-voll-, Teilfüll- und Nicht-vorladbar-Zustand', { skip 
   );
   assert.match(partial.hint, /nur teilweise/);
 
+  // Ein alter Teilfüll-Hinweis darf während eines neuen Laufs nicht erscheinen.
+  const busyPartial = await popup.evaluate(
+    render({
+      ...BASE,
+      manualPreload: true,
+      reason: 'busy',
+      lastFill: { result: 'partial', at: Date.now() }
+    })
+  );
+  assert.equal(busyPartial.label, 'Puffer wird gefüllt …');
+  assert.doesNotMatch(busyPartial.hint, /teilweise/);
+
   const live = await popup.evaluate(render({ ...BASE, duration: 0, fillable: false }));
   assert.equal(live.disabled, true);
   assert.match(live.hint, /Livestreams/);
@@ -96,18 +109,46 @@ test('Options-Warnung ist Live-Region und erscheint bei großem Ziel', { skip },
   await page.close();
 });
 
-test('About-Seite lädt Icons und zeigt Version 1.8.0', { skip }, async (t) => {
+test('About-Seite lädt Icons und zeigt die Manifest-Version', { skip }, async (t) => {
   const ctx = await launch();
   t.after(() => ctx.close());
+
+  const options = await ctx.newPage(`chrome-extension://${ctx.extId}/options.html`);
+  await options.evaluate("chrome.storage.sync.set({ language: 'de' })");
+  await options.close();
 
   const page = await ctx.newPage(`chrome-extension://${ctx.extId}/about.html`);
   const info = await page.evaluate(
     "(() => ({ lang: document.documentElement.lang, badge: document.getElementById('version-badge').textContent, images: [...document.images].map((i) => i.naturalWidth > 0) }))()"
   );
   assert.equal(info.lang, 'de');
-  assert.equal(info.badge, '1.8.0');
+  assert.equal(info.badge, version);
   assert.ok(info.images.length >= 2);
   assert.ok(info.images.every(Boolean), 'alle Icons laden');
   assert.deepEqual(page.errors, []);
   await page.close();
+});
+
+test('Options übernimmt Änderungen aus einem anderen Tab', { skip }, async (t) => {
+  const ctx = await launch();
+  t.after(() => ctx.close());
+
+  const first = await ctx.newPage(`chrome-extension://${ctx.extId}/options.html`);
+  const second = await ctx.newPage(`chrome-extension://${ctx.extId}/options.html`);
+
+  await first.evaluate("chrome.storage.sync.set({ targetSeconds: 600 })");
+  const value = await waitFor(
+    async () => {
+      const current = await second.evaluate(
+        "document.getElementById('targetMinutes').value"
+      );
+      if (current === '10') return current;
+      throw new Error(`noch ${current}`);
+    },
+    4000,
+    100
+  );
+  assert.equal(value, '10');
+  await first.close();
+  await second.close();
 });

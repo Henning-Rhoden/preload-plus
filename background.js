@@ -10,28 +10,33 @@ const BADGE_COLOR = '#e11d2e';
 // Der Punkt soll auch bei sehr kurzen Sprüngen wahrnehmbar bleiben.
 const BADGE_LINGER_MS = 1200;
 
-// Ein Tab kann einen Sprung laufen haben, ein anderer nicht. Der Punkt am
-// Symbol bleibt, solange irgendein Tab beschäftigt ist.
-const busyTabs = new Set();
-let clearTimer = null;
+// Jeder Tab bekommt sein eigenes Badge; nur so bleibt der Punkt am Tab, der
+// tatsächlich arbeitet, und ein zweiter YouTube-Tab löscht ihn nicht.
+const clearTimers = new Map();
 
-function updateBadge() {
-  clearTimeout(clearTimer);
-  clearTimer = null;
-  if (busyTabs.size > 0) {
-    chrome.action.setBadgeText({ text: '•' });
-    return;
+function setTabBadge(tabId, text) {
+  try {
+    chrome.action.setBadgeText({ text, tabId }, () => void chrome.runtime.lastError);
+  } catch {
+    // Der Tab kann zwischenzeitlich geschlossen worden sein.
   }
-  clearTimer = setTimeout(() => {
-    chrome.action.setBadgeText({ text: '' });
-  }, BADGE_LINGER_MS);
 }
 
 function setTabBusy(tabId, busy) {
   if (tabId === undefined || tabId === null) return;
-  if (busy) busyTabs.add(tabId);
-  else busyTabs.delete(tabId);
-  updateBadge();
+  clearTimeout(clearTimers.get(tabId));
+  clearTimers.delete(tabId);
+  if (busy) {
+    setTabBadge(tabId, '•');
+    return;
+  }
+  clearTimers.set(
+    tabId,
+    setTimeout(() => {
+      clearTimers.delete(tabId);
+      setTabBadge(tabId, '');
+    }, BADGE_LINGER_MS)
+  );
 }
 
 async function toggleEnabled() {
@@ -53,13 +58,11 @@ chrome.action.setBadgeText({ text: '' });
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.action.setBadgeBackgroundColor({ color: BADGE_COLOR });
-  busyTabs.clear();
-  updateBadge();
+  chrome.action.setBadgeText({ text: '' });
 });
 
 chrome.runtime.onStartup.addListener(() => {
-  busyTabs.clear();
-  updateBadge();
+  chrome.action.setBadgeText({ text: '' });
 });
 
 chrome.runtime.onMessage.addListener((msg, sender) => {
@@ -69,11 +72,15 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
 
 // Geschlossene oder neu geladene Tabs dürfen keinen hängenden Punkt hinterlassen.
 chrome.tabs.onRemoved.addListener((tabId) => {
-  if (busyTabs.delete(tabId)) updateBadge();
+  clearTimeout(clearTimers.get(tabId));
+  clearTimers.delete(tabId);
 });
 
 chrome.tabs.onUpdated.addListener((tabId, info) => {
-  if (info && info.status === 'loading' && busyTabs.delete(tabId)) updateBadge();
+  if (!info || info.status !== 'loading') return;
+  clearTimeout(clearTimers.get(tabId));
+  clearTimers.delete(tabId);
+  setTabBadge(tabId, '');
 });
 
 chrome.commands.onCommand.addListener((command) => {

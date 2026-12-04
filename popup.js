@@ -94,6 +94,7 @@ function render(status) {
   }
 
   if (!status || !status.hasVideo) {
+    els.progressTrack.setAttribute('aria-valuetext', '0 %');
     els.ahead.textContent = '–';
     els.target.textContent = '–';
     els.total.textContent = '–';
@@ -116,6 +117,7 @@ function render(status) {
   const fillable = status.fillable !== false;
   const full = Boolean(status.full);
   const recentPartial =
+    !busy &&
     !full &&
     status.lastFill &&
     status.lastFill.result === 'partial' &&
@@ -159,6 +161,7 @@ function render(status) {
   const ratio = Math.min(100, Math.round((ahead / Math.max(1, target)) * 100));
   els.progress.style.width = `${ratio}%`;
   els.progressTrack.setAttribute('aria-valuenow', String(ratio));
+  els.progressTrack.setAttribute('aria-valuetext', `${ratio} %`);
 
   // Diagnose: Sprungweite, Player-Status, Grund und letzter Sprung
   els.debug.hidden = false;
@@ -206,6 +209,14 @@ els.openAbout.addEventListener('click', () => {
 
 chrome.storage.sync.get({ enabled: DEFAULTS.enabled }, ({ enabled }) => {
   els.toggle.checked = enabled;
+});
+
+// Sprachwechsel: i18n setzt statische Texte neu, danach dynamische Labels
+// (z. B. „Puffer voll“) sofort wiederherstellen.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'sync' && changes.language) {
+    globalThis.I18N.setLanguage(changes.language.newValue || 'auto').then(refresh);
+  }
 });
 
 refresh();

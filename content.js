@@ -61,6 +61,12 @@
   let lastJumpResult = 'none';
   // Ergebnis des letzten manuellen Füllens (für das Popup).
   let lastFill = null;
+  // Letzter echter Nutzer-Seek und das Zeitfenster, in dem ein Seek von uns
+  // stammt (damit ein Nutzer-Seek während eines Sprungs nicht überschrieben wird).
+  let lastSeekAt = 0;
+  let expectSeekUntil = 0;
+  // Letzte echte Lautstärke-/Stumm-Änderung des Nutzers.
+  let lastVolumeActionAt = 0;
   // Ob das Video gerade im Viewport liegt (für unsichtbares Vorladen).
   let videoVisible = true;
   let videoObserver = null;
@@ -111,6 +117,8 @@
       hopLockedUntil = 0;
       lastGain = 0;
       lastJumpResult = 'none';
+      // Ein Ergebnis vom vorherigen Video darf nicht in den neuen Zustand lecken.
+      lastFill = null;
       removeFreezeFrame();
       observeVideo(video);
       if (video) attachUserListeners(video);
@@ -125,10 +133,20 @@
       if (Date.now() < suppressUserMarksUntil) return;
       lastUserActionAt = Date.now();
     };
-    v.addEventListener('seeking', mark);
-    v.addEventListener('seeked', mark);
+    const markSeek = () => {
+      // Eigene Seeks liegen im Unterdrückungs- bzw. Erwartungsfenster.
+      if (Date.now() < suppressUserMarksUntil || Date.now() < expectSeekUntil) return;
+      lastUserActionAt = Date.now();
+      lastSeekAt = Date.now();
+    };
+    const markVolume = () => {
+      if (Date.now() < suppressUserMarksUntil) return;
+      lastVolumeActionAt = Date.now();
+    };
+    v.addEventListener('seeking', markSeek);
     v.addEventListener('play', mark);
     v.addEventListener('pause', mark);
+    v.addEventListener('volumechange', markVolume);
   }
 
   /**
@@ -380,6 +398,7 @@
 
     jumpInProgress = true;
     reportBadge();
+    const jumpStartedAt = Date.now();
     const wasMuted = v.muted;
     const wasPaused = v.paused;
     let holdMs = settings.stepTimeoutMs;
@@ -393,6 +412,7 @@
         v.muted = true;
       }
       suppressUserMarksUntil = Date.now() + SELF_ACTION_WINDOW_MS;
+      expectSeekUntil = Date.now() + 1500;
       v.currentTime = target;
       holdMs = wasPaused ? settings.stepTimeoutMs : Math.min(settings.stepTimeoutMs, PLAYING_HOLD_MAX_MS);
       buffered = await waitForBuffer(v, target, holdMs, wasPaused ? () => !v.paused : null);
@@ -402,21 +422,25 @@
       // Alles, was jetzt an Events folgt, ist von uns erzeugt.
       suppressUserMarksUntil = Date.now() + SELF_ACTION_WINDOW_MS;
 
+      const userSeeked = lastSeekAt > jumpStartedAt;
       if (v.isConnected) {
-        if (Math.abs(v.currentTime - origin) > 0.35) {
+        // Hat der Nutzer während des Sprungs selbst gesprungen, seine Position nicht überschreiben.
+        if (!userSeeked && Math.abs(v.currentTime - origin) > 0.35) {
+          expectSeekUntil = Date.now() + 1500;
           v.currentTime = origin;
           // Erst das eingefrorene Bild entfernen, wenn die Rückspulung steht
           // und das neue Bild an der Ausgangsposition tatsächlich angezeigt wird.
           await waitForPosition(v, origin, 500);
           await waitForFrameAt(v, origin, FIRST_FRAME_TIMEOUT_MS);
         }
-        if (wasPaused && !v.paused) v.pause();
+        if (wasPaused && !userSeeked && !v.paused) v.pause();
       }
-      if (mutedByUs) v.muted = wasMuted;
+      // Nur zurücksetzen, wenn der Nutzer während des Sprungs nicht selbst stummgeschaltet hat.
+      if (mutedByUs && lastVolumeActionAt <= jumpStartedAt) v.muted = wasMuted;
       removeFreezeFrame();
 
       const aheadAfter = v.isConnected ? bufferedAhead(v) : aheadBefore;
-      lastGain = buffered ? aheadAfter - aheadBefore : 0;
+      lastGain = buffered && !userSeeked ? aheadAfter - aheadBefore : 0;
 
       const base = effectiveHop === null ? settings.stepSeconds : effectiveHop;
       // Wurde nur wegen des sichtbaren Deckels oder eines Plays abgebrochen, ist
@@ -424,7 +448,7 @@
       const cappedByVisibility =
         abortedByPlay || (!wasPaused && !buffered && holdMs < settings.stepTimeoutMs);
       lastJumpResult = buffered ? 'ok' : cappedByVisibility ? 'capped' : 'timeout';
-      if (buffered && lastGain > 1) {
+      if (buffered && !userSeeked && lastGain > 1) {
         // Nur wachsen, wenn der Sprung tatsächlich in voller Länge ankam.
         if (Date.now() >= hopLockedUntil && appliedHop >= safeHop - 0.2) {
           effectiveHop = Math.min(settings.stepSeconds, base + HOP_GROWTH_STEP);
@@ -507,6 +531,8 @@
     if (!Number.isFinite(v.duration) || v.duration < MIN_VIDEO_SECONDS) return;
 
     manualRunning = true;
+    // Ein altes Teilfüll-Ergebnis darf während des neuen Laufs nicht angezeigt werden.
+    lastFill = null;
     const wasPlaying = !v.paused;
     const startedAt = Date.now();
     try {
@@ -525,18 +551,23 @@
         await sleep(250);
       }
     } finally {
-      manualRunning = false;
       lastFill = {
         result: v.isConnected && bufferedAhead(v) >= settings.targetSeconds ? 'full' : 'partial',
         at: Date.now()
       };
       // Nur fortsetzen, wenn der Nutzer nicht selbst eingegriffen hat.
       const touchedByUser = lastUserActionAt > startedAt;
-      if (wasPlaying && v.isConnected && v.paused && !touchedByUser) {
+      if (wasPlaying && v.isConnected && v.paused && !v.ended && !touchedByUser) {
         suppressUserMarksUntil = Date.now() + SELF_ACTION_WINDOW_MS;
         const resumed = v.play();
-        if (resumed && typeof resumed.catch === 'function') resumed.catch(() => {});
+        if (resumed && typeof resumed.then === 'function') {
+          // Erst danach den Füllvorgang beenden: sonst kann der automatische
+          // Vorlauf im Pausen-Moment einen Sprung starten und die Wiedergabe
+          // sofort wieder anhalten.
+          await Promise.race([resumed, sleep(800)]).catch(() => {});
+        }
       }
+      manualRunning = false;
     }
   }
 
@@ -591,7 +622,8 @@
     }
 
     if (msg.type === 'fillBuffer') {
-      fillBuffer();
+      // Fehler dürfen nicht als unbehandelte Promise-Rejection enden.
+      fillBuffer().catch(() => {});
       sendResponse({ ok: true });
       return;
     }

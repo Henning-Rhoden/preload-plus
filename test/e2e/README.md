@@ -28,7 +28,7 @@ YTP_E2E_URL=https://www.youtube.com/watch?v=... npm run test:e2e:youtube
 
 - „Puffer voll“, Teilfüll-Hinweis und „nicht vorladbar“ im Popup
 - `role="status"` und Sichtbarkeit der Zielpuffer-Warnung
-- Laden der Icons und Version 1.8.0 auf der About-Seite
+- Laden der Icons und die Version aus `manifest.json` auf der About-Seite
 - keine Konsolenfehler auf den drei Seiten
 
 `test:e2e:youtube` prüft zusätzlich:

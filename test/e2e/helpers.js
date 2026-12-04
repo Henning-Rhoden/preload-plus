@@ -82,6 +82,12 @@ class Cdp {
     this.pending = new Map();
     this.listeners = new Set();
     socket.onmessage = (event) => this.handle(JSON.parse(event.data));
+    socket.onclose = () => {
+      for (const { reject } of this.pending.values()) {
+        reject(new Error('CDP-Verbindung geschlossen'));
+      }
+      this.pending.clear();
+    };
   }
 
   static connect(url) {
@@ -192,7 +198,6 @@ async function launch() {
   if (!binary) throw new Error('Kein Brave/Chrome gefunden – BROWSER_PATH setzen.');
 
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'preload-e2e-'));
-  const port = 9300 + Math.floor(Math.random() * 500);
   const child = spawn(
     binary,
     [
@@ -200,11 +205,14 @@ async function launch() {
       '--disable-setuid-sandbox',
       '--no-first-run',
       '--no-default-browser-check',
+      '--disable-blink-features=AutomationControlled',
       '--disable-features=DisableLoadExtensionCommandLineSwitch',
       `--user-data-dir=${profile}`,
-      `--remote-debugging-port=${port}`,
+      '--remote-debugging-port=0',
       `--disable-extensions-except=${ROOT}`,
       `--load-extension=${ROOT}`,
+      // Nur für die Tests: YouTube darf nach dem Puffern automatisch weiterlaufen.
+      '--autoplay-policy=no-user-gesture-required',
       '--window-size=1000,900'
     ],
     { stdio: ['ignore', 'ignore', 'pipe'] }
@@ -215,6 +223,17 @@ async function launch() {
   child.stderr.on('data', (chunk) => (stderr = (stderr + chunk).slice(-2000)));
 
   try {
+    // Chrome schreibt den tatsächlichen Port in DevToolsActivePort; so gibt es
+    // keine Kollision mit anderen Testläufen.
+    const port = await waitFor(() => {
+      const [line] = fs
+        .readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8')
+        .trim()
+        .split('\n');
+      const value = Number(line);
+      if (!value) throw new Error('DevToolsActivePort noch leer');
+      return value;
+    }, START_TIMEOUT_MS);
     const version = await waitFor(() => httpJson(port, '/json/version'), START_TIMEOUT_MS);
     const cdp = await Cdp.connect(version.webSocketDebuggerUrl);
     return {

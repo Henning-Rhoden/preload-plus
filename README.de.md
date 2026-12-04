@@ -70,9 +70,10 @@ wieder. Ein neues Video oder eine geänderte Sprungweite setzt sie sofort zurüc
 Weil das Sprungziel das Ende des Puffers ist, kann der Player für einige
 Hundertstel bis Zehntelsekunden mehrere Minuten vorspringen. Die Option
 **Freeze-Frame** hält in diesem Moment das aktuelle Bild auf dem Schirm – sichtbar
-bleibt ein kurzes Standbild statt eines Szenenwechsels. Es verschwindet erst,
-wenn der Rücksprung fertig ist und das neue Bild an der alten Position wirklich
-angezeigt wird; die ferne Pufferposition blitzt dabei nicht auf.
+bleibt ein kurzes Standbild statt eines Szenenwechsels. Es bleibt, bis der
+Rücksprung fertig ist und das neue Bild an der alten Position angezeigt wird –
+höchstens 700 ms, falls ein langsamer Decoder länger braucht. Im Normalfall
+blitzt die ferne Pufferposition nicht auf.
 
 ## Installation
 
@@ -123,7 +124,7 @@ Erweiterungsseiten aktualisieren sich sofort.
 | Option | Standard | Bedeutung |
 | --- | --- | --- |
 | Sprache | Automatisch | Browsersprache folgen oder die UI fest auf Deutsch/Englisch stellen |
-| Erweiterung aktiv | an | Auf jeder Watch-Seite automatisch nachladen |
+| Erweiterung aktiv | an | Auf jeder Watch-Seite automatisch nachladen; manuelles Füllen bleibt möglich |
 | Zielpuffer | 4 min | Wie viel Video voraus geladen sein soll |
 | Sprung über das Puffer-Ende | 3 s | Gemessen lückenlos; bei Lücken oder Timeout automatisch halbiert |
 | Pause zwischen Sprüngen | 6 s | Kleiner = aggressiver und auffälliger |
@@ -148,8 +149,9 @@ brave-browser --mse-video-buffer-size-limit-mb=512 --mse-audio-buffer-size-limit
 
 Unter Linux die Flags hinter `Exec=` in der `.desktop`-Datei ergänzen (am besten
 eine Kopie unter `~/.local/share/applications/`) oder den Browser über die
-Kommandozeile starten. Die Grenze gilt erst nach einem kompletten Neustart des
-Browsers.
+Kommandozeile starten; unter Windows und macOS die Verknüpfung bzw. den
+Startbefehl entsprechend anpassen. Die Grenze gilt erst nach einem kompletten
+Neustart des Browsers.
 
 Ohne diese Parameter ist ein Zielpuffer von drei bis fünf Minuten sinnvoll;
 deutlich mehr wird vom Browser wieder verworfen.
@@ -228,7 +230,8 @@ an der Rücksprungposition tatsächlich angezeigt wird:
 | Wiedergabe-Sprung | 2 | −2 bis +3 ms | 32–511 ms |
 
 Das Standbild bleibt also bis zum neuen Bild stehen (Abweichung im Millisekunden-
-bereich, im Wesentlichen die Callback-Reihenfolge). Vor 1.7.1 wurde es direkt nach
+bereich, im Wesentlichen die Callback-Reihenfolge) – höchstens jedoch 700 ms,
+wenn der Decoder länger braucht. Vor 1.7.1 wurde es direkt nach
 dem Rücksprung entfernt – gemessen rund 180–500 ms zu früh, in dieser Zeit war
 die ferne Pufferposition sichtbar.
 

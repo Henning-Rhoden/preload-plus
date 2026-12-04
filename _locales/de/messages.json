@@ -165,13 +165,13 @@
     "message": "Erweiterung aktiv"
   },
   "enabledDesc": {
-    "message": "Auf jeder Watch-Seite automatisch nachladen."
+    "message": "Auf jeder Watch-Seite automatisch nachladen. Manuell füllen bleibt möglich."
   },
   "targetTitle": {
     "message": "Zielpuffer"
   },
   "targetDesc": {
-    "message": "Wie viel Video voraus geladen sein soll."
+    "message": "Wie viel Video vorausgeladen sein soll."
   },
   "hopTitle": {
     "message": "Sprung über das Puffer-Ende"
@@ -201,7 +201,7 @@
     "message": "Bild während des Sprungs einfrieren"
   },
   "freezeDesc": {
-    "message": "Zeigt für den kurzen Sprung das Standbild, statt an die entfernte Pufferposition zu wechseln. Es bleibt, bis das neue Bild da ist."
+    "message": "Zeigt für den kurzen Sprung das Standbild, statt an die entfernte Pufferposition zu wechseln. Es bleibt bis zum neuen Bild stehen – höchstens 700 ms."
   },
   "pauseOnlyTitle": {
     "message": "Nur bei Pause vorladen"
@@ -246,7 +246,7 @@
     "message": "Flags kopieren"
   },
   "limitNote2": {
-    "message": "Unter Linux in der <strong>.desktop</strong>-Datei hinter <em>Exec=</em> ergänzen oder den Browser über die Kommandozeile starten. Die Grenze gilt erst nach einem kompletten Neustart des Browsers. Ohne diese Parameter lohnt sich ein Zielpuffer von etwa 3–5 Minuten."
+    "message": "Unter Linux in der <strong>.desktop</strong>-Datei hinter <em>Exec=</em> ergänzen oder den Browser über die Kommandozeile starten; unter Windows und macOS die Verknüpfung bzw. den Startbefehl entsprechend anpassen. Die Grenze gilt erst nach einem kompletten Neustart des Browsers. Ohne diese Parameter lohnt sich ein Zielpuffer von etwa 3–5 Minuten."
   },
   "sectionKnowTitle": {
     "message": "Gut zu wissen"
@@ -324,7 +324,7 @@
     "message": "Adaptives Timing und selbstkorrigierende Sprungweite"
   },
   "feature3": {
-    "message": "Freeze-Frame gegen sichtbare Sprünge – hält bis zum neuen Bild"
+    "message": "Freeze-Frame gegen sichtbare Sprünge – hält bis zum neuen Bild (max. 700 ms)"
   },
   "feature4": {
     "message": "Stummschaltung während des Sprungs und Nachladen bei Pause"
@@ -369,7 +369,7 @@
     "message": "Kurz und vollständig."
   },
   "privacyNote": {
-    "message": "Die Erweiterung verarbeitet ausschließlich lokal, was für das Vorladen nötig ist. Einstellungen werden über die Browser-Synchronisierung von Brave oder Chrome gespeichert. Es werden keine Daten an den Entwickler oder an Dritte gesendet."
+    "message": "Die Erweiterung verarbeitet ausschließlich lokal, was für das Vorladen nötig ist. Einstellungen werden über die Browser-Synchronisierung von Brave oder Chrome gespeichert. Es werden keine Daten an den Entwickler oder an Dritte gesendet; es gibt keine Analyse und keine Werbung."
   },
   "toSettings": {
     "message": "Zu den Einstellungen"

@@ -10,16 +10,15 @@ const { root } = require('./helpers');
 const source = fs.readFileSync(path.join(root, 'background.js'), 'utf8');
 
 function loadWorker() {
-  const badge = { text: '', color: null };
+  const calls = [];
   const listeners = {};
   const chrome = {
     action: {
-      setBadgeText: ({ text }) => {
-        badge.text = text;
+      setBadgeText: (details, callback) => {
+        calls.push({ ...details });
+        if (callback) callback();
       },
-      setBadgeBackgroundColor: ({ color }) => {
-        badge.color = color;
-      }
+      setBadgeBackgroundColor: () => {}
     },
     runtime: {
       onInstalled: { addListener: (fn) => (listeners.installed = fn) },
@@ -43,41 +42,47 @@ function loadWorker() {
   };
 
   vm.runInNewContext(source, { chrome, setTimeout, clearTimeout, console });
-  return { badge, listeners };
+  return { calls, listeners };
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const tabCalls = (calls, tabId) => calls.filter((call) => call.tabId === tabId);
+const lastFor = (calls, tabId) => tabCalls(calls, tabId).at(-1);
 
-test('Badge bleibt, solange ein anderer Tab beschäftigt ist', async () => {
-  const { badge, listeners } = loadWorker();
+test('Badge gehört zum jeweiligen Tab', async () => {
+  const { calls, listeners } = loadWorker();
   listeners.message({ type: 'badge', busy: true }, { tab: { id: 7 } });
-  assert.equal(badge.text, '•');
+  assert.deepEqual(lastFor(calls, 7), { text: '•', tabId: 7 });
 
   listeners.message({ type: 'badge', busy: true }, { tab: { id: 9 } });
-  listeners.message({ type: 'badge', busy: false }, { tab: { id: 7 } });
-  assert.equal(badge.text, '•', 'Tab 9 läuft noch');
+  assert.deepEqual(lastFor(calls, 9), { text: '•', tabId: 9 });
 
+  listeners.message({ type: 'badge', busy: false }, { tab: { id: 7 } });
   listeners.message({ type: 'badge', busy: false }, { tab: { id: 9 } });
-  await sleep(1400);
-  assert.equal(badge.text, '');
+  await sleep(300);
+  assert.equal(lastFor(calls, 7).text, '•', 'Linger läuft noch');
+  assert.equal(lastFor(calls, 9).text, '•', 'Tab 9 bleibt unberührt');
+
+  await sleep(1100);
+  assert.equal(lastFor(calls, 7).text, '');
+  assert.equal(lastFor(calls, 9).text, '', JSON.stringify(calls));
 });
 
-test('geschlossener oder neu geladener Tab räumt den Punkt ab', async () => {
-  const { badge, listeners } = loadWorker();
+test('geschlossener oder neu geladener Tab räumt nur sein Badge ab', async () => {
+  const { calls, listeners } = loadWorker();
   listeners.message({ type: 'badge', busy: true }, { tab: { id: 3 } });
   listeners.removed(3);
   await sleep(1400);
-  assert.equal(badge.text, '');
+  assert.equal(tabCalls(calls, 3).some((call) => call.text === ''), false, 'geschlossener Tab');
 
   listeners.message({ type: 'badge', busy: true }, { tab: { id: 4 } });
   listeners.updated(4, { status: 'loading' });
-  await sleep(1400);
-  assert.equal(badge.text, '');
+  assert.equal(lastFor(calls, 4).text, '');
 });
 
-test('Nachricht ohne Tab-Kontext ändert das Badge nicht', async () => {
-  const { badge, listeners } = loadWorker();
+test('Nachricht ohne Tab-Kontext ändert kein Badge', async () => {
+  const { calls, listeners } = loadWorker();
   listeners.message({ type: 'badge', busy: true }, {});
   await sleep(20);
-  assert.equal(badge.text, '');
+  assert.equal(calls.filter((call) => call.tabId !== undefined).length, 0);
 });
