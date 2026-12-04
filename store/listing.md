@@ -83,10 +83,10 @@ browser’s sync storage. Full policy: <PRIVACY_URL>
 
 **Screenshot captions:**
 
-1. "More buffer, before you need it"
-2. "Pauses briefly, fills up, keeps playing"
-3. "Only while paused – no visible hop by default"
-4. "Diagnostics, data saver, shortcuts"
+1. "More buffer for long videos"
+2. "Fill the buffer with one click"
+3. "Preloading without a visible jump"
+4. "Control over buffer and data"
 
 ---
 
@@ -137,7 +137,7 @@ Sync-Speicher des Browsers. Vollständige Erklärung: <PRIVACY_URL>
 
 **Screenshot-Untertitel:**
 
-1. „Mehr Puffer, bevor du ihn brauchst“
-2. „Pausiert kurz, füllt nach, spielt weiter“
-3. „Nur bei Pause – standardmäßig kein sichtbarer Sprung“
-4. „Diagnose, Datensparmodus, Tastenkürzel“
+1. „Mehr Puffer für lange Videos“
+2. „Puffer füllen mit einem Klick“
+3. „Vorladen ohne sichtbaren Sprung“
+4. „Kontrolle über Puffer und Daten“
