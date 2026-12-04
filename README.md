@@ -1,0 +1,274 @@
+# Preload+
+
+**More buffer for YouTube in Brave and Chrome.**
+
+Preload+ is an independent browser extension that gets the YouTube player
+to buffer well beyond its usual 10–25 seconds. It uses short, careful seeks, an
+adaptive hop size and a freeze-frame overlay – no downloads, no external servers,
+no telemetry.
+
+`Version 1.7.2` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
+
+**[Deutsch](README.de.md)** · **English**
+
+*Independent project – not affiliated with YouTube or Google.*
+
+## Why
+
+YouTube's DASH player keeps a small forward buffer. When the network stalls, the
+video stalls with it. Preload+ builds a comfortable reserve ahead of the playback
+position – typically three to four minutes – so short drops in bandwidth no longer
+interrupt playback.
+
+The extension does not download or store videos. It only nudges the existing
+player to fetch more of what it is already streaming.
+
+## Features
+
+- **Automatic preloading** up to a configurable target buffer
+- **Fill buffer in one click** – pauses a playing video, preloads while paused
+  and resumes automatically, without the visible hop
+- **No stutter during playback** – by default it only hops while the video is
+  paused
+- **Adaptive hop size** that measures the actual gain and shrinks itself when a
+  seek would leave a gap – and recovers after a timeout instead of staying
+  locked for the whole video
+- **Freeze-frame overlay** so the jump to the buffer end is not visible as a
+  scene change
+- **Mute during the jump** and an optional mode that also preloads while paused
+- **Cooldown after real user input** (seek, play, pause) to stay out of the way
+- **Skips ads, live streams, Shorts and videos under two minutes**
+- **Optional preloading while the video is not visible** (background tab or
+  scrolled away)
+- **Respects data saver** and very slow connections
+- **Diagnostics in the popup** – player detected, current status, last hop and
+  hop lock
+- **Keyboard shortcuts** – `Alt+Shift+S` toggles, `Alt+Shift+F` fills the buffer
+- **Validated settings** stored centrally through `chrome.storage.sync`
+- **Bilingual interface** – German and English, chosen automatically from the browser language, with a manual override in settings
+- **No telemetry, no external servers, no third-party dependencies**
+
+## How it works
+
+1. Remember the current playback position.
+2. Seek just past the end of the buffered range (3 seconds by default). The
+   player fetches data there and the new range joins the old one seamlessly.
+3. Seek straight back. The buffered data stays, playback continues. The freeze
+   frame stays on screen until the frame at the old position is actually shown.
+4. Repeat until the target buffer is reached.
+
+The hop has to stay small: a large jump creates an unbuffered hole, and the
+buffer does not get longer in the end. Because the player's fetch behaviour
+differs from video to video, the extension measures the gain after every jump.
+If the gain is missing or the wait times out, the hop is halved (minimum 1 s) and
+kept small for 90 seconds; afterwards it grows again. A different video or a
+changed hop setting resets it immediately.
+
+Because the seek target is the end of the buffer, the player can jump several
+minutes ahead for a few hundred milliseconds. The **freeze-frame** option keeps
+the current frame on screen during that moment, so the user sees a short still
+frame instead of a scene change. The still frame does not disappear until the hop
+back is complete and the new frame at the old position is really rendered – the
+distant buffer position never flashes up.
+
+## Installation
+
+1. Open `brave://extensions` or `chrome://extensions`.
+2. Enable **Developer mode**.
+3. Click **Load unpacked** and select the folder containing `manifest.json`
+   (or unpack the release zip first).
+4. Open a YouTube watch page and click the toolbar icon.
+
+## Chrome Web Store
+
+The store package (listing, privacy policy, screenshots, promo tile) lives in
+`store/`. Until the listing is live, install the extension unpacked as described
+above.
+
+After changing the source, reload the extension on the extensions page and reload
+the YouTube tab.
+
+## Usage
+
+The popup shows the forward buffer, the target, the total buffered amount and a
+progress bar. **Fill buffer** pauses a playing video, preloads while paused and
+resumes automatically – the buffer grows without a visible hop. It only works on
+real watch pages. Under the button a small diagnostics block shows the current
+hop size, whether the player was detected, why preloading is idle right now and
+the result of the last hop. The footer links to the settings and to the About
+page.
+
+Keyboard shortcuts: **Alt+Shift+S** toggles the extension, **Alt+Shift+F** fills
+the buffer. Both can be changed under `brave://extensions/shortcuts` or
+`chrome://extensions/shortcuts`. A dot on the toolbar icon shows while a hop is
+running.
+
+Settings apply immediately to open YouTube tabs. The options page clamps invalid
+values visibly, offers **Reset to defaults**, and can copy the Chromium launch
+flags. The About button opens a dedicated page with author, license and the full
+feature list. The interface follows the browser language: German browsers get the
+German UI, everything else falls back to English. Under **Settings → Language**
+you can fix the interface to German, English or automatic at any time; open
+extension pages update immediately.
+
+## Settings
+
+| Option | Default | Description |
+| --- | --- | --- |
+| Language | Automatic | Follow the browser language, or fix the UI to German or English |
+| Extension enabled | on | Preload automatically on every watch page |
+| Target buffer | 4 min | How much video should be buffered ahead |
+| Hop past the buffer end | 3 s | Measured to be seamless; halved automatically on gaps or timeouts |
+| Pause between hops | 6 s | Smaller is more aggressive and more noticeable |
+| Wait per hop | 12 s | Abort and halve the hop if the target is not buffered in time |
+| Mute during the jump | on | Prevents audio dropouts |
+| Freeze frame during the jump | on | Shows a still frame instead of the position change |
+| Preload only while paused | on | Avoids the visible still frame during playback; hops only happen while paused |
+| Preload while paused | on | Barely noticeable while the video is paused |
+| Preload while the video is not visible | off | Background tab or scrolled-away video; browsers may throttle background tabs |
+| Respect data saver | on | No automatic preloading when data saver is on or the connection is very slow |
+
+## Chromium's hard limit
+
+Chromium caps the MediaSource buffer at **150 MB of video and 12 MB of audio**
+(about five minutes at 1080p). This is hard-coded in Chromium
+(`media/base/media_switches.cc`) and cannot be raised by an extension. More
+requires launching the browser with higher limits:
+
+```bash
+brave-browser --mse-video-buffer-size-limit-mb=512 --mse-audio-buffer-size-limit-mb=32
+```
+
+On Linux, add the flags after `Exec=` in the `.desktop` file (preferably a copy
+under `~/.local/share/applications/`) or start the browser from a terminal. The
+limit only applies after a full browser restart.
+
+Without these flags, a target buffer of three to five minutes makes sense; much
+more will be discarded by the browser.
+
+## Limits and side effects
+
+- **Invisible by default:** hops happen while paused, where they are not seen.
+  If preloading during playback is enabled, every hop is a short seek; mute and
+  freeze-frame reduce it to a still frame of roughly 0.3–0.5 s.
+- **Traffic:** more data is fetched than during normal viewing. With *Respect
+  data saver* enabled, it stops automatically when the browser reports data
+  saver or a very slow connection.
+- **Foreground by default:** Brave and Chrome throttle timers in background
+  tabs, so preloading effectively pauses when the YouTube tab is not visible.
+  The optional *Preload while the video is not visible* setting lifts that, but
+  hops may run late or stall.
+- **Not affected:** ads, live streams, Shorts and videos shorter than two
+  minutes are skipped.
+- **Not offline:** nothing is stored permanently; reloading the tab discards the
+  buffer.
+- If you dislike touching the player at all, FreeTube or yt-dlp offer real
+  offline downloads instead.
+
+## Measured results
+
+Measured on “Big Buck Bunny 4K” (10:34) with Brave 158.1.100.62 (Chromium 158),
+paused player, target 4 minutes:
+
+| Configuration | Buffer ahead after 80 s | Ranges |
+| --- | --- | --- |
+| Without the extension (control) | 24.4 s (unchanged) | 1 |
+| Extension, 3 s hop | **249.6 s** | 1 (seamless) |
+| Extension, 6 s hop (before auto-adjustment) | 23.7 s, buffer stalled | 2 (gap) |
+| Extension, 6 s hop (with auto-adjustment) | 232 s | 1 |
+
+With the default settings the buffer grew 16 → 44 → 92 → 157 → 250 s within
+75 s, then the extension stopped because the target was reached. A hop takes
+about 0.34–0.44 s and added roughly 25–45 s of buffer.
+
+A later run with 1.4.0 verified the freeze-frame overlay, a target of 421 s, the
+timeout path (3 s → 1.5 s, locked), and a 90 s playback run during which the
+buffer grew from 20 s to 135 s.
+
+### Stutter measurement (1.7.0)
+
+Measured on “Big Buck Bunny 4K” in Brave 158.1.100.62 under Xvfb (software
+decode, so absolute values differ from real hardware). Frame gaps were recorded
+with `requestVideoFrameCallback`: time without a newly presented frame.
+
+| Configuration | Worst gap | Gaps over 300 ms |
+| --- | --- | --- |
+| Without the extension (control) | 167 ms | 0 |
+| 1.6.1, hop during playback | 617 ms | 1 |
+| 1.6.1, hop that timed out | 12,366 ms | 1 |
+| 1.7.0, playback (paused only) | 183 ms | 0 |
+
+The 12-second outlier was the configured wait for a buffer that never arrived at
+the far position. 1.7.0 caps that wait at 1.2 s while playing, never hops during
+playback by default, and preloading while paused is invisible in this setup.
+
+### Overlay test (1.7.1)
+
+A frame log (`requestVideoFrameCallback`) and a MutationObserver on the still
+frame compare when the overlay disappears with when the first frame at the return
+position is actually shown:
+
+| Case | Overlays | Removed after the frame | Frame after the return seek |
+| --- | --- | --- | --- |
+| Paused hop | 2 | 1–2 ms | 25–88 ms |
+| Playback hop | 2 | −2 to +3 ms | 32–511 ms |
+
+The still frame therefore stays until the new frame arrives (the deviation is in
+the millisecond range, essentially callback ordering). Before 1.7.1 it was
+removed directly after the seek back – measured roughly 180–500 ms too early,
+with the distant buffer position visible during that time.
+
+## Project structure
+
+```
+manifest.json        Manifest V3
+background.js        Service worker: shortcuts and toolbar badge
+settings.js          Shared defaults, limits and validation
+content.js           Seek and buffer logic on *.youtube.com
+popup.html/.js       Status, fill buffer, diagnostics
+options.html/.js     Settings, reset, flag copying
+about.html/.js       Author, license and feature list
+ui.css               Shared design system (light and dark)
+i18n.js              Automatic language handling
+_locales/            German and English UI strings
+icons/               16 / 32 / 48 / 128 px icons
+tests/               Node tests (no dependencies)
+store/               Store listing, checklist, screenshots, promo tile
+PRIVACY.md           Privacy policy for the store
+package.json         Test and check scripts
+CHANGELOG.md         Release notes
+LICENSE.md           GNU GPL v3.0
+README.md            English documentation
+README.de.md         German documentation
+```
+
+## Development
+
+```bash
+npm test        # unit and consistency tests, no dependencies
+npm run check   # syntax check of all scripts
+```
+
+The tests cover settings normalisation, the manifest, locale parity, HTML ids
+and file references. There is no build step.
+
+## Privacy
+
+Preload+ reads only what is needed to control the local video element. Settings
+are stored with `chrome.storage.sync`. No data is sent to the author or to third
+parties, and there is no analytics, tracking or advertising.
+
+## License
+
+Copyright © 2026 Henning Rhoden (Henne).
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the **GNU General Public License v3.0** as published by the Free
+Software Foundation. It is distributed WITHOUT ANY WARRANTY. The full license
+text is in [LICENSE.md](LICENSE.md).
+
+## Author
+
+**Henning Rhoden (Henne)** — author and developer.
+
+Developed as an independent one-person project for Brave and Chrome.

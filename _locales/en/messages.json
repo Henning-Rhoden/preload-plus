@@ -1,0 +1,365 @@
+{
+  "extDescription": {
+    "message": "Loads YouTube videos beyond the default buffer – for Brave and Chrome."
+  },
+  "commandToggle": {
+    "message": "Toggle the extension on or off"
+  },
+  "commandFill": {
+    "message": "Fill the buffer"
+  },
+  "tagline": {
+    "message": "More buffer. Less waiting."
+  },
+  "active": {
+    "message": "Active"
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "about": {
+    "message": "About"
+  },
+  "version": {
+    "message": "Version"
+  },
+  "bufferAhead": {
+    "message": "Buffer ahead"
+  },
+  "target": {
+    "message": "Target"
+  },
+  "loaded": {
+    "message": "Buffered"
+  },
+  "fillBuffer": {
+    "message": "Fill buffer"
+  },
+  "filling": {
+    "message": "Filling buffer …"
+  },
+  "hintPauseOnly": {
+    "message": "Preloading pauses during playback. “Fill buffer” pauses briefly, buffers and continues."
+  },
+  "playerLabel": {
+    "message": "Player"
+  },
+  "stateLabel": {
+    "message": "Status"
+  },
+  "jumpLabel": {
+    "message": "Last hop"
+  },
+  "lockLabel": {
+    "message": "Lock"
+  },
+  "playerFound": {
+    "message": "detected"
+  },
+  "playerMissing": {
+    "message": "not found"
+  },
+  "reasonOff": {
+    "message": "Extension is off"
+  },
+  "reasonBusy": {
+    "message": "currently preloading"
+  },
+  "reasonWaiting": {
+    "message": "waiting for the next hop"
+  },
+  "reasonNoVideo": {
+    "message": "no playable video"
+  },
+  "reasonAd": {
+    "message": "ad is playing"
+  },
+  "reasonHidden": {
+    "message": "video not visible"
+  },
+  "reasonTargetReached": {
+    "message": "target reached"
+  },
+  "reasonDataSaver": {
+    "message": "data saver active"
+  },
+  "reasonPausedOnly": {
+    "message": "playback running (paused only)"
+  },
+  "reasonPausedSkip": {
+    "message": "preloading while paused is off"
+  },
+  "reasonIdle": {
+    "message": "ready"
+  },
+  "jumpOk": {
+    "message": "successful"
+  },
+  "jumpTimeout": {
+    "message": "aborted (timeout)"
+  },
+  "jumpCapped": {
+    "message": "aborted (visible hop)"
+  },
+  "jumpNone": {
+    "message": "none yet"
+  },
+  "hopSize": {
+    "message": "Hop size"
+  },
+  "adjusted": {
+    "message": "adjusted"
+  },
+  "bufferProgress": {
+    "message": "Buffer progress"
+  },
+  "bufferStatus": {
+    "message": "Buffer status"
+  },
+  "languageTitle": {
+    "message": "Language"
+  },
+  "languageDesc": {
+    "message": "Follow the browser language automatically, or fix the interface to one language."
+  },
+  "languageAuto": {
+    "message": "Automatic (browser language)"
+  },
+  "hintNoAccess": {
+    "message": "No access to this tab – open a YouTube video."
+  },
+  "hintOpenVideo": {
+    "message": "Open a YouTube video (youtube.com/watch?v=…)."
+  },
+  "hintStartPlayback": {
+    "message": "No video found yet – start playback."
+  },
+  "optionsTitle": {
+    "message": "Preload+ – Settings"
+  },
+  "optionsHeading": {
+    "message": "More buffer for your videos."
+  },
+  "optionsIntro": {
+    "message": "Choose how far YouTube should preload. Changes apply immediately to open YouTube tabs; newly loaded tabs pick them up automatically."
+  },
+  "sectionPreload": {
+    "message": "Preloading"
+  },
+  "sectionPreloadSub": {
+    "message": "Behaviour on watch pages and during manual preloading."
+  },
+  "enabledTitle": {
+    "message": "Extension enabled"
+  },
+  "enabledDesc": {
+    "message": "Preload automatically on every watch page."
+  },
+  "targetTitle": {
+    "message": "Target buffer"
+  },
+  "targetDesc": {
+    "message": "How much video should be buffered ahead."
+  },
+  "hopTitle": {
+    "message": "Hop past the buffer end"
+  },
+  "hopDesc": {
+    "message": "3 s is seamless (measured). On gaps or timeouts the value is halved automatically (minimum 1 s)."
+  },
+  "intervalTitle": {
+    "message": "Pause between hops"
+  },
+  "intervalDesc": {
+    "message": "Smaller is more aggressive – and more noticeable."
+  },
+  "timeoutTitle": {
+    "message": "Wait per hop"
+  },
+  "timeoutDesc": {
+    "message": "If the target is not buffered in time, the hop is aborted and halved."
+  },
+  "quietTitle": {
+    "message": "Mute during the hop"
+  },
+  "quietDesc": {
+    "message": "Prevents audio dropouts while seeking forward and back."
+  },
+  "freezeTitle": {
+    "message": "Freeze frame during the hop"
+  },
+  "freezeDesc": {
+    "message": "Shows a still frame for the short hop instead of switching to the distant buffer position. It stays until the new frame is there."
+  },
+  "pauseOnlyTitle": {
+    "message": "Preload only while paused"
+  },
+  "pauseOnlyDesc": {
+    "message": "Prevents the short freeze during playback: buffering only happens while the video is paused."
+  },
+  "preloadUnseenTitle": {
+    "message": "Preload while the video is not visible"
+  },
+  "preloadUnseenDesc": {
+    "message": "Uses background tabs and scrolled-away videos. Browsers may throttle background tabs, so this is off by default."
+  },
+  "dataSaverTitle": {
+    "message": "Respect data saver"
+  },
+  "dataSaverDesc": {
+    "message": "Do not preload automatically when data saver is on or the connection is very slow."
+  },
+  "targetWarning": {
+    "message": "Chromium caps the buffer at about five minutes (150 MB of video). More requires raised launch flags – see below."
+  },
+  "pausedTitle": {
+    "message": "Preload while paused"
+  },
+  "pausedDesc": {
+    "message": "While paused, the hop is practically invisible."
+  },
+  "reset": {
+    "message": "Reset to defaults"
+  },
+  "sectionLimitTitle": {
+    "message": "Chromium's buffer limit"
+  },
+  "sectionLimitSub": {
+    "message": "Why more than about five minutes does not last."
+  },
+  "limitNote": {
+    "message": "Chromium caps the MediaSource buffer at <strong>150 MB of video</strong> and <strong>12 MB of audio</strong> (about five minutes at 1080p). The extension cannot exceed this limit. For more buffer, start Brave or Chrome with higher limits:"
+  },
+  "copyFlags": {
+    "message": "Copy flags"
+  },
+  "limitNote2": {
+    "message": "On Linux, add the flags after <em>Exec=</em> in the <strong>.desktop</strong> file or start the browser from the command line. The limit only applies after a full browser restart. Without these flags, a target buffer of about 3–5 minutes makes sense."
+  },
+  "sectionKnowTitle": {
+    "message": "Good to know"
+  },
+  "sectionKnowSub": {
+    "message": "What the extension deliberately does not do."
+  },
+  "knowForeground": {
+    "message": "<strong>Foreground by default:</strong> Brave and Chrome throttle timers in background tabs. Preloading pauses as soon as the YouTube tab is not visible – unless you enable “Preload while the video is not visible”."
+  },
+  "knowShortcuts": {
+    "message": "<strong>Keyboard shortcuts:</strong> <code>Alt+Shift+S</code> toggles the extension, <code>Alt+Shift+F</code> fills the buffer. Change them under <code>brave://extensions/shortcuts</code> or <code>chrome://extensions/shortcuts</code>."
+  },
+  "knowOffline": {
+    "message": "<strong>No offline storage:</strong> Nothing is stored permanently; reloading the tab discards the buffer."
+  },
+  "knowTelemetry": {
+    "message": "<strong>No telemetry:</strong> No external servers, no analytics – only settings stored through Brave or Chrome browser sync."
+  },
+  "saveOk": {
+    "message": "Saved. Applies immediately to open YouTube tabs."
+  },
+  "saveFailed": {
+    "message": "Saving failed:"
+  },
+  "resetDone": {
+    "message": "Defaults restored."
+  },
+  "copied": {
+    "message": "Flags copied."
+  },
+  "copyFailed": {
+    "message": "Copy failed – please select the text manually."
+  },
+  "aboutTitle": {
+    "message": "About Preload+"
+  },
+  "aboutIntro": {
+    "message": "A small, independent browser extension that preloads YouTube videos beyond what the player does by itself."
+  },
+  "authorHeading": {
+    "message": "Author & developer"
+  },
+  "authorSub": {
+    "message": "Concept, implementation and documentation."
+  },
+  "authorRole": {
+    "message": "Author & developer"
+  },
+  "authorNote": {
+    "message": "Built as an independent one-person project for Brave and Chrome – without tracking, external services or third-party dependencies."
+  },
+  "licenseHeading": {
+    "message": "License"
+  },
+  "licenseSub": {
+    "message": "GNU General Public License v3.0"
+  },
+  "licenseNote1": {
+    "message": "This program is free software: you may use, redistribute and modify it under the terms of the <strong>GPLv3</strong>. It comes without any warranty."
+  },
+  "licenseNote2": {
+    "message": "The full license text is included as <strong>LICENSE.md</strong> in the project and is part of the release."
+  },
+  "featuresHeading": {
+    "message": "Features"
+  },
+  "featuresSub": {
+    "message": "What the extension takes care of every day."
+  },
+  "feature1": {
+    "message": "Automatic preloading up to the configured target buffer"
+  },
+  "feature2": {
+    "message": "Adaptive timing and self-correcting hop size"
+  },
+  "feature3": {
+    "message": "Freeze frame against visible jumps – held until the new frame arrives"
+  },
+  "feature4": {
+    "message": "Mute during the hop and preloading while paused"
+  },
+  "feature5": {
+    "message": "Cooldown after real user input (seek, play, pause)"
+  },
+  "feature6": {
+    "message": "Skips ads, live streams, Shorts and short videos"
+  },
+  "feature7": {
+    "message": "Validated settings, stored centrally via <code>chrome.storage.sync</code>"
+  },
+  "feature8": {
+    "message": "No telemetry, no external servers, no advertising"
+  },
+  "feature9": {
+    "message": "Fill buffer: pauses briefly, buffers and resumes automatically"
+  },
+  "feature10": {
+    "message": "Diagnostics in the popup: player, status, last hop and lock"
+  },
+  "feature11": {
+    "message": "Preloading while the video is not visible – background tab or scrolled away"
+  },
+  "feature12": {
+    "message": "Respects data saver and very slow connections"
+  },
+  "feature13": {
+    "message": "Keyboard shortcuts: Alt+Shift+S toggles, Alt+Shift+F fills the buffer"
+  },
+  "contactLabel": {
+    "message": "Contact"
+  },
+  "disclaimer": {
+    "message": "Independent project – not affiliated with YouTube or Google."
+  },
+  "privacyHeading": {
+    "message": "Privacy"
+  },
+  "privacySub": {
+    "message": "Short and complete."
+  },
+  "privacyNote": {
+    "message": "The extension processes everything locally that is needed for preloading. Settings are stored through Brave's or Chrome's browser sync. No data is sent to the developer or to third parties."
+  },
+  "toSettings": {
+    "message": "Open settings"
+  }
+}

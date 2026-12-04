@@ -1,0 +1,175 @@
+/* Preload+ – Einstellungen (v1.7.2)
+ * Standardwerte, Grenzen und Validierung kommen aus settings.js.
+ */
+
+const {
+  DEFAULTS,
+  LIMITS,
+  PRACTICAL_TARGET_MAX_SECONDS,
+  sanitize,
+  clampNumber
+} = globalThis.YTP;
+const { t } = globalThis.I18N;
+
+const field = (id) => document.getElementById(id);
+const statusLine = field('status');
+const targetWarning = field('target-warning');
+
+const version = chrome.runtime.getManifest().version;
+for (const element of document.querySelectorAll('#version, #version-foot')) {
+  element.textContent = `v${version}`;
+}
+
+field('open-about').addEventListener('click', () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL('about.html') });
+});
+
+const MINUTES = {
+  min: LIMITS.targetSeconds.min / 60,
+  max: LIMITS.targetSeconds.max / 60
+};
+const TIMEOUT_SECONDS = {
+  min: LIMITS.stepTimeoutMs.min / 1000,
+  max: LIMITS.stepTimeoutMs.max / 1000
+};
+
+let saveTimer = null;
+let statusTimer = null;
+
+function updateTargetWarning() {
+  if (!targetWarning) return;
+  const minutes = Number(field('targetMinutes').value);
+  const tooLarge = Number.isFinite(minutes) && minutes * 60 > PRACTICAL_TARGET_MAX_SECONDS;
+  targetWarning.hidden = !tooLarge;
+}
+
+function toForm(settings) {
+  field('language').value = settings.language;
+  field('enabled').checked = Boolean(settings.enabled);
+  field('targetMinutes').value = String(Math.round((settings.targetSeconds / 60) * 10) / 10);
+  field('stepSeconds').value = String(settings.stepSeconds);
+  field('intervalSeconds').value = String(settings.intervalSeconds);
+  field('stepTimeoutSeconds').value = String(Math.round(settings.stepTimeoutMs / 1000));
+  field('quiet').checked = Boolean(settings.quiet);
+  field('freezeFrame').checked = Boolean(settings.freezeFrame);
+  field('pauseOnly').checked = Boolean(settings.pauseOnly);
+  field('preloadWhilePaused').checked = Boolean(settings.preloadWhilePaused);
+  field('preloadUnseen').checked = Boolean(settings.preloadUnseen);
+  field('respectDataSaver').checked = Boolean(settings.respectDataSaver);
+  updateTargetWarning();
+}
+
+function fromForm() {
+  return sanitize({
+    language: field('language').value,
+    enabled: field('enabled').checked,
+    targetSeconds: Math.round(
+      clampNumber(
+        field('targetMinutes').value,
+        MINUTES.min,
+        MINUTES.max,
+        DEFAULTS.targetSeconds / 60
+      ) * 60
+    ),
+    stepSeconds: Math.round(
+      clampNumber(
+        field('stepSeconds').value,
+        LIMITS.stepSeconds.min,
+        LIMITS.stepSeconds.max,
+        DEFAULTS.stepSeconds
+      )
+    ),
+    intervalSeconds: Math.round(
+      clampNumber(
+        field('intervalSeconds').value,
+        LIMITS.intervalSeconds.min,
+        LIMITS.intervalSeconds.max,
+        DEFAULTS.intervalSeconds
+      )
+    ),
+    stepTimeoutMs: Math.round(
+      clampNumber(
+        field('stepTimeoutSeconds').value,
+        TIMEOUT_SECONDS.min,
+        TIMEOUT_SECONDS.max,
+        DEFAULTS.stepTimeoutMs / 1000
+      ) * 1000
+    ),
+    quiet: field('quiet').checked,
+    freezeFrame: field('freezeFrame').checked,
+    pauseOnly: field('pauseOnly').checked,
+    preloadWhilePaused: field('preloadWhilePaused').checked,
+    preloadUnseen: field('preloadUnseen').checked,
+    respectDataSaver: field('respectDataSaver').checked
+  });
+}
+
+function showStatus(text, durationMs = 2500) {
+  statusLine.textContent = text;
+  clearTimeout(statusTimer);
+  if (durationMs > 0) {
+    statusTimer = setTimeout(() => {
+      statusLine.textContent = '';
+    }, durationMs);
+  }
+}
+
+function persist(settings, message) {
+  chrome.storage.sync.set(settings, () => {
+    if (chrome.runtime.lastError) {
+      showStatus(`${t('saveFailed')} ${chrome.runtime.lastError.message}`, 0);
+      return;
+    }
+    showStatus(message || t('saveOk'));
+  });
+}
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    persist(fromForm());
+  }, 400);
+}
+
+chrome.storage.sync.get(DEFAULTS, (stored) => {
+  toForm(sanitize(stored));
+});
+
+for (const element of document.querySelectorAll('input')) {
+  element.addEventListener('input', () => {
+    updateTargetWarning();
+    scheduleSave();
+  });
+  // Beim Verlassen/Bestätigen werden geklemmte Werte sichtbar zurückgeschrieben.
+  element.addEventListener('change', () => {
+    clearTimeout(saveTimer);
+    const settings = fromForm();
+    toForm(settings);
+    persist(settings);
+  });
+}
+
+field('language').addEventListener('change', async () => {
+  clearTimeout(saveTimer);
+  const settings = fromForm();
+  await globalThis.I18N.setLanguage(settings.language);
+  persist(settings);
+});
+
+field('reset').addEventListener('click', async () => {
+  clearTimeout(saveTimer);
+  const settings = { ...DEFAULTS };
+  toForm(settings);
+  await globalThis.I18N.setLanguage(settings.language);
+  persist(settings, t('resetDone'));
+});
+
+field('copy-flags').addEventListener('click', async () => {
+  const text = field('flags').textContent.trim();
+  try {
+    await navigator.clipboard.writeText(text);
+    showStatus(t('copied'));
+  } catch {
+    showStatus(t('copyFailed'), 0);
+  }
+});

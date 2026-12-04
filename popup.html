@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Preload+</title>
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body class="popup">
+    <div class="shell">
+      <header>
+        <div class="brand">
+          <img src="icons/icon32.png" alt="" />
+          <div class="brand-copy">
+            <div class="brand-name">Preload+</div>
+            <div class="brand-tag" data-i18n="tagline">Mehr Puffer. Weniger Warten.</div>
+          </div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle" />
+          <span data-i18n="active">Aktiv</span>
+        </label>
+      </header>
+
+      <p class="hint" id="hint" role="status" hidden></p>
+
+      <section class="card status-card" aria-label="Pufferstatus" data-i18n-aria-label="bufferStatus">
+        <div class="status-head">
+          <span class="status-label" data-i18n="bufferAhead">Puffer voraus</span>
+          <span class="status-value" id="ahead">–</span>
+        </div>
+
+        <div
+          class="progress"
+          id="progress-track"
+          role="progressbar"
+          aria-label="Pufferfortschritt"
+          data-i18n-aria-label="bufferProgress"
+          aria-valuemin="0"
+          aria-valuemax="100"
+        >
+          <span id="progress"></span>
+        </div>
+
+        <dl class="mini">
+          <div>
+            <dt data-i18n="target">Ziel</dt>
+            <dd id="target">–</dd>
+          </div>
+          <div>
+            <dt data-i18n="loaded">Geladen</dt>
+            <dd id="total">–</dd>
+          </div>
+        </dl>
+      </section>
+
+      <button id="fill" class="btn primary block" type="button" disabled>
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M4.5 2.8c0-.6.7-1 1.2-.7l7 4.7c.5.3.5 1 0 1.3l-7 4.7c-.5.3-1.2-.1-1.2-.7V2.8Z" />
+        </svg>
+        <span id="fill-label" data-i18n="fillBuffer">Puffer auffüllen</span>
+      </button>
+
+      <div class="debug" id="debug" hidden>
+        <div class="debug-row">
+          <span data-i18n="hopSize">Sprungweite</span>
+          <strong id="hop">–</strong>
+        </div>
+        <div class="debug-row">
+          <span data-i18n="playerLabel">Player</span>
+          <strong id="player">–</strong>
+        </div>
+        <div class="debug-row">
+          <span data-i18n="stateLabel">Status</span>
+          <strong id="state">–</strong>
+        </div>
+        <div class="debug-row">
+          <span data-i18n="jumpLabel">Letzter Sprung</span>
+          <strong id="jump">–</strong>
+        </div>
+        <div class="debug-row" id="lock-row" hidden>
+          <span data-i18n="lockLabel">Sperre</span>
+          <strong class="lock" id="locked"></strong>
+        </div>
+      </div>
+
+      <footer class="foot">
+        <button class="link" id="open-options" type="button" data-i18n="settings">Einstellungen</button>
+        <span class="pill" id="version">v1.7.2</span>
+        <button class="link" id="open-about" type="button" data-i18n="about">Über</button>
+      </footer>
+    </div>
+
+    <script src="settings.js"></script>
+    <script src="i18n.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

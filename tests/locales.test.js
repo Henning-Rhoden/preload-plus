@@ -1,0 +1,70 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { read, readJson } = require('./helpers');
+
+const en = readJson('_locales/en/messages.json');
+const de = readJson('_locales/de/messages.json');
+
+test('beide Sprachen haben dieselben Schlüssel', () => {
+  assert.deepEqual(Object.keys(en).sort(), Object.keys(de).sort());
+});
+
+test('Platzhalter sind definiert', () => {
+  for (const [locale, messages] of [
+    ['en', en],
+    ['de', de]
+  ]) {
+    for (const [key, entry] of Object.entries(messages)) {
+      const tokens = (entry.message.match(/\$[A-Za-z0-9_]+\$/g) || []).map((token) =>
+        token.slice(1, -1).toLowerCase()
+      );
+      for (const token of tokens) {
+        assert.ok(
+          entry.placeholders && entry.placeholders[token],
+          `${locale}:${key} verwendet $${token}$ ohne Platzhalter`
+        );
+      }
+    }
+  }
+});
+
+test('alle data-i18n-Schlüssel der Seiten existieren', () => {
+  for (const file of ['popup.html', 'options.html', 'about.html']) {
+    const html = read(file);
+    const keys = [
+      ...html.matchAll(/data-i18n(?:-html|-aria-label|-title)?="([^"]+)"/g)
+    ].map((match) => match[1]);
+    assert.ok(keys.length > 0, `${file} ohne i18n-Verknüpfung`);
+    for (const key of keys) {
+      assert.ok(en[key], `${file}: ${key} fehlt in en`);
+      assert.ok(de[key], `${file}: ${key} fehlt in de`);
+    }
+  }
+});
+
+test('im Manifest verwendete __MSG__-Schlüssel existieren', () => {
+  const manifest = read('manifest.json');
+  const keys = [...manifest.matchAll(/__MSG_([A-Za-z0-9_]+)__/g)].map((match) => match[1]);
+  assert.ok(keys.length > 0);
+  for (const key of keys) {
+    assert.ok(en[key], `__MSG_${key}__ fehlt in en`);
+    assert.ok(de[key], `__MSG_${key}__ fehlt in de`);
+  }
+});
+
+test('keine verwaisten UI-Schlüssel in den Skripten', () => {
+  const scripts = ['popup.js', 'options.js', 'about.js']
+    .map((file) => read(file))
+    .join('\n');
+  const scriptKeys = new Set(
+    [...scripts.matchAll(/label\('([A-Za-z0-9_]+)'|t\('([A-Za-z0-9_]+)'/g)].map(
+      (match) => match[1] || match[2]
+    )
+  );
+  for (const key of scriptKeys) {
+    assert.ok(en[key], `${key} fehlt in en`);
+    assert.ok(de[key], `${key} fehlt in de`);
+  }
+});

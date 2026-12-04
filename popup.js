@@ -1,0 +1,196 @@
+/* Preload+ – Popup (v1.7.2) */
+
+const { DEFAULTS } = globalThis.YTP;
+const { t } = globalThis.I18N;
+
+const els = {
+  toggle: document.getElementById('toggle'),
+  hint: document.getElementById('hint'),
+  ahead: document.getElementById('ahead'),
+  target: document.getElementById('target'),
+  total: document.getElementById('total'),
+  progress: document.getElementById('progress'),
+  progressTrack: document.getElementById('progress-track'),
+  fill: document.getElementById('fill'),
+  fillLabel: document.getElementById('fill-label'),
+  openOptions: document.getElementById('open-options'),
+  openAbout: document.getElementById('open-about'),
+  debug: document.getElementById('debug'),
+  hop: document.getElementById('hop'),
+  player: document.getElementById('player'),
+  state: document.getElementById('state'),
+  jump: document.getElementById('jump'),
+  lockRow: document.getElementById('lock-row'),
+  locked: document.getElementById('locked'),
+  version: document.getElementById('version')
+};
+
+els.version.textContent = `v${chrome.runtime.getManifest().version}`;
+
+// Warum gerade nicht vorgeladen wird (kommt als Kürzel aus content.js).
+const REASON_KEYS = {
+  init: 'reasonWaiting',
+  loading: 'reasonWaiting',
+  interval: 'reasonWaiting',
+  cooldown: 'reasonWaiting',
+  busy: 'reasonBusy',
+  running: 'reasonBusy',
+  off: 'reasonOff',
+  'not-watch': 'reasonNoVideo',
+  'no-video': 'reasonNoVideo',
+  'not-ready': 'reasonNoVideo',
+  ad: 'reasonAd',
+  hidden: 'reasonHidden',
+  'target-reached': 'reasonTargetReached',
+  'data-saver': 'reasonDataSaver',
+  'paused-only': 'reasonPausedOnly',
+  'paused-skip': 'reasonPausedSkip'
+};
+
+const JUMP_KEYS = {
+  ok: 'jumpOk',
+  timeout: 'jumpTimeout',
+  capped: 'jumpCapped',
+  error: 'jumpTimeout',
+  none: 'jumpNone'
+};
+
+function fmt(seconds) {
+  if (!Number.isFinite(seconds)) return '–';
+  const m = Math.floor(seconds / 60);
+  const s = Math.abs(seconds % 60);
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function label(key, fallback) {
+  return t(key) || fallback;
+}
+
+async function activeTab() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  return tab;
+}
+
+async function send(type, extra = {}) {
+  const tab = await activeTab();
+  if (!tab || !tab.id) return null;
+  try {
+    return await chrome.tabs.sendMessage(tab.id, { type, ...extra });
+  } catch {
+    return null;
+  }
+}
+
+function showHint(text) {
+  // Live-Region: nur echte Änderungen ansagen, der 800-ms-Refresh läuft sonst leer mit.
+  if (els.hint.textContent !== text) els.hint.textContent = text;
+  els.hint.hidden = false;
+}
+
+function render(status) {
+  // Toggle immer mit dem echten Status synchron halten
+  if (status && typeof status.enabled === 'boolean') {
+    els.toggle.checked = status.enabled;
+  }
+
+  if (!status || !status.hasVideo) {
+    els.ahead.textContent = '–';
+    els.target.textContent = '–';
+    els.total.textContent = '–';
+    els.progress.style.width = '0%';
+    els.progressTrack.setAttribute('aria-valuenow', '0');
+    els.fill.disabled = true;
+    els.fillLabel.textContent = label('fillBuffer', 'Puffer auffüllen');
+    els.debug.hidden = true;
+    if (!status) {
+      showHint(label('hintNoAccess', 'Kein Zugriff auf diesen Tab.'));
+    } else if (!status.onWatchPage) {
+      showHint(label('hintOpenVideo', 'Öffne ein YouTube-Video.'));
+    } else {
+      showHint(label('hintStartPlayback', 'Noch kein Video gefunden.'));
+    }
+    return;
+  }
+
+  if (!status.onWatchPage) {
+    // z. B. Startseiten-Vorschau: Video vorhanden, aber kein Watch-Kontext
+    showHint(label('hintOpenVideo', 'Öffne ein YouTube-Video.'));
+  } else if (status.reason === 'paused-only') {
+    showHint(
+      label(
+        'hintPauseOnly',
+        'Während der Wiedergabe wird nicht vorgepuffert. „Puffer auffüllen“ pausiert kurz, füllt nach und spielt weiter.'
+      )
+    );
+  } else {
+    els.hint.hidden = true;
+  }
+
+  const busy = Boolean(status.jumpInProgress || status.manualPreload);
+  els.fill.disabled = !status.onWatchPage || busy;
+  els.fillLabel.textContent = busy
+    ? label('filling', 'Puffer wird gefüllt …')
+    : label('fillBuffer', 'Puffer auffüllen');
+
+  const ahead = status.bufferedAhead;
+  const target = status.targetSeconds;
+  els.ahead.textContent = fmt(ahead);
+  els.target.textContent = fmt(target);
+  els.total.textContent = fmt(status.bufferedTotal);
+
+  const ratio = Math.min(100, Math.round((ahead / Math.max(1, target)) * 100));
+  els.progress.style.width = `${ratio}%`;
+  els.progressTrack.setAttribute('aria-valuenow', String(ratio));
+
+  // Diagnose: Sprungweite, Player-Status, Grund und letzter Sprung
+  els.debug.hidden = false;
+  els.hop.textContent = `${status.effectiveHop ?? '–'} s`;
+  els.player.textContent =
+    status.hasVideo
+      ? label('playerFound', 'erkannt')
+      : label('playerMissing', 'nicht gefunden');
+  els.state.textContent = label(
+    REASON_KEYS[status.reason] || 'reasonIdle',
+    status.reason || 'bereit'
+  );
+  els.jump.textContent = label(JUMP_KEYS[status.lastJump] || 'jumpNone', '–');
+  els.lockRow.hidden = !status.hopLocked;
+  els.locked.textContent = status.hopLocked ? label('adjusted', 'angepasst') : '';
+}
+
+async function refresh() {
+  const status = await send('status');
+  render(status);
+}
+
+els.toggle.addEventListener('change', async () => {
+  const enabled = els.toggle.checked;
+  await chrome.storage.sync.set({ enabled });
+  await send('setEnabled', { value: enabled });
+  refresh();
+});
+
+els.fill.addEventListener('click', async () => {
+  els.fill.disabled = true;
+  els.fillLabel.textContent = label('filling', 'Puffer wird gefüllt …');
+  await send('fillBuffer');
+  // Der Status steuert ab jetzt Label und Freigabe (manualPreload).
+  refresh();
+});
+
+els.openOptions.addEventListener('click', () => {
+  chrome.runtime.openOptionsPage();
+});
+
+els.openAbout.addEventListener('click', () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL('about.html') });
+});
+
+chrome.storage.sync.get({ enabled: DEFAULTS.enabled }, ({ enabled }) => {
+  els.toggle.checked = enabled;
+});
+
+refresh();
+setInterval(refresh, 800);
+// Nach dem Laden eines manuellen Sprach-Overrides dynamische Texte neu setzen.
+globalThis.I18N.ready.then(refresh);

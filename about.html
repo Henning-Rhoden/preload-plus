@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="aboutTitle">Über Preload+</title>
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body class="page">
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <img src="icons/icon32.png" alt="" />
+          <div class="brand-copy">
+            <div class="brand-name">Preload+</div>
+            <div class="brand-tag" data-i18n="tagline">Mehr Puffer. Weniger Warten.</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <span class="pill" id="version">v1.7.2</span>
+          <button id="open-options" class="btn" type="button" data-i18n="settings">Einstellungen</button>
+        </div>
+      </div>
+
+      <header class="about-hero">
+        <img src="icons/icon128.png" alt="" />
+        <div>
+          <h1>Preload+</h1>
+          <p data-i18n="aboutIntro">
+            Eine kleine, unabhängige Browser-Erweiterung, die YouTube-Videos weiter
+            vorlädt, als es der Player von sich aus tut.
+          </p>
+          <div class="badge-row">
+            <span class="pill"><span data-i18n="version">Version</span> <span id="version-badge">1.7.2</span></span>
+            <span class="pill">GPLv3</span>
+            <span class="pill">Brave &amp; Chrome</span>
+            <span class="pill">Manifest V3</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="grid-2">
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 data-i18n="authorHeading">Autor &amp; Entwickler</h2>
+              <p class="sub" data-i18n="authorSub">Konzeption, Umsetzung und Dokumentation.</p>
+            </div>
+          </div>
+          <div class="person">
+            <div class="avatar" aria-hidden="true">HR</div>
+            <div>
+              <div class="person-name">Henning Rhoden (Henne)</div>
+              <div class="person-role" data-i18n="authorRole">Autor &amp; Entwickler</div>
+            </div>
+          </div>
+          <p class="note" data-i18n="authorNote">
+            Entwickelt als unabhängiges Ein-Mann-Projekt für Brave und Chrome – ohne
+            Tracking, ohne externe Dienste und ohne Abhängigkeiten von Drittanbietern.
+          </p>
+          <p class="note">
+            <span data-i18n="contactLabel">Kontakt</span>:
+            <a href="mailto:rhodenhenning@gmail.com">rhodenhenning@gmail.com</a>
+          </p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 data-i18n="licenseHeading">Lizenz</h2>
+              <p class="sub" data-i18n="licenseSub">GNU General Public License v3.0</p>
+            </div>
+          </div>
+          <p class="note" data-i18n-html="licenseNote1">
+            Dieses Programm ist freie Software: Du darfst es nutzen, weitergeben und
+            verändern – unter den Bedingungen der <strong>GPLv3</strong>. Es wird ohne
+            jegliche Gewährleistung bereitgestellt.
+          </p>
+          <p class="note" data-i18n-html="licenseNote2">
+            Der vollständige Lizenztext liegt als <strong>LICENSE.md</strong> im Projekt
+            und ist Bestandteil der Veröffentlichung.
+          </p>
+        </section>
+      </div>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 data-i18n="featuresHeading">Funktionen</h2>
+            <p class="sub" data-i18n="featuresSub">Was die Erweiterung im Alltag übernimmt.</p>
+          </div>
+        </div>
+
+        <div class="feature-grid">
+          <div class="feature">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.4 3.2 3.2L13 5" /></svg>
+            <span data-i18n="feature1">Automatisches Vorladen bis zum eingestellten Zielpuffer</span>
+          </div>
+          <div class="feature">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.4 3.2 3.2L13 5" /></svg>
+            <span data-i18n="feature2">Adaptives Timing und selbstkorrigierende Sprungweite</span>
+          </div>
+          <div class="feature">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.4 3.2 3.2L13 5" /></svg>
+            <span data-i18n="feature3">Freeze-Frame gegen sichtbare Sprünge – hält bis zum neuen Bild</span>
+          </div>
+          <div class="feature">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.4 3.2 3.2L13 5" /></svg>
+            <span data-i18n="feature4">Stummschaltung während des Sprungs und Nachladen bei Pause</span>
+          </div>
+          <div class="feature">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.4 3.2 3.2L13 5" /></svg>
+            <span data-i18n="feature5">Cooldown nach echten Nutzereingaben (Seek, Play, Pause)</span>
+          </div>
+          <div class="feature">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.4 3.2 3.2L13 5" /></svg>
+            <span data-i18n="feature6">Überspringt Werbung, Livestreams, Shorts und Kurzvideos</span>
+          </div>
+          <div class="feature">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.4 3.2 3.2L13 5" /></svg>
+            <span data-i18n-html="feature7">Validierte Einstellungen, zentral über <code>chrome.storage.sync</code></span>
+          </div>
+          <div class="feature">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.4 3.2 3.2L13 5" /></svg>
+            <span data-i18n="feature8">Keine Telemetrie, keine externen Server, keine Werbung</span>
+          </div>
+          <div class="feature">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.4 3.2 3.2L13 5" /></svg>
+            <span data-i18n="feature9">Puffer auffüllen: pausiert kurz, füllt nach und spielt automatisch weiter</span>
+          </div>
+          <div class="feature">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.4 3.2 3.2L13 5" /></svg>
+            <span data-i18n="feature10">Diagnose im Popup: Player, Status, letzter Sprung und Sperre</span>
+          </div>
+          <div class="feature">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.4 3.2 3.2L13 5" /></svg>
+            <span data-i18n="feature11">Vorladen bei unsichtbarem Video – Hintergrund-Tab oder weggescrollt</span>
+          </div>
+          <div class="feature">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.4 3.2 3.2L13 5" /></svg>
+            <span data-i18n="feature12">Rücksicht auf Datensparmodus und sehr langsame Verbindungen</span>
+          </div>
+          <div class="feature">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.4 3.2 3.2L13 5" /></svg>
+            <span data-i18n="feature13">Tastenkürzel: Alt+Shift+S schaltet um, Alt+Shift+F füllt den Puffer</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 data-i18n="privacyHeading">Datenschutz</h2>
+            <p class="sub" data-i18n="privacySub">Kurz und vollständig.</p>
+          </div>
+        </div>
+        <p class="note" data-i18n="privacyNote">
+          Die Erweiterung verarbeitet ausschließlich lokal, was für das Vorladen nötig ist.
+          Einstellungen werden über die Browser-Synchronisierung von Brave oder Chrome
+          gespeichert. Es werden keine Daten an den Entwickler oder an Dritte gesendet,
+          es gibt keine Analyse und keine Werbung.
+        </p>
+        <p class="sub" data-i18n="disclaimer">
+          Unabhängiges Projekt – nicht mit YouTube oder Google verbunden.
+        </p>
+      </section>
+
+      <div class="about-actions">
+        <button id="open-options-2" class="btn primary" type="button" data-i18n="toSettings">Zu den Einstellungen</button>
+      </div>
+
+      <footer class="page-foot">
+        <span>© 2026 Henning Rhoden (Henne)</span>
+        <span>GNU General Public License v3.0</span>
+      </footer>
+    </div>
+
+    <script src="i18n.js"></script>
+    <script src="about.js"></script>
+  </body>
+</html>

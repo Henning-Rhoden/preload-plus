@@ -1,0 +1,277 @@
+# Preload+
+
+**Mehr Puffer für YouTube in Brave und Chrome.**
+
+Preload+ ist eine unabhängige Browser-Erweiterung, die den YouTube-Player
+dazu bringt, deutlich mehr als die üblichen 10–25 Sekunden vorzuladen. Sie nutzt
+kurze, vorsichtige Sprünge, eine adaptive Sprungweite und ein Freeze-Frame-Overlay
+– ohne Downloads, ohne externe Server, ohne Telemetrie.
+
+`Version 1.7.2` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
+
+**Deutsch** · **[English](README.md)**
+
+*Unabhängiges Projekt – nicht mit YouTube oder Google verbunden.*
+
+## Warum
+
+Der DASH-Player von YouTube hält nur einen kleinen Puffer voraus. Stockt das
+Netzwerk, stockt das Video. Preload+ baut eine komfortable Reserve vor der
+Abspielposition auf – typischerweise drei bis vier Minuten –, damit kurze
+Bandbreiteneinbrüche die Wiedergabe nicht mehr unterbrechen.
+
+Die Erweiterung lädt keine Videos herunter und speichert sie nicht. Sie bewegt den
+vorhandenen Player nur dazu, mehr von dem zu laden, was ohnehin gestreamt wird.
+
+## Funktionen
+
+- **Automatisches Vorladen** bis zum einstellbaren Zielpuffer
+- **Puffer auffüllen mit einem Klick** – pausiert ein laufendes Video, lädt im
+  Pausenzustand nach und spielt automatisch weiter, ohne sichtbaren Sprung
+- **Kein Ruckler beim Abspielen** – standardmäßig wird nur bei pausiertem Video
+  gesprungen
+- **Adaptive Sprungweite**, die den tatsächlichen Zugewinn misst und sich selbst
+  verkleinert, wenn ein Sprung eine Lücke hinterlassen würde – und sich nach einem
+  Timeout wieder erholt statt für das ganze Video gesperrt zu bleiben
+- **Freeze-Frame-Overlay**, damit der Sprung an das Puffer-Ende nicht als
+  Szenenwechsel sichtbar wird
+- **Stummschaltung während des Sprungs** und ein optionaler Pausen-Modus
+- **Cooldown nach echten Nutzereingaben** (Seek, Play, Pause), um nicht zu stören
+- **Überspringt Werbung, Livestreams, Shorts und Videos unter zwei Minuten**
+- **Optionales Vorladen bei unsichtbarem Video** (Hintergrund-Tab oder weggescrollt)
+- **Rücksicht auf Datensparmodus** und sehr langsame Verbindungen
+- **Diagnose im Popup** – Player erkannt, aktueller Status, letzter Sprung und Sperre
+- **Tastenkürzel** – `Alt+Shift+S` schaltet um, `Alt+Shift+F` füllt den Puffer
+- **Validierte Einstellungen**, zentral über `chrome.storage.sync` gespeichert
+- **Zweisprachige Oberfläche** – Deutsch und Englisch, automatisch anhand der Browsersprache, mit manuellem Override in den Einstellungen
+- **Keine Telemetrie, keine externen Server, keine Abhängigkeiten von Dritten**
+
+## So funktioniert es
+
+1. Die aktuelle Abspielposition wird gemerkt.
+2. Die Erweiterung springt knapp über das Ende des geladenen Bereichs
+   (standardmäßig 3 Sekunden). Der Player lädt dort nach, und der neue Bereich
+   schließt lückenlos an den alten an.
+3. Sie springt sofort zurück. Die geladenen Daten bleiben erhalten, die
+   Wiedergabe läuft weiter. Das Standbild bleibt so lange stehen, bis das Bild an
+   der alten Position tatsächlich wieder angezeigt wird.
+4. Das wiederholt sie, bis der Zielpuffer erreicht ist.
+
+Der Sprung muss klein bleiben: Ein großer Sprung erzeugt ein ungepuffertes Loch,
+und der Puffer wird unterm Strich nicht länger. Weil der Player von Video zu Video
+unterschiedlich weit mitlädt, misst die Erweiterung nach jedem Sprung den
+Zugewinn. Bleibt er aus oder läuft die Wartezeit ab, wird die Sprungweite
+**halbiert (mindestens 1 s)** und 90 Sekunden klein gehalten; danach wächst sie
+wieder. Ein neues Video oder eine geänderte Sprungweite setzt sie sofort zurück.
+
+Weil das Sprungziel das Ende des Puffers ist, kann der Player für einige
+Hundertstel bis Zehntelsekunden mehrere Minuten vorspringen. Die Option
+**Freeze-Frame** hält in diesem Moment das aktuelle Bild auf dem Schirm – sichtbar
+bleibt ein kurzes Standbild statt eines Szenenwechsels. Es verschwindet erst,
+wenn der Rücksprung fertig ist und das neue Bild an der alten Position wirklich
+angezeigt wird; die ferne Pufferposition blitzt dabei nicht auf.
+
+## Installation
+
+1. `brave://extensions` oder `chrome://extensions` öffnen.
+2. **Entwicklermodus** oben rechts einschalten.
+3. **Entpackte Erweiterung laden** und den Ordner mit der `manifest.json` wählen
+   (die ZIP vorher entpacken).
+4. Eine YouTube-Watch-Seite öffnen und auf das Symbol in der Toolbar klicken.
+
+## Chrome Web Store
+
+Das Store-Paket (Listing, Privacy-Policy, Screenshots, Promo-Tile) liegt in
+`store/`. Bis das Listing live ist, die Erweiterung wie oben entpackt laden.
+
+Nach Änderungen am Quellcode: Erweiterung auf der Erweiterungsseite neu laden und
+den YouTube-Tab aktualisieren.
+
+## Bedienung
+
+Das Popup zeigt den Puffer voraus, das Ziel, die insgesamt geladene Menge und
+einen Fortschrittsbalken. **Puffer auffüllen** pausiert ein laufendes Video, lädt
+im Pausenzustand nach und spielt automatisch weiter – der Puffer wächst ohne
+sichtbaren Sprung. Der Button ist nur auf echten Watch-Seiten aktiv. Darunter
+zeigt ein kleiner Diagnoseblock die aktuelle Sprungweite, ob der Player erkannt
+wurde, warum gerade nicht vorgeladen wird und das Ergebnis des letzten Sprungs.
+Die Fußzeile führt zu den Einstellungen und zur Über-Seite.
+
+Tastenkürzel: **Alt+Shift+S** schaltet die Erweiterung um, **Alt+Shift+F** füllt
+den Puffer. Beide lassen sich unter `brave://extensions/shortcuts` bzw.
+`chrome://extensions/shortcuts` ändern. Ein Punkt am Toolbar-Symbol zeigt,
+während ein Sprung läuft.
+
+Einstellungen gelten sofort für offene YouTube-Tabs. Die Optionsseite schreibt
+geklemmte Werte sichtbar zurück, bietet **Auf Standard zurücksetzen** und kopiert
+die Chromium-Startparameter. Der Über-Button öffnet eine eigene Seite mit Autor,
+Lizenz und der vollständigen Funktionsliste. Die Oberfläche folgt der
+Browsersprache: Deutsche Browser erhalten die deutsche UI, alles andere fällt auf
+Englisch zurück. Unter **Einstellungen → Sprache** lässt sich die Oberfläche
+jederzeit fest auf Deutsch, Englisch oder Automatisch stellen; offene
+Erweiterungsseiten aktualisieren sich sofort.
+
+## Einstellungen
+
+| Option | Standard | Bedeutung |
+| --- | --- | --- |
+| Sprache | Automatisch | Browsersprache folgen oder die UI fest auf Deutsch/Englisch stellen |
+| Erweiterung aktiv | an | Auf jeder Watch-Seite automatisch nachladen |
+| Zielpuffer | 4 min | Wie viel Video voraus geladen sein soll |
+| Sprung über das Puffer-Ende | 3 s | Gemessen lückenlos; bei Lücken oder Timeout automatisch halbiert |
+| Pause zwischen Sprüngen | 6 s | Kleiner = aggressiver und auffälliger |
+| Wartezeit pro Sprung | 12 s | Danach Abbruch und Halbierung der Sprungweite |
+| Stumm während des Sprungs | an | Verhindert Ton-Aussetzer |
+| Bild während des Sprungs einfrieren | an | Zeigt ein Standbild statt des Positionswechsels |
+| Nur bei Pause vorladen | an | Verhindert das sichtbare Standbild beim Abspielen; Sprünge nur bei Pause |
+| Auch bei Pause nachladen | an | Fällt während der Pause praktisch nicht auf |
+| Auch bei unsichtbarem Video vorladen | aus | Hintergrund-Tab oder weggescrollt; der Browser kann Hintergrund-Tabs drosseln |
+| Datensparmodus beachten | an | Bei Datensparmodus oder sehr langsamer Verbindung nicht automatisch vorladen |
+
+## Die harte Grenze von Chromium
+
+Chromium begrenzt den MediaSource-Puffer hart auf **150 MB Video und 12 MB Audio**
+(bei 1080p ungefähr fünf Minuten). Das ist im Chromium-Quellcode fest verdrahtet
+(`media/base/media_switches.cc`) und lässt sich von einer Erweiterung nicht
+anheben. Mehr Puffer gibt es nur mit angehobenen Grenzen beim Browser-Start:
+
+```bash
+brave-browser --mse-video-buffer-size-limit-mb=512 --mse-audio-buffer-size-limit-mb=32
+```
+
+Unter Linux die Flags hinter `Exec=` in der `.desktop`-Datei ergänzen (am besten
+eine Kopie unter `~/.local/share/applications/`) oder den Browser über die
+Kommandozeile starten. Die Grenze gilt erst nach einem kompletten Neustart des
+Browsers.
+
+Ohne diese Parameter ist ein Zielpuffer von drei bis fünf Minuten sinnvoll;
+deutlich mehr wird vom Browser wieder verworfen.
+
+## Grenzen und Nebenwirkungen
+
+- **Nur bei Pause unsichtbar:** Standardmäßig wird nur bei pausiertem Video
+  gesprungen, wo der Seek nicht auffällt. Ist das Vorladen während der Wiedergabe
+  aktiv, reduziert Stummschaltung und Freeze-Frame jeden Sprung auf ein
+  Standbild von etwa 0,3–0,5 s.
+- **Datenverkehr:** Es wird mehr geladen als beim normalen Ansehen. Mit
+  *Datensparmodus beachten* stoppt das Vorladen automatisch, wenn der Browser
+  Datensparmodus oder eine sehr langsame Verbindung meldet.
+- **Standardmäßig nur im Vordergrund:** Brave und Chrome drosseln Timer in
+  Hintergrund-Tabs. Das Vorladen pausiert praktisch, sobald der YouTube-Tab nicht
+  sichtbar ist. Die Option *Auch bei unsichtbarem Video vorladen* hebt das auf,
+  dann können Sprünge aber verspätet kommen oder hängen bleiben.
+- **Nicht betroffen:** Werbung, Livestreams, Shorts und Videos unter zwei Minuten
+  werden übersprungen.
+- **Kein Offline-Speicher:** Es wird nichts dauerhaft gespeichert; nach einem
+  Neuladen des Tabs ist der Puffer weg.
+- Wer den Player-Umbau nicht mag: FreeTube oder yt-dlp bieten echte
+  Offline-Downloads statt Puffer-Tricks.
+
+## Messwerte
+
+Gemessen an „Big Buck Bunny 4K“ (10:34) mit Brave 158.1.100.62 (Chromium 158),
+pausierter Player, Ziel 4 Minuten:
+
+| Konfiguration | Puffer voraus nach 80 s | Bereiche |
+| --- | --- | --- |
+| Ohne Erweiterung (Kontrolle) | 24,4 s (unverändert) | 1 |
+| Erweiterung, Sprung 3 s | **249,6 s** | 1 (lückenlos) |
+| Erweiterung, Sprung 6 s (vor der Auto-Anpassung) | 23,7 s, Puffer stand | 2 (Lücke) |
+| Erweiterung, Sprung 6 s (mit Auto-Anpassung) | 232 s | 1 |
+
+Mit den Standardwerten wuchs der Puffer in 75 s von 16 → 44 → 92 → 157 → 250 s,
+danach stoppte die Erweiterung, weil das Ziel erreicht war. Ein Sprung dauert
+etwa 0,34–0,44 s und brachte rund 25–45 s Puffer.
+
+Ein späterer Lauf mit 1.4.0 bestätigte das Freeze-Frame-Overlay, ein Ziel von
+421 s, den Timeout-Pfad (3 s → 1,5 s, gesperrt) sowie eine 90-s-Wiedergabe, in
+der der Puffer von 20 s auf 135 s wuchs.
+
+### Ruckler-Messung (1.7.0)
+
+Gemessen an „Big Buck Bunny 4K“ in Brave 158.1.100.62 unter Xvfb (Software-
+Decode, die Absolutwerte weichen auf echter Hardware ab). Frame-Lücken wurden
+mit `requestVideoFrameCallback` erfasst: Zeit ohne neu dargestelltes Bild.
+
+| Konfiguration | Schlimmste Lücke | Lücken über 300 ms |
+| --- | --- | --- |
+| Ohne Erweiterung (Kontrolle) | 167 ms | 0 |
+| 1.6.1, Sprung während der Wiedergabe | 617 ms | 1 |
+| 1.6.1, Sprung mit Timeout | 12.366 ms | 1 |
+| 1.7.0, Wiedergabe (nur bei Pause) | 183 ms | 0 |
+
+Der Ausreißer von 12 Sekunden war die eingestellte Wartezeit auf einen Puffer,
+der am fernen Punkt nie ankam. 1.7.0 deckelt diese Wartezeit während der
+Wiedergabe auf 1,2 s, springt standardmäßig gar nicht mehr beim Abspielen und
+lädt im Pausenzustand unsichtbar nach.
+
+### Overlay-Test (1.7.1)
+
+Ein Frame-Protokoll (`requestVideoFrameCallback`) und ein MutationObserver auf
+das Standbild vergleichen, wann das Overlay verschwindet und wann das erste Bild
+an der Rücksprungposition tatsächlich angezeigt wird:
+
+| Fall | Overlays | Entfernung nach dem Bild | Bild nach dem Rücksprung |
+| --- | --- | --- | --- |
+| Pausen-Sprung | 2 | 1–2 ms | 25–88 ms |
+| Wiedergabe-Sprung | 2 | −2 bis +3 ms | 32–511 ms |
+
+Das Standbild bleibt also bis zum neuen Bild stehen (Abweichung im Millisekunden-
+bereich, im Wesentlichen die Callback-Reihenfolge). Vor 1.7.1 wurde es direkt nach
+dem Rücksprung entfernt – gemessen rund 180–500 ms zu früh, in dieser Zeit war
+die ferne Pufferposition sichtbar.
+
+## Projektstruktur
+
+```
+manifest.json        Manifest V3
+background.js        Service Worker: Tastenkürzel und Badge
+settings.js          Gemeinsame Standardwerte, Grenzen und Validierung
+content.js           Sprung- und Puffer-Logik auf *.youtube.com
+popup.html/.js       Status, Puffer auffüllen, Diagnose
+options.html/.js     Einstellungen, Reset, Flags kopieren
+about.html/.js       Autor, Lizenz und Funktionsliste
+ui.css               Gemeinsames Design-System (hell und dunkel)
+i18n.js              Automatische Spracherkennung
+_locales/            Deutsche und englische UI-Texte
+icons/               16 / 32 / 48 / 128 px Icons
+tests/               Node-Tests (ohne Abhängigkeiten)
+store/               Store-Listing, Checkliste, Screenshots, Promo-Tile
+PRIVACY.md           Datenschutzerklärung für den Store
+package.json         Test- und Prüfskripte
+CHANGELOG.md         Versionshinweise
+LICENSE.md           GNU GPL v3.0
+README.md            Englische Dokumentation
+README.de.md         Deutsche Dokumentation
+```
+
+## Entwicklung
+
+```bash
+npm test        # Unit- und Konsistenztests, ohne Abhängigkeiten
+npm run check   # Syntaxprüfung aller Skripte
+```
+
+Die Tests prüfen Einstellungs-Validierung, Manifest, Locale-Parität, HTML-IDs
+und Dateiverweise. Ein Build-Schritt existiert nicht.
+
+## Datenschutz
+
+Preload+ liest nur, was zur Steuerung des lokalen Video-Elements nötig ist. Die
+Einstellungen liegen in `chrome.storage.sync`. Es werden keine Daten an den Autor
+oder an Dritte gesendet; es gibt keine Analyse, kein Tracking und keine Werbung.
+
+## Lizenz
+
+Copyright © 2026 Henning Rhoden (Henne).
+
+Dieses Programm ist freie Software: Du kannst es unter den Bedingungen der **GNU
+General Public License v3.0** weitergeben und/oder verändern, wie von der Free
+Software Foundation veröffentlicht. Es wird OHNE JEDE GEWÄHRLEISTUNG
+bereitgestellt. Der vollständige Lizenztext liegt in [LICENSE.md](LICENSE.md).
+
+## Autor
+
+**Henning Rhoden (Henne)** — Autor und Entwickler.
+
+Entwickelt als unabhängiges Ein-Mann-Projekt für Brave und Chrome.

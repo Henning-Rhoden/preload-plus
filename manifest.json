@@ -1,0 +1,49 @@
+{
+  "manifest_version": 3,
+  "name": "Preload+",
+  "version": "1.7.2",
+  "default_locale": "en",
+  "description": "__MSG_extDescription__",
+  "permissions": ["storage"],
+  "host_permissions": ["*://*.youtube.com/*"],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Preload+",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "toggle-enabled": {
+      "suggested_key": { "default": "Alt+Shift+S" },
+      "description": "__MSG_commandToggle__"
+    },
+    "fill-buffer": {
+      "suggested_key": { "default": "Alt+Shift+F" },
+      "description": "__MSG_commandFill__"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.youtube.com/*"],
+      "js": ["settings.js", "content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}

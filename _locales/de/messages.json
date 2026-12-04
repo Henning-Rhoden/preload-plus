@@ -1,0 +1,365 @@
+{
+  "extDescription": {
+    "message": "Lädt YouTube-Videos über den Standard-Puffer hinaus – für Brave und Chrome."
+  },
+  "commandToggle": {
+    "message": "Erweiterung ein- oder ausschalten"
+  },
+  "commandFill": {
+    "message": "Puffer auffüllen"
+  },
+  "tagline": {
+    "message": "Mehr Puffer. Weniger Warten."
+  },
+  "active": {
+    "message": "Aktiv"
+  },
+  "settings": {
+    "message": "Einstellungen"
+  },
+  "about": {
+    "message": "Über"
+  },
+  "version": {
+    "message": "Version"
+  },
+  "bufferAhead": {
+    "message": "Puffer voraus"
+  },
+  "target": {
+    "message": "Ziel"
+  },
+  "loaded": {
+    "message": "Geladen"
+  },
+  "fillBuffer": {
+    "message": "Puffer auffüllen"
+  },
+  "filling": {
+    "message": "Puffer wird gefüllt …"
+  },
+  "hintPauseOnly": {
+    "message": "Während der Wiedergabe wird nicht vorgepuffert. „Puffer auffüllen“ pausiert kurz, füllt nach und spielt weiter."
+  },
+  "playerLabel": {
+    "message": "Player"
+  },
+  "stateLabel": {
+    "message": "Status"
+  },
+  "jumpLabel": {
+    "message": "Letzter Sprung"
+  },
+  "lockLabel": {
+    "message": "Sperre"
+  },
+  "playerFound": {
+    "message": "erkannt"
+  },
+  "playerMissing": {
+    "message": "nicht gefunden"
+  },
+  "reasonOff": {
+    "message": "Erweiterung ist aus"
+  },
+  "reasonBusy": {
+    "message": "lädt gerade nach"
+  },
+  "reasonWaiting": {
+    "message": "wartet auf den nächsten Sprung"
+  },
+  "reasonNoVideo": {
+    "message": "kein abspielbares Video"
+  },
+  "reasonAd": {
+    "message": "Werbung läuft"
+  },
+  "reasonHidden": {
+    "message": "Video nicht sichtbar"
+  },
+  "reasonTargetReached": {
+    "message": "Ziel erreicht"
+  },
+  "reasonDataSaver": {
+    "message": "Datensparmodus aktiv"
+  },
+  "reasonPausedOnly": {
+    "message": "Wiedergabe läuft (nur bei Pause)"
+  },
+  "reasonPausedSkip": {
+    "message": "Nachladen bei Pause ist aus"
+  },
+  "reasonIdle": {
+    "message": "bereit"
+  },
+  "jumpOk": {
+    "message": "erfolgreich"
+  },
+  "jumpTimeout": {
+    "message": "abgebrochen (Zeitüberschreitung)"
+  },
+  "jumpCapped": {
+    "message": "abgebrochen (sichtbarer Sprung)"
+  },
+  "jumpNone": {
+    "message": "noch keiner"
+  },
+  "hopSize": {
+    "message": "Sprungweite"
+  },
+  "adjusted": {
+    "message": "angepasst"
+  },
+  "bufferProgress": {
+    "message": "Pufferfortschritt"
+  },
+  "bufferStatus": {
+    "message": "Pufferstatus"
+  },
+  "languageTitle": {
+    "message": "Sprache"
+  },
+  "languageDesc": {
+    "message": "Automatisch der Browsersprache folgen oder die Oberfläche fest einstellen."
+  },
+  "languageAuto": {
+    "message": "Automatisch (Browsersprache)"
+  },
+  "hintNoAccess": {
+    "message": "Kein Zugriff auf diesen Tab – öffne ein YouTube-Video."
+  },
+  "hintOpenVideo": {
+    "message": "Öffne ein YouTube-Video (youtube.com/watch?v=…)."
+  },
+  "hintStartPlayback": {
+    "message": "Noch kein Video gefunden – starte die Wiedergabe."
+  },
+  "optionsTitle": {
+    "message": "Preload+ – Einstellungen"
+  },
+  "optionsHeading": {
+    "message": "Mehr Puffer für deine Videos."
+  },
+  "optionsIntro": {
+    "message": "Stelle ein, wie weit YouTube vorausladen soll. Änderungen gelten sofort für offene YouTube-Tabs; neu geladene Tabs übernehmen sie automatisch."
+  },
+  "sectionPreload": {
+    "message": "Vorladen"
+  },
+  "sectionPreloadSub": {
+    "message": "Verhalten auf Watch-Seiten und beim manuellen Vorladen."
+  },
+  "enabledTitle": {
+    "message": "Erweiterung aktiv"
+  },
+  "enabledDesc": {
+    "message": "Auf jeder Watch-Seite automatisch nachladen."
+  },
+  "targetTitle": {
+    "message": "Zielpuffer"
+  },
+  "targetDesc": {
+    "message": "Wie viel Video voraus geladen sein soll."
+  },
+  "hopTitle": {
+    "message": "Sprung über das Puffer-Ende"
+  },
+  "hopDesc": {
+    "message": "Lückenlos sind 3 s (gemessen). Bei Lücken oder Timeout wird der Wert automatisch halbiert (mindestens 1 s)."
+  },
+  "intervalTitle": {
+    "message": "Pause zwischen Sprüngen"
+  },
+  "intervalDesc": {
+    "message": "Je kleiner, desto aggressiver – und desto mehr fällt es auf."
+  },
+  "timeoutTitle": {
+    "message": "Wartezeit pro Sprung"
+  },
+  "timeoutDesc": {
+    "message": "Kommt die Zielposition nicht rechtzeitig, wird abgebrochen und die Sprungweite halbiert."
+  },
+  "quietTitle": {
+    "message": "Stumm während des Sprungs"
+  },
+  "quietDesc": {
+    "message": "Verhindert Ton-Aussetzer beim Vor- und Zurückspringen."
+  },
+  "freezeTitle": {
+    "message": "Bild während des Sprungs einfrieren"
+  },
+  "freezeDesc": {
+    "message": "Zeigt für den kurzen Sprung das Standbild, statt an die entfernte Pufferposition zu wechseln. Es bleibt, bis das neue Bild da ist."
+  },
+  "pauseOnlyTitle": {
+    "message": "Nur bei Pause vorladen"
+  },
+  "pauseOnlyDesc": {
+    "message": "Verhindert den kurzen Standbild-Ruckler beim Abspielen: Es wird nur nachgeladen, solange das Video pausiert."
+  },
+  "preloadUnseenTitle": {
+    "message": "Auch vorladen, wenn das Video nicht sichtbar ist"
+  },
+  "preloadUnseenDesc": {
+    "message": "Nützt Hintergrund-Tabs und weggescrollte Videos. Der Browser kann Hintergrund-Tabs drosseln, daher standardmäßig aus."
+  },
+  "dataSaverTitle": {
+    "message": "Datensparmodus beachten"
+  },
+  "dataSaverDesc": {
+    "message": "Bei aktivem Datensparmodus oder sehr langsamer Verbindung nicht automatisch vorladen."
+  },
+  "targetWarning": {
+    "message": "Über 5 Minuten kappt Chromium den Puffer (150 MB Video). Mehr geht nur mit angehobenen Startparametern – siehe unten."
+  },
+  "pausedTitle": {
+    "message": "Auch bei Pause nachladen"
+  },
+  "pausedDesc": {
+    "message": "Während der Pause fällt das Springen praktisch nicht auf."
+  },
+  "reset": {
+    "message": "Auf Standard zurücksetzen"
+  },
+  "sectionLimitTitle": {
+    "message": "Chromium-Puffergrenze"
+  },
+  "sectionLimitSub": {
+    "message": "Warum mehr als etwa fünf Minuten nicht dauerhaft funktioniert."
+  },
+  "limitNote": {
+    "message": "Chromium begrenzt den MediaSource-Puffer hart auf <strong>150 MB Video</strong> und <strong>12 MB Audio</strong> (bei 1080p ungefähr 5 Minuten). Die Erweiterung kann diese Grenze nicht überschreiten. Für mehr Puffer startest du Brave oder Chrome mit angehobenen Grenzen:"
+  },
+  "copyFlags": {
+    "message": "Flags kopieren"
+  },
+  "limitNote2": {
+    "message": "Unter Linux in der <strong>.desktop</strong>-Datei hinter <em>Exec=</em> ergänzen oder den Browser über die Kommandozeile starten. Die Grenze gilt erst nach einem kompletten Neustart des Browsers. Ohne diese Parameter lohnt sich ein Zielpuffer von etwa 3–5 Minuten."
+  },
+  "sectionKnowTitle": {
+    "message": "Gut zu wissen"
+  },
+  "sectionKnowSub": {
+    "message": "Was die Erweiterung bewusst nicht tut."
+  },
+  "knowForeground": {
+    "message": "<strong>Nur im Vordergrund (Standard):</strong> Brave und Chrome drosseln Timer in Hintergrund-Tabs. Das Vorladen pausiert, sobald der YouTube-Tab nicht sichtbar ist – außer du aktivierst „Auch vorladen, wenn das Video nicht sichtbar ist“."
+  },
+  "knowShortcuts": {
+    "message": "<strong>Tastenkürzel:</strong> <code>Alt+Shift+S</code> schaltet die Erweiterung um, <code>Alt+Shift+F</code> füllt den Puffer. Änderbar unter <code>brave://extensions/shortcuts</code> bzw. <code>chrome://extensions/shortcuts</code>."
+  },
+  "knowOffline": {
+    "message": "<strong>Kein Offline-Speicher:</strong> Es wird nichts dauerhaft gespeichert; nach einem Neuladen des Tabs ist der Puffer weg."
+  },
+  "knowTelemetry": {
+    "message": "<strong>Keine Telemetrie:</strong> Keine externen Server, keine Analyse – nur die Speicherung der Einstellungen über die Browser-Synchronisierung von Brave oder Chrome."
+  },
+  "saveOk": {
+    "message": "Gespeichert. Gilt sofort für offene YouTube-Tabs."
+  },
+  "saveFailed": {
+    "message": "Speichern fehlgeschlagen:"
+  },
+  "resetDone": {
+    "message": "Standardwerte wiederhergestellt."
+  },
+  "copied": {
+    "message": "Flags kopiert."
+  },
+  "copyFailed": {
+    "message": "Kopieren nicht möglich – bitte den Text manuell markieren."
+  },
+  "aboutTitle": {
+    "message": "Über Preload+"
+  },
+  "aboutIntro": {
+    "message": "Eine kleine, unabhängige Browser-Erweiterung, die YouTube-Videos weiter vorlädt, als es der Player von sich aus tut."
+  },
+  "authorHeading": {
+    "message": "Autor & Entwickler"
+  },
+  "authorSub": {
+    "message": "Konzeption, Umsetzung und Dokumentation."
+  },
+  "authorRole": {
+    "message": "Autor & Entwickler"
+  },
+  "authorNote": {
+    "message": "Entwickelt als unabhängiges Ein-Mann-Projekt für Brave und Chrome – ohne Tracking, ohne externe Dienste und ohne Abhängigkeiten von Drittanbietern."
+  },
+  "licenseHeading": {
+    "message": "Lizenz"
+  },
+  "licenseSub": {
+    "message": "GNU General Public License v3.0"
+  },
+  "licenseNote1": {
+    "message": "Dieses Programm ist freie Software: Du darfst es nutzen, weitergeben und verändern – unter den Bedingungen der <strong>GPLv3</strong>. Es wird ohne jegliche Gewährleistung bereitgestellt."
+  },
+  "licenseNote2": {
+    "message": "Der vollständige Lizenztext liegt als <strong>LICENSE.md</strong> im Projekt und ist Bestandteil der Veröffentlichung."
+  },
+  "featuresHeading": {
+    "message": "Funktionen"
+  },
+  "featuresSub": {
+    "message": "Was die Erweiterung im Alltag übernimmt."
+  },
+  "feature1": {
+    "message": "Automatisches Vorladen bis zum eingestellten Zielpuffer"
+  },
+  "feature2": {
+    "message": "Adaptives Timing und selbstkorrigierende Sprungweite"
+  },
+  "feature3": {
+    "message": "Freeze-Frame gegen sichtbare Sprünge – hält bis zum neuen Bild"
+  },
+  "feature4": {
+    "message": "Stummschaltung während des Sprungs und Nachladen bei Pause"
+  },
+  "feature5": {
+    "message": "Cooldown nach echten Nutzereingaben (Seek, Play, Pause)"
+  },
+  "feature6": {
+    "message": "Überspringt Werbung, Livestreams, Shorts und Kurzvideos"
+  },
+  "feature7": {
+    "message": "Validierte Einstellungen, zentral über <code>chrome.storage.sync</code>"
+  },
+  "feature8": {
+    "message": "Keine Telemetrie, keine externen Server, keine Werbung"
+  },
+  "feature9": {
+    "message": "Puffer auffüllen: pausiert kurz, füllt nach und spielt automatisch weiter"
+  },
+  "feature10": {
+    "message": "Diagnose im Popup: Player, Status, letzter Sprung und Sperre"
+  },
+  "feature11": {
+    "message": "Vorladen bei unsichtbarem Video – Hintergrund-Tab oder weggescrollt"
+  },
+  "feature12": {
+    "message": "Rücksicht auf Datensparmodus und sehr langsame Verbindungen"
+  },
+  "feature13": {
+    "message": "Tastenkürzel: Alt+Shift+S schaltet um, Alt+Shift+F füllt den Puffer"
+  },
+  "contactLabel": {
+    "message": "Kontakt"
+  },
+  "disclaimer": {
+    "message": "Unabhängiges Projekt – nicht mit YouTube oder Google verbunden."
+  },
+  "privacyHeading": {
+    "message": "Datenschutz"
+  },
+  "privacySub": {
+    "message": "Kurz und vollständig."
+  },
+  "privacyNote": {
+    "message": "Die Erweiterung verarbeitet ausschließlich lokal, was für das Vorladen nötig ist. Einstellungen werden über die Browser-Synchronisierung von Brave oder Chrome gespeichert. Es werden keine Daten an den Entwickler oder an Dritte gesendet."
+  },
+  "toSettings": {
+    "message": "Zu den Einstellungen"
+  }
+}

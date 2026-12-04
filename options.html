@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title data-i18n="optionsTitle">Preload+ – Einstellungen</title>
+    <link rel="stylesheet" href="ui.css" />
+  </head>
+  <body class="page">
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <img src="icons/icon32.png" alt="" />
+          <div class="brand-copy">
+            <div class="brand-name">Preload+</div>
+            <div class="brand-tag" data-i18n="tagline">Mehr Puffer. Weniger Warten.</div>
+          </div>
+        </div>
+        <div class="top-actions">
+          <span class="pill" id="version">v1.7.2</span>
+          <button id="open-about" class="btn" type="button" data-i18n="about">Über</button>
+        </div>
+      </div>
+
+      <header class="hero">
+        <span class="eyebrow" data-i18n="settings">Einstellungen</span>
+        <h1 data-i18n="optionsHeading">Mehr Puffer für deine Videos.</h1>
+        <p data-i18n="optionsIntro">
+          Stelle ein, wie weit YouTube vorausladen soll. Änderungen gelten sofort für
+          offene YouTube-Tabs; neu geladene Tabs übernehmen sie automatisch.
+        </p>
+      </header>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 data-i18n="sectionPreload">Vorladen</h2>
+            <p class="sub" data-i18n="sectionPreloadSub">Verhalten auf Watch-Seiten und beim manuellen Vorladen.</p>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="row-text">
+            <span class="row-title" data-i18n="languageTitle">Sprache</span>
+            <span class="row-desc" data-i18n="languageDesc">Automatisch der Browsersprache folgen oder die Oberfläche fest einstellen.</span>
+          </div>
+          <span class="field">
+            <select id="language" data-i18n-aria-label="languageTitle" aria-label="Sprache">
+              <option value="auto" data-i18n="languageAuto">Automatisch (Browsersprache)</option>
+              <option value="de" lang="de">Deutsch</option>
+              <option value="en" lang="en">English</option>
+            </select>
+          </span>
+        </div>
+
+        <div class="row">
+          <div class="row-text">
+            <span class="row-title" data-i18n="enabledTitle">Erweiterung aktiv</span>
+            <span class="row-desc" data-i18n="enabledDesc">Auf jeder Watch-Seite automatisch nachladen.</span>
+          </div>
+          <label class="switch">
+            <input
+              type="checkbox"
+              id="enabled"
+              aria-label="Erweiterung aktiv"
+              data-i18n-aria-label="enabledTitle"
+            />
+          </label>
+        </div>
+
+        <div class="row">
+          <div class="row-text">
+            <span class="row-title" data-i18n="targetTitle">Zielpuffer</span>
+            <span class="row-desc" data-i18n="targetDesc">Wie viel Video voraus geladen sein soll.</span>
+          </div>
+          <span class="field">
+            <input type="number" id="targetMinutes" min="0.5" max="60" step="0.5" aria-label="Zielpuffer" data-i18n-aria-label="targetTitle" />
+            <span class="unit">min</span>
+          </span>
+        </div>
+
+        <p class="warning" id="target-warning" data-i18n="targetWarning" hidden>
+          Über 5 Minuten kappt Chromium den Puffer (150 MB Video). Mehr geht nur mit
+          angehobenen Startparametern – siehe unten.
+        </p>
+
+        <div class="row">
+          <div class="row-text">
+            <span class="row-title" data-i18n="hopTitle">Sprung über das Puffer-Ende</span>
+            <span class="row-desc" data-i18n="hopDesc">
+              Lückenlos sind 3 s (gemessen). Bei Lücken oder Timeout wird der Wert
+              automatisch halbiert (mindestens 1 s).
+            </span>
+          </div>
+          <span class="field">
+            <input type="number" id="stepSeconds" min="1" max="30" step="1" aria-label="Sprung über das Puffer-Ende" data-i18n-aria-label="hopTitle" />
+            <span class="unit">s</span>
+          </span>
+        </div>
+
+        <div class="row">
+          <div class="row-text">
+            <span class="row-title" data-i18n="intervalTitle">Pause zwischen Sprüngen</span>
+            <span class="row-desc" data-i18n="intervalDesc">Je kleiner, desto aggressiver – und desto mehr fällt es auf.</span>
+          </div>
+          <span class="field">
+            <input type="number" id="intervalSeconds" min="2" max="120" step="1" aria-label="Pause zwischen Sprüngen" data-i18n-aria-label="intervalTitle" />
+            <span class="unit">s</span>
+          </span>
+        </div>
+
+        <div class="row">
+          <div class="row-text">
+            <span class="row-title" data-i18n="timeoutTitle">Wartezeit pro Sprung</span>
+            <span class="row-desc" data-i18n="timeoutDesc">
+              Kommt die Zielposition nicht rechtzeitig, wird abgebrochen und die
+              Sprungweite halbiert.
+            </span>
+          </div>
+          <span class="field">
+            <input type="number" id="stepTimeoutSeconds" min="3" max="60" step="1" aria-label="Wartezeit pro Sprung" data-i18n-aria-label="timeoutTitle" />
+            <span class="unit">s</span>
+          </span>
+        </div>
+
+        <div class="row">
+          <div class="row-text">
+            <span class="row-title" data-i18n="quietTitle">Stumm während des Sprungs</span>
+            <span class="row-desc" data-i18n="quietDesc">Verhindert Ton-Aussetzer beim Vor- und Zurückspringen.</span>
+          </div>
+          <label class="switch">
+            <input
+              type="checkbox"
+              id="quiet"
+              aria-label="Stumm während des Sprungs"
+              data-i18n-aria-label="quietTitle"
+            />
+          </label>
+        </div>
+
+        <div class="row">
+          <div class="row-text">
+            <span class="row-title" data-i18n="freezeTitle">Bild während des Sprungs einfrieren</span>
+            <span class="row-desc" data-i18n="freezeDesc">
+              Zeigt für den kurzen Sprung das Standbild, statt an die entfernte
+              Pufferposition zu wechseln.
+            </span>
+          </div>
+          <label class="switch">
+            <input
+              type="checkbox"
+              id="freezeFrame"
+              aria-label="Bild während des Sprungs einfrieren"
+              data-i18n-aria-label="freezeTitle"
+            />
+          </label>
+        </div>
+
+        <div class="row">
+          <div class="row-text">
+            <span class="row-title" data-i18n="pauseOnlyTitle">Nur bei Pause vorladen</span>
+            <span class="row-desc" data-i18n="pauseOnlyDesc">
+              Verhindert den kurzen Standbild-Ruckler beim Abspielen: Es wird nur
+              nachgeladen, solange das Video pausiert.
+            </span>
+          </div>
+          <label class="switch">
+            <input
+              type="checkbox"
+              id="pauseOnly"
+              aria-label="Nur bei Pause vorladen"
+              data-i18n-aria-label="pauseOnlyTitle"
+            />
+          </label>
+        </div>
+
+        <div class="row">
+          <div class="row-text">
+            <span class="row-title" data-i18n="pausedTitle">Auch bei Pause nachladen</span>
+            <span class="row-desc" data-i18n="pausedDesc">Während der Pause fällt das Springen praktisch nicht auf.</span>
+          </div>
+          <label class="switch">
+            <input
+              type="checkbox"
+              id="preloadWhilePaused"
+              aria-label="Auch bei Pause nachladen"
+              data-i18n-aria-label="pausedTitle"
+            />
+          </label>
+        </div>
+
+        <div class="row">
+          <div class="row-text">
+            <span class="row-title" data-i18n="preloadUnseenTitle">Auch vorladen, wenn das Video nicht sichtbar ist</span>
+            <span class="row-desc" data-i18n="preloadUnseenDesc">
+              Nützt Hintergrund-Tabs und weggescrollte Videos. Der Browser kann
+              Hintergrund-Tabs drosseln, daher standardmäßig aus.
+            </span>
+          </div>
+          <label class="switch">
+            <input
+              type="checkbox"
+              id="preloadUnseen"
+              aria-label="Auch vorladen, wenn das Video nicht sichtbar ist"
+              data-i18n-aria-label="preloadUnseenTitle"
+            />
+          </label>
+        </div>
+
+        <div class="row">
+          <div class="row-text">
+            <span class="row-title" data-i18n="dataSaverTitle">Datensparmodus beachten</span>
+            <span class="row-desc" data-i18n="dataSaverDesc">
+              Bei aktivem Datensparmodus oder sehr langsamer Verbindung nicht
+              automatisch vorladen.
+            </span>
+          </div>
+          <label class="switch">
+            <input
+              type="checkbox"
+              id="respectDataSaver"
+              aria-label="Datensparmodus beachten"
+              data-i18n-aria-label="dataSaverTitle"
+            />
+          </label>
+        </div>
+
+        <div class="actions">
+          <button id="reset" class="btn" type="button" data-i18n="reset">Auf Standard zurücksetzen</button>
+        </div>
+
+        <p class="status-line" id="status" role="status"></p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 data-i18n="sectionLimitTitle">Chromium-Puffergrenze</h2>
+            <p class="sub" data-i18n="sectionLimitSub">Warum mehr als etwa fünf Minuten nicht dauerhaft funktioniert.</p>
+          </div>
+        </div>
+
+        <p class="note" data-i18n-html="limitNote">
+          Chromium begrenzt den MediaSource-Puffer hart auf <strong>150&nbsp;MB Video</strong>
+          und <strong>12&nbsp;MB Audio</strong> (bei 1080p ungefähr 5&nbsp;Minuten). Die
+          Erweiterung kann diese Grenze nicht überschreiten. Für mehr Puffer startest du
+          Brave oder Chrome mit angehobenen Grenzen:
+        </p>
+
+        <pre class="code"><code id="flags">--mse-video-buffer-size-limit-mb=512 --mse-audio-buffer-size-limit-mb=32</code></pre>
+
+        <div class="actions">
+          <button id="copy-flags" class="btn" type="button" data-i18n="copyFlags">Flags kopieren</button>
+        </div>
+
+        <p class="note" data-i18n-html="limitNote2">
+          Unter Linux in der <strong>.desktop</strong>-Datei hinter <em>Exec=</em> ergänzen
+          oder den Browser über die Kommandozeile starten. Die Grenze gilt erst nach einem
+          kompletten Neustart des Browsers. Ohne diese Parameter lohnt sich ein Zielpuffer
+          von etwa 3–5&nbsp;Minuten.
+        </p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 data-i18n="sectionKnowTitle">Gut zu wissen</h2>
+            <p class="sub" data-i18n="sectionKnowSub">Was die Erweiterung bewusst nicht tut.</p>
+          </div>
+        </div>
+
+        <p class="note" data-i18n-html="knowForeground">
+          <strong>Nur im Vordergrund:</strong> Brave und Chrome drosseln Timer in
+          Hintergrund-Tabs. Das Vorladen pausiert, sobald der YouTube-Tab nicht sichtbar ist
+          – außer du aktivierst „Auch vorladen, wenn das Video nicht sichtbar ist“.
+        </p>
+        <p class="note" data-i18n-html="knowOffline">
+          <strong>Kein Offline-Speicher:</strong> Es wird nichts dauerhaft gespeichert; nach
+          einem Neuladen des Tabs ist der Puffer weg.
+        </p>
+        <p class="note" data-i18n-html="knowTelemetry">
+          <strong>Keine Telemetrie:</strong> Keine externen Server, keine Analyse – nur die
+          Speicherung der Einstellungen über die Browser-Synchronisierung von Brave oder Chrome.
+        </p>
+        <p class="note" data-i18n-html="knowShortcuts">
+          <strong>Tastenkürzel:</strong> <code>Alt+Shift+S</code> schaltet die Erweiterung um,
+          <code>Alt+Shift+F</code> füllt den Puffer. Änderbar unter
+          <code>brave://extensions/shortcuts</code> bzw. <code>chrome://extensions/shortcuts</code>.
+        </p>
+      </section>
+
+      <footer class="page-foot">
+        <span>© 2026 Henning Rhoden (Henne) · GPLv3</span>
+        <span>Preload+ <span id="version-foot">v1.7.2</span></span>
+      </footer>
+    </div>
+
+    <script src="settings.js"></script>
+    <script src="i18n.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>
