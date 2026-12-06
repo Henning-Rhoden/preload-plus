@@ -7,7 +7,7 @@ dazu bringt, deutlich mehr als die üblichen 10–25 Sekunden vorzuladen. Sie nu
 kurze, vorsichtige Sprünge, eine adaptive Sprungweite und ein Freeze-Frame-Overlay
 – ohne Downloads, ohne externe Server, ohne Telemetrie.
 
-`Version 1.8.0` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
+`Version 1.9.1` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
 
 **Deutsch** · **[English](README.md)**
 
@@ -28,7 +28,11 @@ vorhandenen Player nur dazu, mehr von dem zu laden, was ohnehin gestreamt wird.
 - **Automatisches Vorladen** bis zum einstellbaren Zielpuffer
 - **Puffer auffüllen mit einem Klick** – pausiert ein laufendes Video, lädt im
   Pausenzustand nach und spielt automatisch weiter, ohne sichtbaren Sprung;
-  das Popup meldet „Puffer voll“ oder einen teilweise gefüllten Puffer
+  das Popup meldet „Puffer voll“ oder einen teilweise gefüllten Puffer **und
+  wie viel hinzugekommen ist** (z. B. `+2:14 in 38 s`)
+- **Voreinstellungen** – Konservativ / Normal / Aggressiv / Benutzerdefiniert;
+  ein Preset setzt Zielpuffer, Sprungweite und Intervalle; manuelle Änderungen
+  schalten auf „Benutzerdefiniert“
 - **Badge pro Tab** – der Punkt bleibt nur, solange der zugehörige Tab arbeitet;
   Schließen oder Neuladen des Tabs räumt ihn auf
 - **Kein Ruckler beim Abspielen** – standardmäßig wird nur bei pausiertem Video
@@ -41,7 +45,8 @@ vorhandenen Player nur dazu, mehr von dem zu laden, was ohnehin gestreamt wird.
 - **Stummschaltung während des Sprungs** und ein optionaler Pausen-Modus
 - **Cooldown nach echten Nutzereingaben** (Seek, Play, Pause), um nicht zu stören
 - **Überspringt Werbung, Livestreams, Shorts und Videos unter zwei Minuten**
-- **Optionales Vorladen bei unsichtbarem Video** (Hintergrund-Tab oder weggescrollt)
+- **Intelligenteres Vorladen bei unsichtbarem Video** (Hintergrund-Tab oder
+  weggescrollt): längere Intervalle und kleinere Sprünge, wenn die Option aktiv ist
 - **Rücksicht auf Datensparmodus** und sehr langsame Verbindungen
 - **Diagnose im Popup** – Player erkannt, aktueller Status, letzter Sprung und Sperre
 - **Tastenkürzel** – `Alt+Shift+S` schaltet um, `Alt+Shift+F` füllt den Puffer
@@ -99,7 +104,8 @@ im Pausenzustand nach und spielt automatisch weiter – der Puffer wächst ohne
 sichtbaren Sprung. Ist das Ziel bereits gepuffert, heißt der Button **Puffer
 voll**; Livestreams, Shorts, Werbung und Videos unter zwei Minuten zeigen einen
 kurzen Hinweis. Erreicht ein Fülllauf in 60 Sekunden nur einen Teil des Ziels,
-meldet das Popup das. Der Button ist nur auf echten Watch-Seiten aktiv. Darunter
+meldet das Popup das – inklusive hinzugekommener Sekunden und Dauer. Der Button
+ist nur auf echten Watch-Seiten aktiv. Darunter
 zeigt ein kleiner Diagnoseblock die aktuelle Sprungweite, ob der Player erkannt
 wurde, warum gerade nicht vorgeladen wird und das Ergebnis des letzten Sprungs.
 Die Fußzeile führt zu den Einstellungen und zur Über-Seite.
@@ -125,6 +131,7 @@ Erweiterungsseiten aktualisieren sich sofort.
 | --- | --- | --- |
 | Sprache | Automatisch | Browsersprache folgen oder die UI fest auf Deutsch/Englisch stellen |
 | Erweiterung aktiv | an | Auf jeder Watch-Seite automatisch nachladen; manuelles Füllen bleibt möglich |
+| Voreinstellung | Normal | Konservativ / Normal / Aggressiv / Benutzerdefiniert – setzt Ziel, Sprung und Intervalle |
 | Zielpuffer | 4 min | Wie viel Video voraus geladen sein soll |
 | Sprung über das Puffer-Ende | 3 s | Gemessen lückenlos; bei Lücken oder Timeout automatisch halbiert |
 | Pause zwischen Sprüngen | 6 s | Kleiner = aggressiver und auffälliger |
@@ -133,7 +140,7 @@ Erweiterungsseiten aktualisieren sich sofort.
 | Bild während des Sprungs einfrieren | an | Zeigt ein Standbild statt des Positionswechsels |
 | Nur bei Pause vorladen | an | Verhindert das sichtbare Standbild beim Abspielen; Sprünge nur bei Pause |
 | Auch bei Pause nachladen | an | Fällt während der Pause praktisch nicht auf |
-| Auch bei unsichtbarem Video vorladen | aus | Hintergrund-Tab oder weggescrollt; der Browser kann Hintergrund-Tabs drosseln |
+| Auch bei unsichtbarem Video vorladen | aus | Hintergrund-Tab oder weggescrollt; bei Aktivierung längere Intervalle und kleinere Sprünge |
 | Datensparmodus beachten | an | Bei Datensparmodus oder sehr langsamer Verbindung nicht automatisch vorladen |
 
 ## Die harte Grenze von Chromium
@@ -241,6 +248,7 @@ die ferne Pufferposition sichtbar.
 manifest.json        Manifest V3
 background.js        Service Worker: Tastenkürzel und Badge
 settings.js          Gemeinsame Standardwerte, Grenzen und Validierung
+logic.js             Reine Puffer-/Timing-Berechnungen (DOM-frei, unit-getestet)
 content.js           Sprung- und Puffer-Logik auf *.youtube.com
 popup.html/.js       Status, Puffer auffüllen, Diagnose
 options.html/.js     Einstellungen, Reset, Flags kopieren
@@ -268,12 +276,16 @@ npm run check        # Syntaxprüfung aller Skripte
 npm run test:e2e     # Popup, Options und About im echten Browser
 ```
 
-Die Node-Tests prüfen Einstellungs-Validierung, Manifest, Locale-Parität,
-HTML-IDs, Dateiverweise und das Badge pro Tab. Die Browsertests rendern die drei
-Seiten und prüfen die neuen Füllzustände; sie brauchen ein lokales Brave oder
-Chrome (Pfad über `BROWSER_PATH`, Standard `brave-browser`).
-`npm run test:e2e:youtube` prüft zusätzlich eine echte Watch-Seite (Netz nötig)
-auf Pufferwachstum und Auto-Resume. Ein Build-Schritt existiert nicht.
+Die Node-Tests prüfen Einstellungs-Validierung und Preset-Erkennung, Manifest,
+Locale-Parität und Platzhalter, HTML-IDs, Dateiverweise, das Badge pro Tab sowie
+die reinen Puffer- und Timing-Berechnungen in `logic.js`. Testdateien werden
+automatisch über `tests/*.test.js` gefunden. Die Browsertests rendern die drei
+Seiten, prüfen die Füllzustände und die Preset-Umschaltung; sie brauchen ein
+lokales Brave oder Chrome (Pfad über `BROWSER_PATH`, Standard `brave-browser`).
+Die UI-Tests laufen zusätzlich in CI auf Node 22 unter Xvfb.
+`npm run test:e2e:youtube` prüft eine echte Watch-Seite (Netz nötig) auf
+Pufferwachstum und Auto-Resume und bleibt manuell. Ein Build-Schritt existiert
+nicht.
 
 ## Datenschutz
 

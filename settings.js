@@ -1,4 +1,4 @@
-/* Preload+ – gemeinsame Einstellungen (v1.8.0)
+/* Preload+ – gemeinsame Einstellungen (v1.9.1)
  *
  * Wird als Content-Script VOR content.js geladen und außerdem von
  * popup.html und options.html per <script> eingebunden. Dadurch gibt es
@@ -10,6 +10,7 @@
   const DEFAULTS = Object.freeze({
     language: 'auto',
     enabled: true,
+    preset: 'normal',
     targetSeconds: 240,
     stepSeconds: 3,
     intervalSeconds: 6,
@@ -33,6 +34,37 @@
   // Mehr geht nur mit angehobenen Startparametern; die Optionsseite warnt davor.
   const PRACTICAL_TARGET_MAX_SECONDS = 300;
 
+  /** Voreinstellungen: nur die Werte, die der Nutzer typischerweise ändert. */
+  const PRESETS = Object.freeze({
+    conservative: Object.freeze({
+      targetSeconds: 180,
+      stepSeconds: 2,
+      intervalSeconds: 10,
+      pauseOnly: true,
+      preloadWhilePaused: true,
+      preloadUnseen: false,
+      stepTimeoutMs: 10000
+    }),
+    normal: Object.freeze({
+      targetSeconds: 240,
+      stepSeconds: 3,
+      intervalSeconds: 6,
+      pauseOnly: true,
+      preloadWhilePaused: true,
+      preloadUnseen: false,
+      stepTimeoutMs: 12000
+    }),
+    aggressive: Object.freeze({
+      targetSeconds: 300,
+      stepSeconds: 4,
+      intervalSeconds: 4,
+      pauseOnly: false,
+      preloadWhilePaused: true,
+      preloadUnseen: true,
+      stepTimeoutMs: 15000
+    })
+  });
+
   function clampNumber(value, min, max, fallback) {
     if (value === null || value === undefined) return fallback;
     if (typeof value === 'string' && value.trim() === '') return fallback;
@@ -47,9 +79,14 @@
    */
   function sanitize(raw) {
     const merged = { ...DEFAULTS, ...(raw && typeof raw === 'object' ? raw : {}) };
+    const preset = ['conservative', 'normal', 'aggressive', 'custom'].includes(merged.preset)
+      ? merged.preset
+      : DEFAULTS.preset;
+
     return {
       language: ['auto', 'de', 'en'].includes(merged.language) ? merged.language : DEFAULTS.language,
       enabled: typeof merged.enabled === 'boolean' ? merged.enabled : DEFAULTS.enabled,
+      preset,
       targetSeconds: Math.round(
         clampNumber(
           merged.targetSeconds,
@@ -101,11 +138,46 @@
     };
   }
 
+  /** Liefert die Werte eines Presets (ohne language/enabled/quiet/freezeFrame). */
+  function applyPreset(name) {
+    const base = PRESETS[name];
+    if (!base) return null;
+    return { ...base, preset: name };
+  }
+
+  // Nur diese Werte gehören zu einem Preset; Schalter wie Sprache oder Ton
+  // dürfen die Preset-Erkennung nicht beeinflussen.
+  const PRESET_KEYS = Object.freeze([
+    'targetSeconds',
+    'stepSeconds',
+    'intervalSeconds',
+    'pauseOnly',
+    'preloadWhilePaused',
+    'preloadUnseen',
+    'stepTimeoutMs'
+  ]);
+
+  /**
+   * Ermittelt anhand der tatsächlichen Werte das passende Preset.
+   * Weicht ein preset-relevanter Wert ab, gilt "custom".
+   */
+  function presetFor(raw) {
+    const settings = sanitize(raw);
+    for (const [name, preset] of Object.entries(PRESETS)) {
+      if (PRESET_KEYS.every((key) => settings[key] === preset[key])) return name;
+    }
+    return 'custom';
+  }
+
   globalThis.YTP = Object.freeze({
     DEFAULTS,
     LIMITS,
+    PRESETS,
+    PRESET_KEYS,
     PRACTICAL_TARGET_MAX_SECONDS,
     clampNumber,
-    sanitize
+    sanitize,
+    applyPreset,
+    presetFor
   });
 })();

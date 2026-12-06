@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.9.1
+
+- **Preset-Umschaltung korrigiert:** Eigene Änderungen speichern jetzt wirklich
+  „Benutzerdefiniert“; ein Storage-Refresh setzt die Auswahl nicht mehr zurück.
+- **i18n-Platzhalter:** `$name$`-Platzhalter werden auch aus der manuell
+  gewählten Locale korrekt eingesetzt; `$$` wird als Dollarzeichen behandelt.
+- **Robustheit:** Verwaiste Content-Scripts nach einem Extension-Reload werfen
+  keine unbehandelten Fehler mehr; doppeltes Schreiben von `enabled` entfernt,
+  Tastenkürzel-Promise abgefangen, Tab-Badges beim Browserstart geräumt.
+- **Testbarkeit:** Puffer- und Timing-Berechnungen liegen jetzt in `logic.js`
+  und sind ohne Browser unit-getestet (Pufferweite, Sprungweite, Intervall).
+- **Tests und CI:** Node 22, automatische Testdatei-Erkennung, Unit-Tests für
+  `logic.js` und i18n sowie ein automatischer Browser-UI-Job mit Xvfb; der
+  netzwerkabhängige YouTube-Test bleibt manuell. Preset-Regressionstest ergänzt.
+- **Store:** Screenshots in DE und EN mit aktueller UI und Version 1.9.1 neu
+  erstellt; README, About und Checkliste aktualisiert.
+
+## 1.9.0
+
+- **Zustandsobjekt:** Laufzeitvariablen in `content.js` in einem zentralen
+  `state`-Objekt gebündelt – bessere Wartbarkeit ohne Verhaltensänderung.
+- **Fill-Feedback:** Nach „Puffer auffüllen“ zeigt das Popup, wie viel
+  hinzugekommen ist und wie lange es gedauert hat (z. B. „+2:14 in 38 s“).
+- **Presets:** Konservativ / Normal / Aggressiv / Benutzerdefiniert in den
+  Einstellungen. Manuelle Änderungen schalten automatisch auf „Benutzerdefiniert“.
+- **Intelligenteres Hintergrund-Verhalten:** Bei aktivem „Vorladen wenn nicht
+  sichtbar“ werden Intervalle verlängert und Hops verkleinert, solange der Tab
+  im Hintergrund ist oder das Video weggescrollt wurde.
+- **Store & Privacy:** Privacy Policy ohne Platzhalter finalisiert (Kontakt per
+  E-Mail). Listing und Checkliste an fehlendes öffentliches Repo angepasst.
+
 ## 1.8.0
 
 - **Puffer-Status im Popup:** Bei erreichtem Ziel heißt der Button „Puffer

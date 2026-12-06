@@ -1,4 +1,4 @@
-/* Preload+ – Hintergrund-Worker (v1.8.0)
+/* Preload+ – Hintergrund-Worker (v1.9.1)
  *
  * Kümmert sich um die Tastenkürzel und das Badge am Toolbar-Symbol.
  * Es werden keine Inhalte gelesen oder gespeichert; der Worker reicht nur
@@ -63,6 +63,11 @@ chrome.runtime.onInstalled.addListener(() => {
 
 chrome.runtime.onStartup.addListener(() => {
   chrome.action.setBadgeText({ text: '' });
+  // Ein Punkt pro Tab kann einen Worker-Neustart überleben; beim Browserstart
+  // werden deshalb auch die Tab-Badges geräumt.
+  chrome.tabs.query({}, (tabs) => {
+    for (const tab of tabs || []) setTabBadge(tab.id, '');
+  });
 });
 
 chrome.runtime.onMessage.addListener((msg, sender) => {
@@ -85,7 +90,9 @@ chrome.tabs.onUpdated.addListener((tabId, info) => {
 
 chrome.commands.onCommand.addListener((command) => {
   if (command === 'toggle-enabled') {
-    toggleEnabled();
+    // Ein Storage-Fehler darf den Worker nicht mit einer unbehandelten
+    // Promise-Rejection zurücklassen.
+    toggleEnabled().catch(() => {});
   } else if (command === 'fill-buffer') {
     fillActiveTab();
   }

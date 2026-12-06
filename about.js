@@ -1,4 +1,4 @@
-/* Preload+ – Über-Seite (v1.8.0) */
+/* Preload+ – Über-Seite (v1.9.1) */
 
 const version = chrome.runtime.getManifest().version;
 document.getElementById('version').textContent = `v${version}`;

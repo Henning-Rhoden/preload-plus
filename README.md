@@ -7,7 +7,7 @@ to buffer well beyond its usual 10–25 seconds. It uses short, careful seeks, a
 adaptive hop size and a freeze-frame overlay – no downloads, no external servers,
 no telemetry.
 
-`Version 1.8.0` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
+`Version 1.9.1` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
 
 **[Deutsch](README.de.md)** · **English**
 
@@ -28,7 +28,9 @@ player to fetch more of what it is already streaming.
 - **Automatic preloading** up to a configurable target buffer
 - **Fill buffer in one click** – pauses a playing video, preloads while paused
   and resumes automatically, without the visible hop; the popup reports
-  "Buffer full" or a partial fill
+  "Buffer full" or a partial fill **and how much was added** (e.g. `+2:14 in 38 s`)
+- **Presets** – Conservative / Normal / Aggressive / Custom in the settings;
+  picking a preset sets target, hop size and intervals; manual edits switch to Custom
 - **Toolbar badge per tab** – the dot only stays while the tab it belongs to is
   working; closing or reloading the tab clears it
 - **No stutter during playback** – by default it only hops while the video is
@@ -41,8 +43,8 @@ player to fetch more of what it is already streaming.
 - **Mute during the jump** and an optional mode that also preloads while paused
 - **Cooldown after real user input** (seek, play, pause) to stay out of the way
 - **Skips ads, live streams, Shorts and videos under two minutes**
-- **Optional preloading while the video is not visible** (background tab or
-  scrolled away)
+- **Smarter preloading while the video is not visible** (background tab or
+  scrolled away): longer intervals and smaller hops when enabled
 - **Respects data saver** and very slow connections
 - **Diagnostics in the popup** – player detected, current status, last hop and
   hop lock
@@ -100,7 +102,8 @@ resumes automatically – the buffer grows without a visible hop. It only works 
 real watch pages. When the target is already buffered the button reads **Buffer
 full**; live streams, Shorts, ads and videos under two minutes show a short hint
 instead. A fill that reaches only part of the target within 60 seconds reports
-that in the popup. Under the button a small diagnostics block shows the current
+that in the popup, including how many seconds were added and how long the run
+took. Under the button a small diagnostics block shows the current
 hop size, whether the player was detected, why preloading is idle right now and
 the result of the last hop. The footer links to the settings and to the About
 page.
@@ -124,6 +127,7 @@ extension pages update immediately.
 | --- | --- | --- |
 | Language | Automatic | Follow the browser language, or fix the UI to German or English |
 | Extension enabled | on | Preload automatically on every watch page; manual filling still works |
+| Preset | Normal | Conservative / Normal / Aggressive / Custom – sets target, hop and intervals |
 | Target buffer | 4 min | How much video should be buffered ahead |
 | Hop past the buffer end | 3 s | Measured to be seamless; halved automatically on gaps or timeouts |
 | Pause between hops | 6 s | Smaller is more aggressive and more noticeable |
@@ -132,7 +136,7 @@ extension pages update immediately.
 | Freeze frame during the jump | on | Shows a still frame instead of the position change |
 | Preload only while paused | on | Avoids the visible still frame during playback; hops only happen while paused |
 | Preload while paused | on | Barely noticeable while the video is paused |
-| Preload while the video is not visible | off | Background tab or scrolled-away video; browsers may throttle background tabs |
+| Preload while the video is not visible | off | Background tab or scrolled-away video; when on, uses longer intervals and smaller hops |
 | Respect data saver | on | No automatic preloading when data saver is on or the connection is very slow |
 
 ## Chromium's hard limit
@@ -236,6 +240,7 @@ with the distant buffer position visible during that time.
 manifest.json        Manifest V3
 background.js        Service worker: shortcuts and toolbar badge
 settings.js          Shared defaults, limits and validation
+logic.js             Pure buffer and timing calculations (DOM-free, unit-tested)
 content.js           Seek and buffer logic on *.youtube.com
 popup.html/.js       Status, fill buffer, diagnostics
 options.html/.js     Settings, reset, flag copying
@@ -263,12 +268,16 @@ npm run check        # syntax check of all scripts
 npm run test:e2e     # popup, options and About in a real browser
 ```
 
-The Node tests cover settings normalisation, the manifest, locale parity, HTML
-ids, file references and the per-tab badge. The browser tests render the three
-pages and check the new fill states; they need a local Brave or Chrome (path in
-`BROWSER_PATH`, default `brave-browser`). `npm run test:e2e:youtube` additionally
-checks a real watch page (network required) for buffer growth and auto-resume.
-There is no build step.
+The Node tests cover settings normalisation and preset detection, the manifest,
+locale parity and placeholder substitution, HTML ids, file references, the
+per-tab badge and the pure buffer and timing calculations in `logic.js`.
+Test files are discovered automatically from `tests/*.test.js`. The browser
+tests render the three pages, check the fill states and the preset/custom
+switch; they need a local Brave or Chrome (path in `BROWSER_PATH`, default
+`brave-browser`). The UI tests also run in CI on Node 22 under Xvfb.
+`npm run test:e2e:youtube` additionally checks a real watch page (network
+required) for buffer growth and auto-resume and stays manual. There is no build
+step.
 
 ## Privacy
 

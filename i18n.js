@@ -1,4 +1,4 @@
-/* Preload+ – i18n-Helfer (v1.8.0)
+/* Preload+ – i18n-Helfer (v1.9.1)
  *
  * Standard ist die automatische Erkennung über chrome.i18n.getUILanguage();
  * die Einstellung "language" (auto/de/en) kann sie überschreiben. Die Texte
@@ -30,9 +30,33 @@
     return nativeLocale();
   }
 
+  /**
+   * Setzt $name$-Platzhalter anhand der Platzhalterdefinitionen der Locale ein.
+   * Entspricht chrome.i18n.getMessage(key, substitutions):
+   * placeholders.name.content = "$1" verweist auf substitutions[0].
+   */
+  function formatEntry(entry, substitutions) {
+    let message = entry.message;
+    if (substitutions !== undefined && entry.placeholders) {
+      const values = Array.isArray(substitutions) ? substitutions : [substitutions];
+      for (const [name, definition] of Object.entries(entry.placeholders)) {
+        const match = /^\$(\d+)$/.exec(String(definition && definition.content));
+        const value = match ? values[Number(match[1]) - 1] : undefined;
+        // Chrome behandelt Platzhalternamen unabhängig von der Großschreibung.
+        const token = new RegExp(
+          `\\$${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\$`,
+          'gi'
+        );
+        message = message.replace(token, value === undefined ? '' : String(value));
+      }
+    }
+    // "$$" ist laut Chrome die Schreibweise für ein einzelnes Dollarzeichen.
+    return message.replace(/\$\$/g, '$');
+  }
+
   function t(key, substitutions) {
     const entry = messages[key];
-    if (entry && typeof entry.message === 'string') return entry.message;
+    if (entry && typeof entry.message === 'string') return formatEntry(entry, substitutions);
     try {
       return chrome.i18n.getMessage(key, substitutions) || '';
     } catch {

@@ -1,5 +1,5 @@
 /*
- * Preload+ – Content Script (v1.8.0)
+ * Preload+ – Content Script (v1.9.1)
  *
  * Idee: Der YouTube-Player lädt über DASH nur einen kleinen Puffer vor. Ein
  * Content Script kann diese Zielgröße nicht direkt ändern, aber es kann den
@@ -15,15 +15,13 @@
   'use strict';
 
   const { DEFAULTS } = globalThis.YTP;
+  const { bufferedAhead, bufferedTotal, isBuffered, hopSeconds, intervalMs } = globalThis.YTPL;
 
   const MIN_VIDEO_SECONDS = 120;
   // Nach einer echten Nutzer-Interaktion (Seek/Play/Pause) kurz nichts machen
   const USER_COOLDOWN_MS = 4000;
   // Zeitfenster, in dem eigene Seek-/Pause-Events als programmatisch gelten
   const SELF_ACTION_WINDOW_MS = 600;
-  // Bei laufender Wiedergabe kleinere Sprünge und längere Pausen
-  const PLAYING_HOP_FACTOR = 0.7;
-  const PLAYING_INTERVAL_FACTOR = 1.6;
   // Während der Wiedergabe ist der Sprung sichtbar. Das Standbild darf deshalb
   // nur kurz stehen bleiben, auch wenn der Puffer am fernen Punkt noch fehlt.
   const PLAYING_HOLD_MAX_MS = 1200;
@@ -38,68 +36,84 @@
   // Begrenzt den Canvas-Speicher auch auf 4K-Displays mit DPR 2.
   const MAX_FREEZE_PIXELS = 4_000_000;
 
-  let settings = globalThis.YTP.sanitize(DEFAULTS);
-  let video = null;
-  let jumpInProgress = false;
-  let lastJumpAt = Date.now();
-  let lastUserActionAt = 0;
-  let manualRunning = false;
-  let freezeCanvas = null;
-  let freezeTimer = null;
-  // Gemessene, sichere Sprungweite; null = noch nicht angepasst.
-  let effectiveHop = null;
-  // Bis zu diesem Zeitpunkt bleibt die Weite nach einem Fehlschlag klein.
-  let hopLockedUntil = 0;
-  let tickTimer = null;
-  let settingsLoaded = false;
-  // Letzter gemessener Pufferzuwachs (für adaptives Timing)
-  let lastGain = 0;
-  // Bis zu diesem Zeitpunkt gelten Seek-/Play-/Pause-Events als selbst erzeugt.
-  let suppressUserMarksUntil = 0;
-  // Diagnose für das Popup.
-  let lastReason = 'init';
-  let lastJumpResult = 'none';
-  // Ergebnis des letzten manuellen Füllens (für das Popup).
-  let lastFill = null;
-  // Letzter echter Nutzer-Seek und das Zeitfenster, in dem ein Seek von uns
-  // stammt (damit ein Nutzer-Seek während eines Sprungs nicht überschrieben wird).
-  let lastSeekAt = 0;
-  let expectSeekUntil = 0;
-  // Letzte echte Lautstärke-/Stumm-Änderung des Nutzers.
-  let lastVolumeActionAt = 0;
-  // Ob das Video gerade im Viewport liegt (für unsichtbares Vorladen).
-  let videoVisible = true;
-  let videoObserver = null;
-  let badgeBusy = null;
+  /** Zentraler Laufzeitzustand – erleichtert Wartung und Erweiterung. */
+  const state = {
+    settings: globalThis.YTP.sanitize(DEFAULTS),
+    video: null,
+    jumpInProgress: false,
+    lastJumpAt: Date.now(),
+    lastUserActionAt: 0,
+    manualRunning: false,
+    freezeCanvas: null,
+    freezeTimer: null,
+    // Gemessene, sichere Sprungweite; null = noch nicht angepasst.
+    effectiveHop: null,
+    // Bis zu diesem Zeitpunkt bleibt die Weite nach einem Fehlschlag klein.
+    hopLockedUntil: 0,
+    tickTimer: null,
+    settingsLoaded: false,
+    // Letzter gemessener Pufferzuwachs (für adaptives Timing)
+    lastGain: 0,
+    // Bis zu diesem Zeitpunkt gelten Seek-/Play-/Pause-Events als selbst erzeugt.
+    suppressUserMarksUntil: 0,
+    // Diagnose für das Popup.
+    lastReason: 'init',
+    lastJumpResult: 'none',
+    // Ergebnis des letzten manuellen Füllens (für das Popup).
+    // { result: 'full'|'partial', at, gained, durationMs }
+    lastFill: null,
+    // Letzter echter Nutzer-Seek und das Zeitfenster, in dem ein Seek von uns
+    // stammt (damit ein Nutzer-Seek während eines Sprungs nicht überschrieben wird).
+    lastSeekAt: 0,
+    expectSeekUntil: 0,
+    // Letzte echte Lautstärke-/Stumm-Änderung des Nutzers.
+    lastVolumeActionAt: 0,
+    // Ob das Video gerade im Viewport liegt (für unsichtbares Vorladen).
+    videoVisible: true,
+    videoObserver: null,
+    badgeBusy: null
+  };
 
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   /* ---------------------------------------------------------------- Settings */
 
   function loadSettings() {
-    chrome.storage.sync.get(DEFAULTS, (stored) => {
-      settings = globalThis.YTP.sanitize(stored);
-      settingsLoaded = true;
-    });
+    try {
+      chrome.storage.sync.get(DEFAULTS, (stored) => {
+        state.settings = globalThis.YTP.sanitize(stored);
+        state.settingsLoaded = true;
+      });
+    } catch {
+      // Nach einem Extension-Reload lebt das Content-Script ohne chrome.*
+      // weiter; mit den Standardwerten bleibt der Player bedienbar.
+      state.settingsLoaded = true;
+    }
   }
 
-  chrome.storage.onChanged.addListener((changes, area) => {
+  function onSettingsChanged(changes, area) {
     if (area !== 'sync') return;
 
-    const next = { ...settings };
+    const next = { ...state.settings };
     for (const key of Object.keys(changes)) {
       if (key in DEFAULTS) {
         // Wird ein Schlüssel aus dem Sync-Speicher entfernt, gilt wieder der Standard.
         next[key] = changes[key].newValue ?? DEFAULTS[key];
       }
     }
-    settings = globalThis.YTP.sanitize(next);
+    state.settings = globalThis.YTP.sanitize(next);
 
     if ('stepSeconds' in changes) {
-      effectiveHop = null;
-      hopLockedUntil = 0;
+      state.effectiveHop = null;
+      state.hopLockedUntil = 0;
     }
-  });
+  }
+
+  try {
+    chrome.storage.onChanged.addListener(onSettingsChanged);
+  } catch {
+    // Kein Storage-Zugriff (verwaister Extension-Kontext): Änderungen entfallen.
+  }
 
   /* ------------------------------------------------------------------- Video */
 
@@ -111,37 +125,37 @@
   function currentVideo() {
     const found =
       document.querySelector('video.html5-main-video') || document.querySelector('video');
-    if (found !== video) {
-      video = found;
-      effectiveHop = null;
-      hopLockedUntil = 0;
-      lastGain = 0;
-      lastJumpResult = 'none';
+    if (found !== state.video) {
+      state.video = found;
+      state.effectiveHop = null;
+      state.hopLockedUntil = 0;
+      state.lastGain = 0;
+      state.lastJumpResult = 'none';
       // Ein Ergebnis vom vorherigen Video darf nicht in den neuen Zustand lecken.
-      lastFill = null;
+      state.lastFill = null;
       removeFreezeFrame();
-      observeVideo(video);
-      if (video) attachUserListeners(video);
+      observeVideo(state.video);
+      if (state.video) attachUserListeners(state.video);
     }
-    return video;
+    return state.video;
   }
 
   function attachUserListeners(v) {
     // Merken, wann der Nutzer selbst seekt / play / pause drückt.
     // Eigene programmatische Aktionen werden über das Zeitfenster ausgeblendet.
     const mark = () => {
-      if (Date.now() < suppressUserMarksUntil) return;
-      lastUserActionAt = Date.now();
+      if (Date.now() < state.suppressUserMarksUntil) return;
+      state.lastUserActionAt = Date.now();
     };
     const markSeek = () => {
       // Eigene Seeks liegen im Unterdrückungs- bzw. Erwartungsfenster.
-      if (Date.now() < suppressUserMarksUntil || Date.now() < expectSeekUntil) return;
-      lastUserActionAt = Date.now();
-      lastSeekAt = Date.now();
+      if (Date.now() < state.suppressUserMarksUntil || Date.now() < state.expectSeekUntil) return;
+      state.lastUserActionAt = Date.now();
+      state.lastSeekAt = Date.now();
     };
     const markVolume = () => {
-      if (Date.now() < suppressUserMarksUntil) return;
-      lastVolumeActionAt = Date.now();
+      if (Date.now() < state.suppressUserMarksUntil) return;
+      state.lastVolumeActionAt = Date.now();
     };
     v.addEventListener('seeking', markSeek);
     v.addEventListener('play', mark);
@@ -155,23 +169,23 @@
    */
   function observeVideo(v) {
     if (typeof IntersectionObserver !== 'function') return;
-    if (!videoObserver) {
-      videoObserver = new IntersectionObserver(
+    if (!state.videoObserver) {
+      state.videoObserver = new IntersectionObserver(
         (entries) => {
-          videoVisible = entries.some((entry) => entry.isIntersecting);
+          state.videoVisible = entries.some((entry) => entry.isIntersecting);
         },
         { threshold: 0.05 }
       );
     }
-    videoObserver.disconnect();
+    state.videoObserver.disconnect();
     // Bis zum ersten Callback gilt das Video als sichtbar.
-    videoVisible = true;
-    if (v) videoObserver.observe(v);
+    state.videoVisible = true;
+    if (v) state.videoObserver.observe(v);
   }
 
   /** Datensparmodus oder sehr langsame Verbindung? */
   function dataSaverActive() {
-    if (!settings.respectDataSaver) return false;
+    if (!state.settings.respectDataSaver) return false;
     const connection = navigator.connection;
     if (!connection) return false;
     if (connection.saveData) return true;
@@ -188,33 +202,6 @@
     return Boolean(
       document.querySelector('.ad-showing') || document.querySelector('.ytp-ad-player-overlay')
     );
-  }
-
-  function bufferedAhead(v) {
-    const t = v.currentTime;
-    const ranges = v.buffered;
-    for (let i = 0; i < ranges.length; i++) {
-      if (ranges.start(i) - 0.25 <= t && ranges.end(i) > t) {
-        return Math.max(0, ranges.end(i) - t);
-      }
-    }
-    return 0;
-  }
-
-  function bufferedTotal(v) {
-    let total = 0;
-    for (let i = 0; i < v.buffered.length; i++) {
-      total += v.buffered.end(i) - v.buffered.start(i);
-    }
-    return total;
-  }
-
-  function isBuffered(v, time) {
-    const ranges = v.buffered;
-    for (let i = 0; i < ranges.length; i++) {
-      if (ranges.start(i) <= time && ranges.end(i) >= time) return true;
-    }
-    return false;
   }
 
   async function waitForBuffer(v, time, timeoutMs, stopWhenPlaying) {
@@ -245,14 +232,14 @@
    * wird nicht gewartet.
    */
   function waitForFrameAt(v, time, timeoutMs) {
-    if (!freezeCanvas) return Promise.resolve();
+    if (!state.freezeCanvas) return Promise.resolve();
     if (document.visibilityState !== 'visible') return Promise.resolve();
     if (typeof v.requestVideoFrameCallback !== 'function') return Promise.resolve();
 
     // Das eigene seeked kann erst während dieser Wartezeit eintreffen. Ohne
     // verlängertes Fenster würde es als Nutzereingabe gelten und den
     // automatischen Wiedergabestart nach dem Füllen verhindern.
-    suppressUserMarksUntil = Date.now() + timeoutMs + SELF_ACTION_WINDOW_MS;
+    state.suppressUserMarksUntil = Date.now() + timeoutMs + SELF_ACTION_WINDOW_MS;
 
     return new Promise((resolve) => {
       let done = false;
@@ -276,17 +263,24 @@
 
   /* ---------------------------------------------------------------- Preload */
 
+  /** Ist das Video gerade unsichtbar (Hintergrund oder weggescrollt)? */
+  function isUnseen() {
+    return document.visibilityState === 'hidden' || !state.videoVisible;
+  }
+
   /**
    * Berechnet die aktuelle sichere Sprungweite.
    * Bei laufender Wiedergabe wird sie bewusst verkleinert, damit der Seek
-   * weniger auffällt.
+   * weniger auffällt. Im Hintergrund noch etwas vorsichtiger.
    */
   function currentHopSize(v) {
-    const base = effectiveHop === null ? settings.stepSeconds : effectiveHop;
-    if (v && !v.paused) {
-      return Math.max(1, Math.round(base * PLAYING_HOP_FACTOR * 10) / 10);
-    }
-    return base;
+    return hopSeconds({
+      stepSeconds: state.settings.stepSeconds,
+      effectiveHop: state.effectiveHop,
+      paused: !v || v.paused,
+      unseen: isUnseen(),
+      preloadUnseen: state.settings.preloadUnseen
+    });
   }
 
   /**
@@ -294,26 +288,18 @@
    * - Bei laufender Wiedergabe länger warten
    * - Wenn der letzte Sprung wenig gebracht hat → etwas länger warten
    * - Wenn der Puffer schon gut gefüllt ist → langsamer nachladen
+   * - Im Hintergrund deutlich entspannter
    */
   function currentIntervalMs(v) {
-    let interval = settings.intervalSeconds * 1000;
-
-    if (v && !v.paused) {
-      interval *= PLAYING_INTERVAL_FACTOR;
-    }
-
-    // Wenn der letzte Sprung kaum etwas gebracht hat, nicht sofort wieder springen
-    if (lastGain < 5) {
-      interval *= 1.3;
-    }
-
-    // Je näher am Ziel, desto entspannter
-    const ahead = v ? bufferedAhead(v) : 0;
-    const ratio = ahead / Math.max(1, settings.targetSeconds);
-    if (ratio > 0.7) interval *= 1.4;
-    else if (ratio > 0.4) interval *= 1.15;
-
-    return Math.round(interval);
+    return intervalMs({
+      intervalSeconds: state.settings.intervalSeconds,
+      paused: !v || v.paused,
+      lastGain: state.lastGain,
+      ahead: v ? bufferedAhead(v) : 0,
+      targetSeconds: state.settings.targetSeconds,
+      unseen: isUnseen(),
+      preloadUnseen: state.settings.preloadUnseen
+    });
   }
 
   /* ------------------------------------------------------- Freeze-Frame */
@@ -357,22 +343,25 @@
       });
       canvas.setAttribute('aria-hidden', 'true');
       host.appendChild(canvas);
-      freezeCanvas = canvas;
+      state.freezeCanvas = canvas;
 
       // Ein hängender Timeout darf das Bild nicht minutenlang einfrieren,
       // muss aber den regulären Puffer-Timeout überdauern.
-      freezeTimer = setTimeout(removeFreezeFrame, Math.max(2000, settings.stepTimeoutMs + 1000));
+      state.freezeTimer = setTimeout(
+        removeFreezeFrame,
+        Math.max(2000, state.settings.stepTimeoutMs + 1000)
+      );
     } catch {
       removeFreezeFrame();
     }
   }
 
   function removeFreezeFrame() {
-    clearTimeout(freezeTimer);
-    freezeTimer = null;
-    if (freezeCanvas) {
-      freezeCanvas.remove();
-      freezeCanvas = null;
+    clearTimeout(state.freezeTimer);
+    state.freezeTimer = null;
+    if (state.freezeCanvas) {
+      state.freezeCanvas.remove();
+      state.freezeCanvas = null;
     }
   }
 
@@ -382,7 +371,7 @@
    */
   async function jumpOnce() {
     const v = currentVideo();
-    if (!v || jumpInProgress) return false;
+    if (!v || state.jumpInProgress) return false;
     if (!Number.isFinite(v.duration) || v.duration < MIN_VIDEO_SECONDS) return false;
     if (adPlaying()) return false;
 
@@ -396,37 +385,39 @@
     if (appliedHop < 1) return false;
     const target = Math.min(bufferEnd + appliedHop, limit);
 
-    jumpInProgress = true;
+    state.jumpInProgress = true;
     reportBadge();
     const jumpStartedAt = Date.now();
     const wasMuted = v.muted;
     const wasPaused = v.paused;
-    let holdMs = settings.stepTimeoutMs;
+    let holdMs = state.settings.stepTimeoutMs;
     let buffered = false;
     let abortedByPlay = false;
     let mutedByUs = false;
     try {
-      if (settings.freezeFrame) showFreezeFrame(v);
-      if (settings.quiet && !v.muted) {
+      if (state.settings.freezeFrame) showFreezeFrame(v);
+      if (state.settings.quiet && !v.muted) {
         mutedByUs = true;
         v.muted = true;
       }
-      suppressUserMarksUntil = Date.now() + SELF_ACTION_WINDOW_MS;
-      expectSeekUntil = Date.now() + 1500;
+      state.suppressUserMarksUntil = Date.now() + SELF_ACTION_WINDOW_MS;
+      state.expectSeekUntil = Date.now() + 1500;
       v.currentTime = target;
-      holdMs = wasPaused ? settings.stepTimeoutMs : Math.min(settings.stepTimeoutMs, PLAYING_HOLD_MAX_MS);
+      holdMs = wasPaused
+        ? state.settings.stepTimeoutMs
+        : Math.min(state.settings.stepTimeoutMs, PLAYING_HOLD_MAX_MS);
       buffered = await waitForBuffer(v, target, holdMs, wasPaused ? () => !v.paused : null);
       abortedByPlay = wasPaused && !buffered && !v.paused;
       if (buffered && wasPaused) await sleep(200);
     } finally {
       // Alles, was jetzt an Events folgt, ist von uns erzeugt.
-      suppressUserMarksUntil = Date.now() + SELF_ACTION_WINDOW_MS;
+      state.suppressUserMarksUntil = Date.now() + SELF_ACTION_WINDOW_MS;
 
-      const userSeeked = lastSeekAt > jumpStartedAt;
+      const userSeeked = state.lastSeekAt > jumpStartedAt;
       if (v.isConnected) {
         // Hat der Nutzer während des Sprungs selbst gesprungen, seine Position nicht überschreiben.
         if (!userSeeked && Math.abs(v.currentTime - origin) > 0.35) {
-          expectSeekUntil = Date.now() + 1500;
+          state.expectSeekUntil = Date.now() + 1500;
           v.currentTime = origin;
           // Erst das eingefrorene Bild entfernen, wenn die Rückspulung steht
           // und das neue Bild an der Ausgangsposition tatsächlich angezeigt wird.
@@ -436,32 +427,33 @@
         if (wasPaused && !userSeeked && !v.paused) v.pause();
       }
       // Nur zurücksetzen, wenn der Nutzer während des Sprungs nicht selbst stummgeschaltet hat.
-      if (mutedByUs && lastVolumeActionAt <= jumpStartedAt) v.muted = wasMuted;
+      if (mutedByUs && state.lastVolumeActionAt <= jumpStartedAt) v.muted = wasMuted;
       removeFreezeFrame();
 
       const aheadAfter = v.isConnected ? bufferedAhead(v) : aheadBefore;
-      lastGain = buffered && !userSeeked ? aheadAfter - aheadBefore : 0;
+      state.lastGain = buffered && !userSeeked ? aheadAfter - aheadBefore : 0;
 
-      const base = effectiveHop === null ? settings.stepSeconds : effectiveHop;
+      const base = state.effectiveHop === null ? state.settings.stepSeconds : state.effectiveHop;
       // Wurde nur wegen des sichtbaren Deckels oder eines Plays abgebrochen, ist
       // das kein Fehlschlag: die Weite bleibt erhalten statt halbiert zu werden.
       const cappedByVisibility =
-        abortedByPlay || (!wasPaused && !buffered && holdMs < settings.stepTimeoutMs);
-      lastJumpResult = buffered ? 'ok' : cappedByVisibility ? 'capped' : 'timeout';
-      if (buffered && !userSeeked && lastGain > 1) {
+        abortedByPlay || (!wasPaused && !buffered && holdMs < state.settings.stepTimeoutMs);
+
+      state.lastJumpResult = buffered ? 'ok' : cappedByVisibility ? 'capped' : 'timeout';
+      if (buffered && !userSeeked && state.lastGain > 1) {
         // Nur wachsen, wenn der Sprung tatsächlich in voller Länge ankam.
-        if (Date.now() >= hopLockedUntil && appliedHop >= safeHop - 0.2) {
-          effectiveHop = Math.min(settings.stepSeconds, base + HOP_GROWTH_STEP);
-          hopLockedUntil = 0;
+        if (Date.now() >= state.hopLockedUntil && appliedHop >= safeHop - 0.2) {
+          state.effectiveHop = Math.min(state.settings.stepSeconds, base + HOP_GROWTH_STEP);
+          state.hopLockedUntil = 0;
         }
       } else if (!cappedByVisibility) {
         // Kein Zugewinn oder Timeout → halbieren, aber nach einer Weile erholen.
-        effectiveHop = Math.max(1, Math.round((base / 2) * 10) / 10);
-        hopLockedUntil = Date.now() + HOP_RECOVERY_MS;
+        state.effectiveHop = Math.max(1, Math.round((base / 2) * 10) / 10);
+        state.hopLockedUntil = Date.now() + HOP_RECOVERY_MS;
       }
 
-      lastJumpAt = Date.now();
-      jumpInProgress = false;
+      state.lastJumpAt = Date.now();
+      state.jumpInProgress = false;
       reportBadge();
     }
     return buffered;
@@ -471,9 +463,9 @@
    * Liefert null, wenn ein Sprung erlaubt ist, sonst den Grund (fürs Popup).
    */
   function blockReason() {
-    if (!settingsLoaded) return 'loading';
-    if (jumpInProgress || manualRunning) return 'busy';
-    if (!settings.enabled) return 'off';
+    if (!state.settingsLoaded) return 'loading';
+    if (state.jumpInProgress || state.manualRunning) return 'busy';
+    if (!state.settings.enabled) return 'off';
     if (!onWatchPage()) return 'not-watch';
 
     const v = currentVideo();
@@ -481,24 +473,24 @@
     if (adPlaying()) return 'ad';
 
     // Im Hintergrund-Tab oder bei weggescrolltem Video sieht niemand hin.
-    const unseen = document.visibilityState === 'hidden' || !videoVisible;
-    if (unseen && !settings.preloadUnseen) return 'hidden';
+    const unseen = isUnseen();
+    if (unseen && !state.settings.preloadUnseen) return 'hidden';
     if (v.readyState < 2) return 'not-ready';
-    if (bufferedAhead(v) >= settings.targetSeconds) return 'target-reached';
+    if (bufferedAhead(v) >= state.settings.targetSeconds) return 'target-reached';
     if (dataSaverActive()) return 'data-saver';
     // Kurz nach echter Nutzer-Aktion nichts machen (weniger störend)
-    if (Date.now() - lastUserActionAt < USER_COOLDOWN_MS) return 'cooldown';
+    if (Date.now() - state.lastUserActionAt < USER_COOLDOWN_MS) return 'cooldown';
     // Standard: nicht in die laufende Wiedergabe springen (sichtbarer Ruckler).
-    if (!v.paused && settings.pauseOnly && !unseen) return 'paused-only';
-    if (v.paused && !settings.preloadWhilePaused) return 'paused-skip';
-    if (Date.now() - lastJumpAt < currentIntervalMs(v)) return 'interval';
+    if (!v.paused && state.settings.pauseOnly && !unseen) return 'paused-only';
+    if (v.paused && !state.settings.preloadWhilePaused) return 'paused-skip';
+    if (Date.now() - state.lastJumpAt < currentIntervalMs(v)) return 'interval';
     return null;
   }
 
   function reportBadge() {
-    const busy = jumpInProgress;
-    if (busy === badgeBusy) return;
-    badgeBusy = busy;
+    const busy = state.jumpInProgress;
+    if (busy === state.badgeBusy) return;
+    state.badgeBusy = busy;
     try {
       chrome.runtime.sendMessage({ type: 'badge', busy }, () => void chrome.runtime.lastError);
     } catch {
@@ -508,57 +500,64 @@
 
   function tick() {
     const reason = blockReason();
-    lastReason = reason || 'running';
+    state.lastReason = reason || 'running';
     reportBadge();
     if (reason) return;
     // Rejections dürfen nicht als unbehandelte Promise-Fehler enden.
     jumpOnce().catch(() => {
-      jumpInProgress = false;
-      lastJumpAt = Date.now();
-      lastJumpResult = 'error';
+      state.jumpInProgress = false;
+      state.lastJumpAt = Date.now();
+      state.lastJumpResult = 'error';
     });
   }
 
   /**
    * Füllt den Puffer auf Knopfdruck: pausiert bei laufender Wiedergabe, lädt
    * im unsichtbaren Pausenzustand nach und spielt danach automatisch weiter.
+   * Speichert gewonnenen Puffer und Dauer für das Popup-Feedback.
    */
   async function fillBuffer() {
-    if (manualRunning || !onWatchPage()) return;
+    if (state.manualRunning || !onWatchPage()) return;
     const v = currentVideo();
     if (!v || adPlaying()) return;
     // Livestreams (duration = Infinity) und Kurzvideos lohnen sich nicht.
     if (!Number.isFinite(v.duration) || v.duration < MIN_VIDEO_SECONDS) return;
 
-    manualRunning = true;
+    state.manualRunning = true;
     // Ein altes Teilfüll-Ergebnis darf während des neuen Laufs nicht angezeigt werden.
-    lastFill = null;
+    state.lastFill = null;
     const wasPlaying = !v.paused;
     const startedAt = Date.now();
+    const aheadBefore = bufferedAhead(v);
     try {
       if (wasPlaying) {
         // Unser eigenes Pause-Event soll nicht als Nutzeraktion gelten.
-        suppressUserMarksUntil = Date.now() + SELF_ACTION_WINDOW_MS;
+        state.suppressUserMarksUntil = Date.now() + SELF_ACTION_WINDOW_MS;
         v.pause();
       }
 
       const deadline = startedAt + FILL_TIMEOUT_MS;
       for (let i = 0; i < 120; i++) {
-        if (bufferedAhead(v) >= settings.targetSeconds) break;
+        if (bufferedAhead(v) >= state.settings.targetSeconds) break;
         if (!v.isConnected || Date.now() > deadline) break;
         const ok = await jumpOnce();
         if (!ok) break;
         await sleep(250);
       }
     } finally {
-      lastFill = {
-        result: v.isConnected && bufferedAhead(v) >= settings.targetSeconds ? 'full' : 'partial',
-        at: Date.now()
+      const aheadAfter = v.isConnected ? bufferedAhead(v) : aheadBefore;
+      const gained = Math.max(0, Math.round(aheadAfter - aheadBefore));
+      const full = v.isConnected && bufferedAhead(v) >= state.settings.targetSeconds;
+      state.lastFill = {
+        result: full ? 'full' : 'partial',
+        at: Date.now(),
+        gained,
+        durationMs: Date.now() - startedAt
       };
       // Nur fortsetzen, wenn der Nutzer nicht selbst eingegriffen hat.
-      const touchedByUser = lastUserActionAt > startedAt;
+      const touchedByUser = state.lastUserActionAt > startedAt;
       if (wasPlaying && v.isConnected && v.paused && !v.ended && !touchedByUser) {
-        suppressUserMarksUntil = Date.now() + SELF_ACTION_WINDOW_MS;
+        state.suppressUserMarksUntil = Date.now() + SELF_ACTION_WINDOW_MS;
         const resumed = v.play();
         if (resumed && typeof resumed.then === 'function') {
           // Erst danach den Füllvorgang beenden: sonst kann der automatische
@@ -567,7 +566,7 @@
           await Promise.race([resumed, sleep(800)]).catch(() => {});
         }
       }
-      manualRunning = false;
+      state.manualRunning = false;
     }
   }
 
@@ -579,24 +578,24 @@
     // soll die tatsächlich verwendete Weite zeigen.
     const hop = v
       ? currentHopSize(v)
-      : effectiveHop === null
-        ? settings.stepSeconds
-        : effectiveHop;
+      : state.effectiveHop === null
+        ? state.settings.stepSeconds
+        : state.effectiveHop;
     const base = {
       onWatchPage: onWatchPage(),
-      enabled: settings.enabled,
-      targetSeconds: settings.targetSeconds,
-      jumpInProgress,
-      manualPreload: manualRunning,
+      enabled: state.settings.enabled,
+      targetSeconds: state.settings.targetSeconds,
+      jumpInProgress: state.jumpInProgress,
+      manualPreload: state.manualRunning,
       effectiveHop: Math.round(hop * 10) / 10,
-      hopLocked: Date.now() < hopLockedUntil,
-      reason: lastReason,
-      lastJump: lastJumpResult,
-      videoVisible,
+      hopLocked: Date.now() < state.hopLockedUntil,
+      reason: state.lastReason,
+      lastJump: state.lastJumpResult,
+      videoVisible: state.videoVisible,
       dataSaver: dataSaverActive(),
       fillable: isFillable(v),
-      full: Boolean(v) && bufferedAhead(v) >= settings.targetSeconds,
-      lastFill
+      full: Boolean(v) && bufferedAhead(v) >= state.settings.targetSeconds,
+      lastFill: state.lastFill
     };
     if (!v) return { ...base, hasVideo: false };
 
@@ -629,8 +628,9 @@
     }
 
     if (msg.type === 'setEnabled') {
-      settings.enabled = Boolean(msg.value);
-      chrome.storage.sync.set({ enabled: settings.enabled });
+      // Popup und Hintergrund-Worker schreiben den Wert bereits in den Storage;
+      // hier nur den lokalen Zustand nachziehen, ohne doppelt zu speichern.
+      state.settings.enabled = Boolean(msg.value);
       sendResponse({ ok: true });
     }
   });
@@ -638,14 +638,14 @@
   /* ------------------------------------------------------------------- Start */
 
   function startTicker() {
-    if (tickTimer) return;
-    tickTimer = setInterval(tick, 1000);
+    if (state.tickTimer) return;
+    state.tickTimer = setInterval(tick, 1000);
   }
 
   function stopTicker() {
-    if (tickTimer) {
-      clearInterval(tickTimer);
-      tickTimer = null;
+    if (state.tickTimer) {
+      clearInterval(state.tickTimer);
+      state.tickTimer = null;
     }
   }
 
@@ -663,14 +663,14 @@
     currentVideo();
     // YouTube kann dasselbe <video>-Element für das nächste Video weiterverwenden;
     // die adaptive Sprungweite darf deshalb nicht vom vorherigen Video übernommen werden.
-    effectiveHop = null;
-    hopLockedUntil = 0;
-    lastGain = 0;
-    lastJumpResult = 'none';
-    lastFill = null;
-    lastReason = 'init';
-    lastJumpAt = Date.now();
-    lastUserActionAt = Date.now();
+    state.effectiveHop = null;
+    state.hopLockedUntil = 0;
+    state.lastGain = 0;
+    state.lastJumpResult = 'none';
+    state.lastFill = null;
+    state.lastReason = 'init';
+    state.lastJumpAt = Date.now();
+    state.lastUserActionAt = Date.now();
     updateTicker();
   });
 

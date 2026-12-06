@@ -73,6 +73,19 @@ test('clampNumber verhält sich wie erwartet', () => {
   assert.equal(YTP.clampNumber(100, 1, 30, 3), 30);
 });
 
+test('presetFor erkennt Presets und markiert Abweichungen als custom', () => {
+  for (const name of Object.keys(YTP.PRESETS)) {
+    assert.equal(YTP.presetFor(YTP.applyPreset(name)), name);
+  }
+  assert.equal(YTP.presetFor({}), 'normal');
+  assert.equal(YTP.presetFor({ targetSeconds: 240 }), 'normal');
+  assert.equal(YTP.presetFor({ targetSeconds: 241 }), 'custom');
+  assert.equal(YTP.presetFor({ stepSeconds: 2 }), 'custom');
+  assert.equal(YTP.presetFor({ pauseOnly: false }), 'custom');
+  // Schalter außerhalb der Preset-Werte ändern die Zuordnung nicht.
+  assert.equal(YTP.presetFor({ language: 'de', quiet: false }), 'normal');
+});
+
 test('Praxisgrenze liegt innerhalb der harten Grenzen', () => {
   assert.ok(YTP.PRACTICAL_TARGET_MAX_SECONDS >= YTP.LIMITS.targetSeconds.min);
   assert.ok(YTP.PRACTICAL_TARGET_MAX_SECONDS < YTP.LIMITS.targetSeconds.max);

@@ -1,13 +1,16 @@
-/* Preload+ – Einstellungen (v1.8.0)
+/* Preload+ – Einstellungen (v1.9.1)
  * Standardwerte, Grenzen und Validierung kommen aus settings.js.
  */
 
 const {
   DEFAULTS,
   LIMITS,
+  PRESETS,
   PRACTICAL_TARGET_MAX_SECONDS,
   sanitize,
-  clampNumber
+  clampNumber,
+  applyPreset,
+  presetFor
 } = globalThis.YTP;
 const { t } = globalThis.I18N;
 
@@ -46,6 +49,7 @@ function updateTargetWarning() {
 function toForm(settings) {
   field('language').value = settings.language;
   field('enabled').checked = Boolean(settings.enabled);
+  if (field('preset')) field('preset').value = settings.preset || 'normal';
   field('targetMinutes').value = String(Math.round((settings.targetSeconds / 60) * 10) / 10);
   field('stepSeconds').value = String(settings.stepSeconds);
   field('intervalSeconds').value = String(settings.intervalSeconds);
@@ -60,7 +64,7 @@ function toForm(settings) {
 }
 
 function fromForm() {
-  return sanitize({
+  const settings = sanitize({
     language: field('language').value,
     enabled: field('enabled').checked,
     targetSeconds: Math.round(
@@ -102,6 +106,10 @@ function fromForm() {
     preloadUnseen: field('preloadUnseen').checked,
     respectDataSaver: field('respectDataSaver').checked
   });
+  // Das Preset wird aus den Werten abgeleitet, nicht aus der Auswahl: So kann
+  // ein späterer storage.onChanged-Refresh die Anzeige nicht zurücksetzen.
+  settings.preset = presetFor(settings);
+  return settings;
 }
 
 function showStatus(text, durationMs = 2500) {
@@ -158,6 +166,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
 for (const element of document.querySelectorAll('input')) {
   element.addEventListener('input', () => {
     updateTargetWarning();
+    const inferred = presetFor(fromForm());
+    if (field('preset') && field('preset').value !== inferred) {
+      field('preset').value = inferred;
+    }
     scheduleSave();
   });
   // Beim Verlassen/Bestätigen werden geklemmte Werte sichtbar zurückgeschrieben.
@@ -166,6 +178,35 @@ for (const element of document.querySelectorAll('input')) {
     const settings = fromForm();
     toForm(settings);
     persist(settings);
+  });
+}
+
+// Preset wählen → Werte setzen und als Preset speichern
+if (field('preset')) {
+  field('preset').addEventListener('change', () => {
+    clearTimeout(saveTimer);
+    const name = field('preset').value;
+    if (name === 'custom') {
+      const settings = fromForm();
+      settings.preset = 'custom';
+      persist(settings);
+      return;
+    }
+    const presetValues = applyPreset(name);
+    if (!presetValues) return;
+    const current = fromForm();
+    const next = sanitize({
+      ...current,
+      ...presetValues,
+      language: current.language,
+      enabled: current.enabled,
+      quiet: current.quiet,
+      freezeFrame: current.freezeFrame,
+      respectDataSaver: current.respectDataSaver,
+      preset: name
+    });
+    toForm(next);
+    persist(next);
   });
 }
 

@@ -2,20 +2,18 @@
 
 Copy the blocks below into the Developer Dashboard.
 
-> **TODO before publishing (blocking):** replace `<REPOSITORY_URL>` (support
-> URL, contact in `PRIVACY.md`) and both `<PRIVACY_URL>` occurrences with the
-> public repository and the hosted privacy policy. The dashboard rejects
-> unreachable URLs, and the placeholders would otherwise appear verbatim in the
-> listing.
+> **Note:** There is currently no public repository. Use the contact email for
+> support. Host the privacy policy (PRIVACY.md) yourself (e.g. GitHub Gist or
+> personal page) and put the reachable URL into the Privacy policy field.
 
 ## Common fields
 
 - **Name:** Preload+
 - **Category:** Tools
 - **Language:** German (add English as a second listing language)
-- **Website / support URL:** `<REPOSITORY_URL>`
+- **Website / support URL:** (optional – leave empty or add later)
 - **Contact:** rhodenhenning@gmail.com
-- **Privacy policy URL:** `<PRIVACY_URL>`
+- **Privacy policy URL:** (host PRIVACY.md and paste the public URL here)
 
 ### Single purpose (required)
 
@@ -25,7 +23,7 @@ Copy the blocks below into the Developer Dashboard.
 ### Permission justification
 
 - `storage`: "Stores the extension's settings (buffer target, hop size, switches,
-  language) via chrome.storage, so they persist and can sync with the browser."
+  language, preset) via chrome.storage, so they persist and can sync with the browser."
 - Host permission `*://*.youtube.com/*`: "The extension only works on YouTube
   watch pages. The content script has to run there to observe the video buffer
   and trigger the short preload seeks."
@@ -60,11 +58,11 @@ returning to your position.
 WHAT IT DOES
 • Preloads while the video is paused, so you never see a jump
 • “Fill buffer” pauses briefly, preloads and resumes automatically
-• Reports “Buffer full” and partial fills; live streams, Shorts and ads are
-  marked as not fillable
-• Optional preloading while the video is not visible (background tab)
+• Reports how much was added and whether the target was reached
+• Optional smarter preloading while the video is not visible (background tab)
 • Freeze frame and mute during the short hop
 • Diagnostics in the popup: buffer, hop size, status, last hop
+• Presets (Conservative / Normal / Aggressive) plus custom settings
 • Respects data saver and very slow connections
 • Keyboard shortcuts Alt+Shift+S (toggle) and Alt+Shift+F (fill)
 • German and English interface
@@ -85,7 +83,7 @@ GOOD TO KNOW
 
 PRIVACY
 No telemetry, no analytics, no external servers. Settings are stored in the
-browser’s sync storage. Full policy: <PRIVACY_URL>
+browser’s sync storage. Contact: rhodenhenning@gmail.com
 ```
 
 **Screenshot captions:**
@@ -116,11 +114,11 @@ voraus, danach kehrt die Wiedergabe an deine Position zurück.
 WAS ES MACHT
 • Lädt bei pausiertem Video nach – ohne sichtbaren Sprung
 • „Puffer auffüllen“ pausiert kurz, lädt nach und spielt automatisch weiter
-• Meldet „Puffer voll“ und teilweise gefüllte Puffer; Livestreams, Shorts und
-  Werbung sind als nicht auffüllbar gekennzeichnet
-• Optionales Vorladen, wenn das Video nicht sichtbar ist (Hintergrund-Tab)
+• Meldet, wie viel hinzugekommen ist und ob das Ziel erreicht wurde
+• Optionales intelligenteres Vorladen, wenn das Video nicht sichtbar ist
 • Freeze-Frame und Stummschaltung während des kurzen Sprungs
 • Diagnose im Popup: Puffer, Sprungweite, Status, letzter Sprung
+• Voreinstellungen (Konservativ / Normal / Aggressiv) plus eigene Werte
 • Rücksicht auf Datensparmodus und sehr langsame Verbindungen
 • Tastenkürzel Alt+Shift+S (an/aus) und Alt+Shift+F (füllen)
 • Oberfläche auf Deutsch und Englisch
@@ -141,7 +139,7 @@ GUT ZU WISSEN
 
 DATENSCHUTZ
 Keine Telemetrie, keine Analyse, keine externen Server. Einstellungen liegen im
-Sync-Speicher des Browsers. Vollständige Erklärung: <PRIVACY_URL>
+Sync-Speicher des Browsers. Kontakt: rhodenhenning@gmail.com
 ```
 
 **Screenshot-Untertitel:**

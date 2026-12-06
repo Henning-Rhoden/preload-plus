@@ -48,7 +48,7 @@
     "message": "Live streams, Shorts and ads can't be preloaded."
   },
   "hintFillPartial": {
-    "message": "Fill stopped – the buffer is only partly filled."
+    "message": "Fill finished – only partially filled"
   },
   "hintPauseOnly": {
     "message": "Preloading is skipped during playback. “Fill buffer” pauses briefly, buffers and continues."
@@ -342,13 +342,13 @@
     "message": "No telemetry, no external servers, no advertising"
   },
   "feature9": {
-    "message": "Fill buffer: pauses briefly, buffers, resumes – and reports when the target is reached"
+    "message": "Fill buffer: pauses briefly, buffers, resumes – and reports how much was added (e.g. +2:14 in 38 s)"
   },
   "feature10": {
     "message": "Diagnostics in the popup: player, status, last hop and lock"
   },
   "feature11": {
-    "message": "Preloading while the video is not visible – background tab or scrolled away"
+    "message": "Smarter preloading while the video is not visible – longer intervals and smaller hops in the background"
   },
   "feature12": {
     "message": "Respects data saver and very slow connections"
@@ -373,5 +373,29 @@
   },
   "toSettings": {
     "message": "Open settings"
+  },
+  "presetTitle": {
+    "message": "Preset"
+  },
+  "presetDesc": {
+    "message": "Quick profiles for target buffer, hop size and intervals. Manual changes switch to Custom."
+  },
+  "presetConservative": {
+    "message": "Conservative"
+  },
+  "presetNormal": {
+    "message": "Normal"
+  },
+  "presetAggressive": {
+    "message": "Aggressive"
+  },
+  "presetCustom": {
+    "message": "Custom"
+  },
+  "hintFillFull": {
+    "message": "Buffer full"
+  },
+  "feature14": {
+    "message": "Presets: Conservative / Normal / Aggressive / Custom for quick setup"
   }
 }

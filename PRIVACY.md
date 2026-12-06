@@ -1,17 +1,13 @@
 # Preload+ – Privacy Policy
 
-Last updated: 4 December 2026
-
-> **TODO before publishing (blocking):** replace **<REPOSITORY_URL>** in the
-> contact section with the public repository URL. This policy must not be
-> published with the placeholder.
+Last updated: 6 December 2026
 
 Preload+ is a browser extension that preloads video data on YouTube watch pages.
 This policy explains what it does with data – which is deliberately very little.
 
 ## What the extension stores
 
-Your settings (target buffer, hop size, switches, language) are stored with
+Your settings (target buffer, hop size, switches, language, preset) are stored with
 `chrome.storage.sync`. If browser sync is enabled, your browser may sync them
 across your devices. The developer has no access to this data. No other data is
 stored.
@@ -40,10 +36,9 @@ No data is sold, shared or transferred to third parties.
 
 ## Contact
 
-Questions or requests: open an issue at **<REPOSITORY_URL>** or write to
-**rhodenhenning@gmail.com**.
+Questions or requests: write to **rhodenhenning@gmail.com**.
 
 ## Changes
 
-If this policy changes, the update will be published in the same repository and
-in the extension's changelog.
+If this policy changes, the update will be published with the extension and
+noted in the changelog.

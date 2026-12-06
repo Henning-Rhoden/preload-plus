@@ -48,7 +48,7 @@
     "message": "Livestreams, Kurzvideos und Werbung lassen sich nicht vorladen."
   },
   "hintFillPartial": {
-    "message": "Füllen beendet – der Puffer ist nur teilweise gefüllt."
+    "message": "Füllen beendet – nur teilweise gefüllt"
   },
   "hintPauseOnly": {
     "message": "Während der Wiedergabe wird nicht vorgepuffert. „Puffer auffüllen“ pausiert kurz, füllt nach und spielt weiter."
@@ -342,13 +342,13 @@
     "message": "Keine Telemetrie, keine externen Server, keine Werbung"
   },
   "feature9": {
-    "message": "Puffer auffüllen: pausiert kurz, füllt nach, spielt weiter – inklusive Status „Puffer voll“"
+    "message": "Puffer auffüllen: pausiert kurz, füllt nach, spielt weiter – inkl. Angabe, wie viel hinzukam (z. B. +2:14 in 38 s)"
   },
   "feature10": {
     "message": "Diagnose im Popup: Player, Status, letzter Sprung und Sperre"
   },
   "feature11": {
-    "message": "Vorladen bei unsichtbarem Video – Hintergrund-Tab oder weggescrollt"
+    "message": "Intelligenteres Vorladen bei unsichtbarem Video – längere Intervalle und kleinere Sprünge im Hintergrund"
   },
   "feature12": {
     "message": "Rücksicht auf Datensparmodus und sehr langsame Verbindungen"
@@ -373,5 +373,29 @@
   },
   "toSettings": {
     "message": "Zu den Einstellungen"
+  },
+  "presetTitle": {
+    "message": "Voreinstellung"
+  },
+  "presetDesc": {
+    "message": "Schnelle Profile für Zielpuffer, Sprungweite und Intervalle. Eigene Änderungen schalten auf „Benutzerdefiniert“."
+  },
+  "presetConservative": {
+    "message": "Konservativ"
+  },
+  "presetNormal": {
+    "message": "Normal"
+  },
+  "presetAggressive": {
+    "message": "Aggressiv"
+  },
+  "presetCustom": {
+    "message": "Benutzerdefiniert"
+  },
+  "hintFillFull": {
+    "message": "Puffer voll"
+  },
+  "feature14": {
+    "message": "Voreinstellungen: Konservativ / Normal / Aggressiv / Benutzerdefiniert für schnelle Einrichtung"
   }
 }

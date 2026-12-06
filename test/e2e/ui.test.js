@@ -129,6 +129,45 @@ test('About-Seite lädt Icons und zeigt die Manifest-Version', { skip }, async (
   await page.close();
 });
 
+test('manuelle Änderung schaltet das Preset auf Benutzerdefiniert', { skip }, async (t) => {
+  const ctx = await launch();
+  t.after(() => ctx.close());
+
+  const page = await ctx.newPage(`chrome-extension://${ctx.extId}/options.html`);
+  await page.evaluate(
+    "chrome.storage.sync.set({ language: 'de', preset: 'normal', targetSeconds: 240, stepSeconds: 3, intervalSeconds: 6, stepTimeoutMs: 12000, pauseOnly: true, preloadWhilePaused: true, preloadUnseen: false })"
+  );
+  await waitFor(
+    async () => {
+      const value = await page.evaluate("document.getElementById('preset').value");
+      if (value !== 'normal') throw new Error(`noch ${value}`);
+    },
+    5000,
+    100
+  );
+
+  const result = await page.evaluate(`(async () => {
+    const input = document.getElementById('targetMinutes');
+    input.focus();
+    input.value = '8';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    input.blur();
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    const stored = await chrome.storage.sync.get(null);
+    return {
+      select: document.getElementById('preset').value,
+      storedPreset: stored.preset,
+      targetSeconds: stored.targetSeconds
+    };
+  })()`);
+
+  assert.equal(result.select, 'custom');
+  assert.equal(result.storedPreset, 'custom');
+  assert.equal(result.targetSeconds, 480);
+  await page.close();
+});
+
 test('Options übernimmt Änderungen aus einem anderen Tab', { skip }, async (t) => {
   const ctx = await launch();
   t.after(() => ctx.close());

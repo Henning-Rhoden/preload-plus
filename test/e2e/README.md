@@ -29,7 +29,12 @@ YTP_E2E_URL=https://www.youtube.com/watch?v=... npm run test:e2e:youtube
 - „Puffer voll“, Teilfüll-Hinweis und „nicht vorladbar“ im Popup
 - `role="status"` und Sichtbarkeit der Zielpuffer-Warnung
 - Laden der Icons und die Version aus `manifest.json` auf der About-Seite
+- Umschalten des Presets auf „Benutzerdefiniert“ nach einer manuellen Änderung
 - keine Konsolenfehler auf den drei Seiten
+
+Der UI-Lauf läuft auch in der GitHub-Action (Node 22, Chrome, Xvfb), damit die
+Seiten nicht unbemerkt veralten. Der YouTube-Test bleibt wegen Netz und
+Plattformabhängigkeit manuell.
 
 `test:e2e:youtube` prüft zusätzlich:
 

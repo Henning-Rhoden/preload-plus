@@ -1,4 +1,4 @@
-/* Preload+ – Popup (v1.8.0) */
+/* Preload+ – Popup (v1.9.1) */
 
 const { DEFAULTS } = globalThis.YTP;
 const { t } = globalThis.I18N;
@@ -116,18 +116,33 @@ function render(status) {
   const busy = Boolean(status.jumpInProgress || status.manualPreload);
   const fillable = status.fillable !== false;
   const full = Boolean(status.full);
-  const recentPartial =
+  const recentFill =
     !busy &&
-    !full &&
     status.lastFill &&
-    status.lastFill.result === 'partial' &&
-    Date.now() - status.lastFill.at < 8000;
+    Date.now() - status.lastFill.at < 10000;
+
+  function formatGain(fill) {
+    if (!fill || !Number.isFinite(fill.gained)) return '';
+    const g = fill.gained;
+    const m = Math.floor(g / 60);
+    const s = g % 60;
+    const gainedStr = m > 0 ? `${m}:${String(s).padStart(2, '0')}` : `${s} s`;
+    const sec = Math.max(1, Math.round((fill.durationMs || 0) / 1000));
+    return ` (+${gainedStr} in ${sec} s)`;
+  }
 
   if (!status.onWatchPage) {
     // z. B. Startseiten-Vorschau: Video vorhanden, aber kein Watch-Kontext
     showHint(label('hintOpenVideo', 'Öffne ein YouTube-Video.'));
-  } else if (recentPartial) {
-    showHint(label('hintFillPartial', 'Füllen beendet – der Puffer ist nur teilweise gefüllt.'));
+  } else if (recentFill && status.lastFill.result === 'full') {
+    showHint(
+      label('hintFillFull', 'Puffer voll') + formatGain(status.lastFill)
+    );
+  } else if (recentFill && status.lastFill.result === 'partial') {
+    showHint(
+      label('hintFillPartial', 'Füllen beendet – nur teilweise gefüllt') +
+        formatGain(status.lastFill)
+    );
   } else if (!fillable) {
     showHint(
       label('hintNotFillable', 'Livestreams, Kurzvideos und Werbung lassen sich nicht vorladen.')

@@ -32,7 +32,16 @@ test('die Version ist überall gleich', () => {
 });
 
 test('keine Debug-Reste und keine Testhaken im Code', () => {
-  const scripts = ['background.js', 'settings.js', 'content.js', 'i18n.js', 'popup.js', 'options.js', 'about.js'];
+  const scripts = [
+    'background.js',
+    'settings.js',
+    'logic.js',
+    'content.js',
+    'i18n.js',
+    'popup.js',
+    'options.js',
+    'about.js'
+  ];
   for (const file of scripts) {
     const code = read(file);
     assert.ok(!/console\.(log|debug|info)\(/.test(code), `${file}: console-Ausgabe`);

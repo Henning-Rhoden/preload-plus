@@ -17,7 +17,7 @@
           </div>
         </div>
         <div class="top-actions">
-          <span class="pill" id="version">v1.8.0</span>
+          <span class="pill" id="version">v1.9.1</span>
           <button id="open-about" class="btn" type="button" data-i18n="about">Über</button>
         </div>
       </div>
@@ -37,6 +37,21 @@
             <h2 data-i18n="sectionPreload">Vorladen</h2>
             <p class="sub" data-i18n="sectionPreloadSub">Verhalten auf Watch-Seiten und beim manuellen Vorladen.</p>
           </div>
+        </div>
+
+        <div class="row">
+          <div class="row-text">
+            <span class="row-title" data-i18n="presetTitle">Voreinstellung</span>
+            <span class="row-desc" data-i18n="presetDesc">Schnelle Profile für Zielpuffer, Sprungweite und Intervalle. Eigene Änderungen schalten auf „Benutzerdefiniert“.</span>
+          </div>
+          <span class="field">
+            <select id="preset" data-i18n-aria-label="presetTitle" aria-label="Voreinstellung">
+              <option value="conservative" data-i18n="presetConservative">Konservativ</option>
+              <option value="normal" data-i18n="presetNormal">Normal</option>
+              <option value="aggressive" data-i18n="presetAggressive">Aggressiv</option>
+              <option value="custom" data-i18n="presetCustom">Benutzerdefiniert</option>
+            </select>
+          </span>
         </div>
 
         <div class="row">
@@ -291,7 +306,7 @@
 
       <footer class="page-foot">
         <span>© 2026 Henning Rhoden (Henne) · GPLv3</span>
-        <span>Preload+ <span id="version-foot">v1.8.0</span></span>
+        <span>Preload+ <span id="version-foot">v1.9.1</span></span>
       </footer>
     </div>
 
