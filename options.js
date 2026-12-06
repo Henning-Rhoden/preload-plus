@@ -56,8 +56,7 @@ function toForm(settings) {
   field('stepTimeoutSeconds').value = String(Math.round(settings.stepTimeoutMs / 1000));
   field('quiet').checked = Boolean(settings.quiet);
   field('freezeFrame').checked = Boolean(settings.freezeFrame);
-  field('pauseOnly').checked = Boolean(settings.pauseOnly);
-  field('preloadWhilePaused').checked = Boolean(settings.preloadWhilePaused);
+  field('preloadMode').value = settings.preloadMode;
   field('preloadUnseen').checked = Boolean(settings.preloadUnseen);
   field('respectDataSaver').checked = Boolean(settings.respectDataSaver);
   updateTargetWarning();
@@ -101,8 +100,7 @@ function fromForm() {
     ),
     quiet: field('quiet').checked,
     freezeFrame: field('freezeFrame').checked,
-    pauseOnly: field('pauseOnly').checked,
-    preloadWhilePaused: field('preloadWhilePaused').checked,
+    preloadMode: field('preloadMode').value,
     preloadUnseen: field('preloadUnseen').checked,
     respectDataSaver: field('respectDataSaver').checked
   });
@@ -140,7 +138,9 @@ function scheduleSave() {
   }, 400);
 }
 
-chrome.storage.sync.get(DEFAULTS, (stored) => {
+// Ohne Standardwerte lesen, damit sanitize alte pauseOnly-Speicherstände
+// erkennen und in preloadMode übersetzen kann.
+chrome.storage.sync.get(null, (stored) => {
   toForm(sanitize(stored));
 });
 
@@ -158,7 +158,7 @@ for (const element of document.querySelectorAll('input, select')) {
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'sync' || editing) return;
-  chrome.storage.sync.get(DEFAULTS, (stored) => {
+  chrome.storage.sync.get(null, (stored) => {
     if (!editing) toForm(sanitize(stored));
   });
 });
@@ -209,6 +209,16 @@ if (field('preset')) {
     persist(next);
   });
 }
+
+// Eigene Auswahl: Werte übernehmen und das daraus abgeleitete Preset anzeigen.
+field('preloadMode').addEventListener('change', () => {
+  clearTimeout(saveTimer);
+  const settings = fromForm();
+  if (field('preset') && field('preset').value !== settings.preset) {
+    field('preset').value = settings.preset;
+  }
+  persist(settings);
+});
 
 field('language').addEventListener('change', async () => {
   clearTimeout(saveTimer);

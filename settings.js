@@ -16,8 +16,10 @@
     intervalSeconds: 6,
     quiet: true,
     freezeFrame: true,
-    pauseOnly: true,
-    preloadWhilePaused: true,
+    // Ein einziges Modell: "paused" (nur bei pausiertem Video) oder "always"
+    // (auch während der Wiedergabe). Es gibt keine Kombination mehr, die
+    // automatisches Vorladen still abschaltet.
+    preloadMode: 'paused',
     preloadUnseen: false,
     respectDataSaver: true,
     stepTimeoutMs: 12000
@@ -40,8 +42,7 @@
       targetSeconds: 180,
       stepSeconds: 2,
       intervalSeconds: 10,
-      pauseOnly: true,
-      preloadWhilePaused: true,
+      preloadMode: 'paused',
       preloadUnseen: false,
       stepTimeoutMs: 10000
     }),
@@ -49,8 +50,7 @@
       targetSeconds: 240,
       stepSeconds: 3,
       intervalSeconds: 6,
-      pauseOnly: true,
-      preloadWhilePaused: true,
+      preloadMode: 'paused',
       preloadUnseen: false,
       stepTimeoutMs: 12000
     }),
@@ -58,8 +58,7 @@
       targetSeconds: 300,
       stepSeconds: 4,
       intervalSeconds: 4,
-      pauseOnly: false,
-      preloadWhilePaused: true,
+      preloadMode: 'always',
       preloadUnseen: true,
       stepTimeoutMs: 15000
     })
@@ -74,11 +73,26 @@
   }
 
   /**
+   * Löst das einzige Vorlade-Modell auf. Gültige neue Werte haben Vorrang;
+   * ältere Speicherstände mit pauseOnly/preloadWhilePaused werden übernommen.
+   * Die frühere Kombination „nur Pause aus“ + „Nachladen bei Pause aus“ war
+   * wirkungslos und landet deshalb auf dem Standard.
+   */
+  function resolvePreloadMode(input) {
+    if (input.preloadMode === 'paused' || input.preloadMode === 'always') {
+      return input.preloadMode;
+    }
+    // `pauseOnly: false` bedeutete früher „auch während der Wiedergabe“.
+    return input.pauseOnly === false ? 'always' : DEFAULTS.preloadMode;
+  }
+
+  /**
    * Nimmt beliebige (auch unvollständige oder manipulierte) Werte aus dem
    * Storage und liefert immer einen vollständigen, gültigen Settings-Satz.
    */
   function sanitize(raw) {
-    const merged = { ...DEFAULTS, ...(raw && typeof raw === 'object' ? raw : {}) };
+    const input = raw && typeof raw === 'object' ? raw : {};
+    const merged = { ...DEFAULTS, ...input };
     const preset = ['conservative', 'normal', 'aggressive', 'custom'].includes(merged.preset)
       ? merged.preset
       : DEFAULTS.preset;
@@ -114,11 +128,7 @@
       quiet: typeof merged.quiet === 'boolean' ? merged.quiet : DEFAULTS.quiet,
       freezeFrame:
         typeof merged.freezeFrame === 'boolean' ? merged.freezeFrame : DEFAULTS.freezeFrame,
-      pauseOnly: typeof merged.pauseOnly === 'boolean' ? merged.pauseOnly : DEFAULTS.pauseOnly,
-      preloadWhilePaused:
-        typeof merged.preloadWhilePaused === 'boolean'
-          ? merged.preloadWhilePaused
-          : DEFAULTS.preloadWhilePaused,
+      preloadMode: resolvePreloadMode(input),
       preloadUnseen:
         typeof merged.preloadUnseen === 'boolean'
           ? merged.preloadUnseen
@@ -151,8 +161,7 @@
     'targetSeconds',
     'stepSeconds',
     'intervalSeconds',
-    'pauseOnly',
-    'preloadWhilePaused',
+    'preloadMode',
     'preloadUnseen',
     'stepTimeoutMs'
   ]);

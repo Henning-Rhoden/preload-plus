@@ -135,7 +135,7 @@ test('manuelle Änderung schaltet das Preset auf Benutzerdefiniert', { skip }, a
 
   const page = await ctx.newPage(`chrome-extension://${ctx.extId}/options.html`);
   await page.evaluate(
-    "chrome.storage.sync.set({ language: 'de', preset: 'normal', targetSeconds: 240, stepSeconds: 3, intervalSeconds: 6, stepTimeoutMs: 12000, pauseOnly: true, preloadWhilePaused: true, preloadUnseen: false })"
+    "chrome.storage.sync.set({ language: 'de', preset: 'normal', targetSeconds: 240, stepSeconds: 3, intervalSeconds: 6, stepTimeoutMs: 12000, preloadMode: 'paused', preloadUnseen: false })"
   );
   await waitFor(
     async () => {

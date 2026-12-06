@@ -98,9 +98,6 @@
   "reasonPausedOnly": {
     "message": "playback running (paused only)"
   },
-  "reasonPausedSkip": {
-    "message": "preloading while paused is off"
-  },
   "reasonIdle": {
     "message": "ready"
   },
@@ -203,11 +200,17 @@
   "freezeDesc": {
     "message": "Shows a still frame for the short hop instead of switching to the distant buffer position. It stays until the new frame is there, at most 700 ms."
   },
-  "pauseOnlyTitle": {
-    "message": "Preload only while paused"
+  "preloadModeTitle": {
+    "message": "When to preload"
   },
-  "pauseOnlyDesc": {
-    "message": "Prevents the short freeze during playback: buffering only happens while the video is paused."
+  "preloadModeDesc": {
+    "message": "While paused, the hop is invisible. During playback a short still frame may show."
+  },
+  "preloadModePaused": {
+    "message": "Only while paused"
+  },
+  "preloadModeAlways": {
+    "message": "Also during playback"
   },
   "preloadUnseenTitle": {
     "message": "Preload while the video is not visible"
@@ -223,12 +226,6 @@
   },
   "targetWarning": {
     "message": "Chromium caps the buffer at about five minutes (150 MB of video). More requires raised launch flags – see below."
-  },
-  "pausedTitle": {
-    "message": "Preload while paused"
-  },
-  "pausedDesc": {
-    "message": "While paused, the hop is practically invisible."
   },
   "reset": {
     "message": "Reset to defaults"
@@ -327,7 +324,7 @@
     "message": "Freeze frame against visible jumps – held until the new frame arrives (max. 700 ms)"
   },
   "feature4": {
-    "message": "Mute during the hop and preloading while paused"
+    "message": "Mute during the hop; preload only while paused or also during playback"
   },
   "feature5": {
     "message": "Cooldown after real user input (seek, play, pause)"

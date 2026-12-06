@@ -80,7 +80,9 @@
 
   function loadSettings() {
     try {
-      chrome.storage.sync.get(DEFAULTS, (stored) => {
+      // Ohne Standardwerte lesen, damit sanitize alte pauseOnly-Speicherstände
+      // erkennen und in preloadMode übersetzen kann.
+      chrome.storage.sync.get(null, (stored) => {
         state.settings = globalThis.YTP.sanitize(stored);
         state.settingsLoaded = true;
       });
@@ -368,12 +370,14 @@
   /**
    * Ein einzelner Sprung: knapp über das Ende des geladenen Bereichs springen,
    * dort puffern lassen, zurück an die Ausgangsposition.
+   * Gibt 'ok', 'timeout', 'capped' oder 'skipped' zurück; 'timeout' bedeutet,
+   * dass die Sprungweite bereits halbiert wurde.
    */
   async function jumpOnce() {
     const v = currentVideo();
-    if (!v || state.jumpInProgress) return false;
-    if (!Number.isFinite(v.duration) || v.duration < MIN_VIDEO_SECONDS) return false;
-    if (adPlaying()) return false;
+    if (!v || state.jumpInProgress) return 'skipped';
+    if (!Number.isFinite(v.duration) || v.duration < MIN_VIDEO_SECONDS) return 'skipped';
+    if (adPlaying()) return 'skipped';
 
     const origin = v.currentTime;
     const aheadBefore = bufferedAhead(v);
@@ -382,7 +386,7 @@
 
     const safeHop = currentHopSize(v);
     const appliedHop = Math.min(safeHop, limit - bufferEnd);
-    if (appliedHop < 1) return false;
+    if (appliedHop < 1) return 'skipped';
     const target = Math.min(bufferEnd + appliedHop, limit);
 
     state.jumpInProgress = true;
@@ -456,7 +460,7 @@
       state.jumpInProgress = false;
       reportBadge();
     }
-    return buffered;
+    return state.lastJumpResult;
   }
 
   /**
@@ -480,9 +484,10 @@
     if (dataSaverActive()) return 'data-saver';
     // Kurz nach echter Nutzer-Aktion nichts machen (weniger störend)
     if (Date.now() - state.lastUserActionAt < USER_COOLDOWN_MS) return 'cooldown';
-    // Standard: nicht in die laufende Wiedergabe springen (sichtbarer Ruckler).
-    if (!v.paused && state.settings.pauseOnly && !unseen) return 'paused-only';
-    if (v.paused && !state.settings.preloadWhilePaused) return 'paused-skip';
+    // "paused": nicht in die laufende Wiedergabe springen (sichtbarer Ruckler).
+    // "always" hebt das auf; bei pausiertem Video wird immer vorgeladen, damit
+    // kein Zustand mehr existiert, in dem automatisch gar nichts passiert.
+    if (!v.paused && state.settings.preloadMode === 'paused' && !unseen) return 'paused-only';
     if (Date.now() - state.lastJumpAt < currentIntervalMs(v)) return 'interval';
     return null;
   }
@@ -537,11 +542,38 @@
       }
 
       const deadline = startedAt + FILL_TIMEOUT_MS;
+      // Nach einem Timeout hat jumpOnce die Sprungweite bereits halbiert.
+      // Statt den Lauf abzubrechen, wird es mit der kleineren Weite erneut
+      // versucht – aber nur, solange die Weite wirklich schrumpft oder Puffer
+      // dazukommt. Sonst endet der Lauf wie bisher.
+      let timeouts = 0;
       for (let i = 0; i < 120; i++) {
         if (bufferedAhead(v) >= state.settings.targetSeconds) break;
         if (!v.isConnected || Date.now() > deadline) break;
-        const ok = await jumpOnce();
-        if (!ok) break;
+
+        const hopBefore = state.effectiveHop;
+        const aheadBeforeJump = bufferedAhead(v);
+        const result = await jumpOnce();
+
+        if (result === 'ok') {
+          timeouts = 0;
+          await sleep(250);
+          continue;
+        }
+        // 'skipped' (Werbung, Videoende, kein Player) und 'capped' (Nutzer hat
+        // die Wiedergabe gestartet) beenden den Lauf wie bisher.
+        if (result !== 'timeout') break;
+        // Hat der Nutzer während des Timeouts selbst eingegriffen, nicht
+        // weiterkämpfen.
+        if (state.lastUserActionAt > startedAt) break;
+
+        timeouts += 1;
+        const shrank =
+          state.effectiveHop !== null &&
+          (hopBefore === null || state.effectiveHop < hopBefore);
+        const grew = bufferedAhead(v) > aheadBeforeJump + 0.5;
+        // Bei 1 s und ohne Zugewinn bringt ein weiterer Versuch nichts mehr.
+        if ((!shrank && !grew) || timeouts > 4) break;
         await sleep(250);
       }
     } finally {

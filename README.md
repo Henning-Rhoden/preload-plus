@@ -40,7 +40,7 @@ player to fetch more of what it is already streaming.
   locked for the whole video
 - **Freeze-frame overlay** so the jump to the buffer end is not visible as a
   scene change
-- **Mute during the jump** and an optional mode that also preloads while paused
+- **Mute during the jump**; preloading runs while paused by default, optionally also during playback
 - **Cooldown after real user input** (seek, play, pause) to stay out of the way
 - **Skips ads, live streams, Shorts and videos under two minutes**
 - **Smarter preloading while the video is not visible** (background tab or
@@ -134,8 +134,7 @@ extension pages update immediately.
 | Wait per hop | 12 s | Abort and halve the hop if the target is not buffered in time |
 | Mute during the jump | on | Prevents audio dropouts |
 | Freeze frame during the jump | on | Shows a still frame instead of the position change |
-| Preload only while paused | on | Avoids the visible still frame during playback; hops only happen while paused |
-| Preload while paused | on | Barely noticeable while the video is paused |
+| When to preload | Only while paused | Only while paused (invisible) or also during playback (a brief still frame) |
 | Preload while the video is not visible | off | Background tab or scrolled-away video; when on, uses longer intervals and smaller hops |
 | Respect data saver | on | No automatic preloading when data saver is on or the connection is very slow |
 

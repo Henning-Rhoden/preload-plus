@@ -43,8 +43,7 @@ const REASON_KEYS = {
   hidden: 'reasonHidden',
   'target-reached': 'reasonTargetReached',
   'data-saver': 'reasonDataSaver',
-  'paused-only': 'reasonPausedOnly',
-  'paused-skip': 'reasonPausedSkip'
+  'paused-only': 'reasonPausedOnly'
 };
 
 const JUMP_KEYS = {

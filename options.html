@@ -173,35 +173,18 @@
 
         <div class="row">
           <div class="row-text">
-            <span class="row-title" data-i18n="pauseOnlyTitle">Nur bei Pause vorladen</span>
-            <span class="row-desc" data-i18n="pauseOnlyDesc">
-              Verhindert den kurzen Standbild-Ruckler beim Abspielen: Es wird nur
-              nachgeladen, solange das Video pausiert.
+            <span class="row-title" data-i18n="preloadModeTitle">Wann vorladen</span>
+            <span class="row-desc" data-i18n="preloadModeDesc">
+              Bei pausiertem Video ist der Sprung unsichtbar. Während der Wiedergabe
+              kann ein kurzes Standbild erscheinen.
             </span>
           </div>
-          <label class="switch">
-            <input
-              type="checkbox"
-              id="pauseOnly"
-              aria-label="Nur bei Pause vorladen"
-              data-i18n-aria-label="pauseOnlyTitle"
-            />
-          </label>
-        </div>
-
-        <div class="row">
-          <div class="row-text">
-            <span class="row-title" data-i18n="pausedTitle">Auch bei Pause nachladen</span>
-            <span class="row-desc" data-i18n="pausedDesc">Während der Pause fällt das Springen praktisch nicht auf.</span>
-          </div>
-          <label class="switch">
-            <input
-              type="checkbox"
-              id="preloadWhilePaused"
-              aria-label="Auch bei Pause nachladen"
-              data-i18n-aria-label="pausedTitle"
-            />
-          </label>
+          <span class="field">
+            <select id="preloadMode" data-i18n-aria-label="preloadModeTitle" aria-label="Wann vorladen">
+              <option value="paused" data-i18n="preloadModePaused">Nur bei pausiertem Video</option>
+              <option value="always" data-i18n="preloadModeAlways">Auch während der Wiedergabe</option>
+            </select>
+          </span>
         </div>
 
         <div class="row">

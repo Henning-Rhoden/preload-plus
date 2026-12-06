@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+- **Ein Modell statt zweier Schalter:** „Nur bei Pause vorladen“ und „Auch bei
+  Pause nachladen“ sind zu einer Auswahl „Wann vorladen“ zusammengeführt
+  („Nur bei pausiertem Video“ / „Auch während der Wiedergabe“). Die frühere
+  Kombination, die automatisches Vorladen still komplett abschaltete, ist damit
+  nicht mehr möglich. Alte Einstellungen werden beim Laden übernommen:
+  `pauseOnly: false` wird zu „auch während der Wiedergabe“, alles andere zu
+  „nur bei Pause“.
+- **Manuelles Füllen gibt nach einem Timeout nicht mehr auf:** Statt den Lauf
+  abzubrechen, wird mit der bereits halbierten Sprungweite weiterversucht –
+  solange die Weite schrumpft oder Puffer dazukommt. Echte Nutzereingaben,
+  Werbung und das Videoende beenden den Lauf weiterhin sofort.
+- **Kein hängender Badge-Punkt nach Worker-Neustart:** Per-Tab-Badges
+  überleben den Service Worker, die Räum-Timer nicht. Beim Start räumt der
+  Worker deshalb alle Punkte, die nicht von der laufenden Instanz stammen;
+  Tabs, die sich bereits wieder als beschäftigt gemeldet haben, bleiben
+  unberührt.
+
 ## 1.9.1
 
 - **Preset-Umschaltung korrigiert:** Eigene Änderungen speichern jetzt wirklich

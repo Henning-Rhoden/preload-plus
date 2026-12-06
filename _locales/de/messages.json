@@ -98,9 +98,6 @@
   "reasonPausedOnly": {
     "message": "Wiedergabe läuft (nur bei Pause)"
   },
-  "reasonPausedSkip": {
-    "message": "Nachladen bei Pause ist aus"
-  },
   "reasonIdle": {
     "message": "bereit"
   },
@@ -203,11 +200,17 @@
   "freezeDesc": {
     "message": "Zeigt für den kurzen Sprung das Standbild, statt an die entfernte Pufferposition zu wechseln. Es bleibt bis zum neuen Bild stehen – höchstens 700 ms."
   },
-  "pauseOnlyTitle": {
-    "message": "Nur bei Pause vorladen"
+  "preloadModeTitle": {
+    "message": "Wann vorladen"
   },
-  "pauseOnlyDesc": {
-    "message": "Verhindert den kurzen Standbild-Ruckler beim Abspielen: Es wird nur nachgeladen, solange das Video pausiert."
+  "preloadModeDesc": {
+    "message": "Bei pausiertem Video ist der Sprung unsichtbar. Während der Wiedergabe kann ein kurzes Standbild erscheinen."
+  },
+  "preloadModePaused": {
+    "message": "Nur bei pausiertem Video"
+  },
+  "preloadModeAlways": {
+    "message": "Auch während der Wiedergabe"
   },
   "preloadUnseenTitle": {
     "message": "Auch vorladen, wenn das Video nicht sichtbar ist"
@@ -223,12 +226,6 @@
   },
   "targetWarning": {
     "message": "Über 5 Minuten kappt Chromium den Puffer (150 MB Video). Mehr geht nur mit angehobenen Startparametern – siehe unten."
-  },
-  "pausedTitle": {
-    "message": "Auch bei Pause nachladen"
-  },
-  "pausedDesc": {
-    "message": "Während der Pause fällt das Springen praktisch nicht auf."
   },
   "reset": {
     "message": "Auf Standard zurücksetzen"
@@ -327,7 +324,7 @@
     "message": "Freeze-Frame gegen sichtbare Sprünge – hält bis zum neuen Bild (max. 700 ms)"
   },
   "feature4": {
-    "message": "Stummschaltung während des Sprungs und Nachladen bei Pause"
+    "message": "Stummschaltung während des Sprungs; nur bei Pause oder auch während der Wiedergabe vorladen"
   },
   "feature5": {
     "message": "Cooldown nach echten Nutzereingaben (Seek, Play, Pause)"

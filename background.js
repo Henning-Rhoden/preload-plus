@@ -13,6 +13,10 @@ const BADGE_LINGER_MS = 1200;
 // Jeder Tab bekommt sein eigenes Badge; nur so bleibt der Punkt am Tab, der
 // tatsächlich arbeitet, und ein zweiter YouTube-Tab löscht ihn nicht.
 const clearTimers = new Map();
+// Tabs, die in dieser Worker-Instanz gerade arbeiten. Ein Punkt aus einer
+// früheren Instanz ist verwaist und wird beim Start geräumt – außer der Tab
+// meldet sich vorher wieder als beschäftigt.
+const busyTabs = new Set();
 
 function setTabBadge(tabId, text) {
   try {
@@ -27,9 +31,11 @@ function setTabBusy(tabId, busy) {
   clearTimeout(clearTimers.get(tabId));
   clearTimers.delete(tabId);
   if (busy) {
+    busyTabs.add(tabId);
     setTabBadge(tabId, '•');
     return;
   }
+  busyTabs.delete(tabId);
   clearTimers.set(
     tabId,
     setTimeout(() => {
@@ -52,9 +58,27 @@ function fillActiveTab() {
   });
 }
 
-// Bei jedem Start des Workers: Farbe setzen und ein evtl. hängendes Badge räumen.
+/**
+ * Per-Tab-Badges überleben einen Neustart des Workers, die zugehörigen Timer
+ * nicht. Beim Start werden deshalb alle Punkte geräumt, die nicht von dieser
+ * Instanz stammen; ein Tab, der sich bereits wieder als beschäftigt gemeldet
+ * hat, bleibt unberührt.
+ */
+function clearStaleBadges() {
+  chrome.tabs.query({}, (tabs) => {
+    for (const tab of tabs || []) {
+      if (tab.id === undefined || tab.id === null) continue;
+      if (busyTabs.has(tab.id)) continue;
+      setTabBadge(tab.id, '');
+    }
+  });
+}
+
+// Bei jedem Start des Workers: Farbe setzen, globales Badge und verwaiste
+// Tab-Punkte räumen.
 chrome.action.setBadgeBackgroundColor({ color: BADGE_COLOR });
 chrome.action.setBadgeText({ text: '' });
+clearStaleBadges();
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.action.setBadgeBackgroundColor({ color: BADGE_COLOR });
@@ -62,12 +86,8 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 
 chrome.runtime.onStartup.addListener(() => {
+  // Die Tab-Punkte räumt bereits clearStaleBadges() beim Worker-Start.
   chrome.action.setBadgeText({ text: '' });
-  // Ein Punkt pro Tab kann einen Worker-Neustart überleben; beim Browserstart
-  // werden deshalb auch die Tab-Badges geräumt.
-  chrome.tabs.query({}, (tabs) => {
-    for (const tab of tabs || []) setTabBadge(tab.id, '');
-  });
 });
 
 chrome.runtime.onMessage.addListener((msg, sender) => {
@@ -79,12 +99,14 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
 chrome.tabs.onRemoved.addListener((tabId) => {
   clearTimeout(clearTimers.get(tabId));
   clearTimers.delete(tabId);
+  busyTabs.delete(tabId);
 });
 
 chrome.tabs.onUpdated.addListener((tabId, info) => {
   if (!info || info.status !== 'loading') return;
   clearTimeout(clearTimers.get(tabId));
   clearTimers.delete(tabId);
+  busyTabs.delete(tabId);
   setTabBadge(tabId, '');
 });
 

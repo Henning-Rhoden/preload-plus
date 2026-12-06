@@ -9,9 +9,10 @@ const { root } = require('./helpers');
 
 const source = fs.readFileSync(path.join(root, 'background.js'), 'utf8');
 
-function loadWorker() {
+function loadWorker({ tabs = null, deferQuery = false } = {}) {
   const calls = [];
   const listeners = {};
+  let pendingQuery = null;
   const chrome = {
     action: {
       setBadgeText: (details, callback) => {
@@ -28,7 +29,11 @@ function loadWorker() {
     },
     commands: { onCommand: { addListener: (fn) => (listeners.command = fn) } },
     tabs: {
-      query: () => {},
+      query: (_query, callback) => {
+        if (!tabs) return;
+        if (deferQuery) pendingQuery = () => callback(tabs);
+        else callback(tabs);
+      },
       sendMessage: () => {},
       onRemoved: { addListener: (fn) => (listeners.removed = fn) },
       onUpdated: { addListener: (fn) => (listeners.updated = fn) }
@@ -42,7 +47,7 @@ function loadWorker() {
   };
 
   vm.runInNewContext(source, { chrome, setTimeout, clearTimeout, console });
-  return { calls, listeners };
+  return { calls, listeners, flushQuery: () => pendingQuery && pendingQuery() };
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -66,6 +71,20 @@ test('Badge gehört zum jeweiligen Tab', async () => {
   await sleep(1100);
   assert.equal(lastFor(calls, 7).text, '');
   assert.equal(lastFor(calls, 9).text, '', JSON.stringify(calls));
+});
+
+test('Worker-Start räumt Badges aus einer früheren Instanz', () => {
+  const deferred = loadWorker({ tabs: [{ id: 1 }, { id: 2 }, { id: 3 }], deferQuery: true });
+  // Eine Nachricht kann den Worker starten, bevor der Query-Callback läuft.
+  deferred.listeners.message({ type: 'badge', busy: true }, { tab: { id: 2 } });
+  deferred.flushQuery();
+  assert.equal(lastFor(deferred.calls, 1).text, '');
+  assert.equal(lastFor(deferred.calls, 2).text, '•', 'gerade aktiver Tab bleibt');
+  assert.equal(lastFor(deferred.calls, 3).text, '');
+
+  // Ohne Meldung wird jeder Punkt der alten Instanz geräumt.
+  const direct = loadWorker({ tabs: [{ id: 5 }] });
+  assert.equal(lastFor(direct.calls, 5).text, '');
 });
 
 test('geschlossener oder neu geladener Tab räumt nur sein Badge ab', async () => {

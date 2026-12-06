@@ -42,7 +42,7 @@ vorhandenen Player nur dazu, mehr von dem zu laden, was ohnehin gestreamt wird.
   Timeout wieder erholt statt für das ganze Video gesperrt zu bleiben
 - **Freeze-Frame-Overlay**, damit der Sprung an das Puffer-Ende nicht als
   Szenenwechsel sichtbar wird
-- **Stummschaltung während des Sprungs** und ein optionaler Pausen-Modus
+- **Stummschaltung während des Sprungs**; standardmäßig wird nur bei Pause vorgeladen, optional auch während der Wiedergabe
 - **Cooldown nach echten Nutzereingaben** (Seek, Play, Pause), um nicht zu stören
 - **Überspringt Werbung, Livestreams, Shorts und Videos unter zwei Minuten**
 - **Intelligenteres Vorladen bei unsichtbarem Video** (Hintergrund-Tab oder
@@ -138,8 +138,7 @@ Erweiterungsseiten aktualisieren sich sofort.
 | Wartezeit pro Sprung | 12 s | Danach Abbruch und Halbierung der Sprungweite |
 | Stumm während des Sprungs | an | Verhindert Ton-Aussetzer |
 | Bild während des Sprungs einfrieren | an | Zeigt ein Standbild statt des Positionswechsels |
-| Nur bei Pause vorladen | an | Verhindert das sichtbare Standbild beim Abspielen; Sprünge nur bei Pause |
-| Auch bei Pause nachladen | an | Fällt während der Pause praktisch nicht auf |
+| Wann vorladen | Nur bei Pause | Nur bei pausiertem Video (unsichtbar) oder auch während der Wiedergabe (kurzes Standbild) |
 | Auch bei unsichtbarem Video vorladen | aus | Hintergrund-Tab oder weggescrollt; bei Aktivierung längere Intervalle und kleinere Sprünge |
 | Datensparmodus beachten | an | Bei Datensparmodus oder sehr langsamer Verbindung nicht automatisch vorladen |
 

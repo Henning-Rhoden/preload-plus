@@ -38,14 +38,12 @@ test('Booleans und Sprache werden streng geprüft', () => {
   const s = YTP.sanitize({
     enabled: 'yes',
     quiet: 0,
-    pauseOnly: 'true',
     preloadUnseen: 1,
     respectDataSaver: null,
     language: 'fr'
   });
   assert.equal(s.enabled, YTP.DEFAULTS.enabled);
   assert.equal(s.quiet, YTP.DEFAULTS.quiet);
-  assert.equal(s.pauseOnly, YTP.DEFAULTS.pauseOnly);
   assert.equal(s.preloadUnseen, YTP.DEFAULTS.preloadUnseen);
   assert.equal(s.respectDataSaver, YTP.DEFAULTS.respectDataSaver);
   assert.equal(s.language, 'auto');
@@ -53,6 +51,27 @@ test('Booleans und Sprache werden streng geprüft', () => {
   assert.equal(YTP.sanitize({ language: 'en' }).language, 'en');
   assert.equal(YTP.sanitize({ enabled: false }).enabled, false);
   assert.equal(YTP.sanitize({ preloadUnseen: true }).preloadUnseen, true);
+});
+
+test('preloadMode ist ein einziges, immer gültiges Modell', () => {
+  assert.equal(YTP.DEFAULTS.preloadMode, 'paused');
+  assert.equal(YTP.sanitize({}).preloadMode, 'paused');
+  assert.equal(YTP.sanitize({ preloadMode: 'always' }).preloadMode, 'always');
+  assert.equal(YTP.sanitize({ preloadMode: 'sometimes' }).preloadMode, 'paused');
+  assert.equal(YTP.sanitize({ preloadMode: 1 }).preloadMode, 'paused');
+  // Alte Speicherstände: pauseOnly === false war „auch beim Abspielen“.
+  assert.equal(YTP.sanitize({ pauseOnly: false }).preloadMode, 'always');
+  assert.equal(YTP.sanitize({ pauseOnly: true }).preloadMode, 'paused');
+  // Die früher wirkungslose Kombination wird auf den Standard gezogen.
+  assert.equal(
+    YTP.sanitize({ pauseOnly: true, preloadWhilePaused: false }).preloadMode,
+    'paused'
+  );
+  // Ein explizites Modell gewinnt gegen alte Schlüssel.
+  assert.equal(
+    YTP.sanitize({ preloadMode: 'paused', pauseOnly: false }).preloadMode,
+    'paused'
+  );
 });
 
 test('unbekannte Schlüssel und kaputte Eingaben werden verworfen', () => {
@@ -81,7 +100,7 @@ test('presetFor erkennt Presets und markiert Abweichungen als custom', () => {
   assert.equal(YTP.presetFor({ targetSeconds: 240 }), 'normal');
   assert.equal(YTP.presetFor({ targetSeconds: 241 }), 'custom');
   assert.equal(YTP.presetFor({ stepSeconds: 2 }), 'custom');
-  assert.equal(YTP.presetFor({ pauseOnly: false }), 'custom');
+  assert.equal(YTP.presetFor({ preloadMode: 'always' }), 'custom');
   // Schalter außerhalb der Preset-Werte ändern die Zuordnung nicht.
   assert.equal(YTP.presetFor({ language: 'de', quiet: false }), 'normal');
 });
