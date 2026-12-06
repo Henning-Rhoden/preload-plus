@@ -60,6 +60,10 @@ WHAT IT DOES
 • “Fill buffer” pauses briefly, preloads and resumes automatically
 • Reports how much was added, whether the target was reached, and warns if
   playback did not resume
+• Caps the target at the remaining runtime and reports a complete buffer at the
+  end of a video
+• After several hops without a gain, points out that Chromium's buffer limit
+  may have been reached
 • Warns with an orange toolbar dot when the buffer drops below 15 seconds or
   playback stalls for more than 1.2 seconds (only while the extension is enabled)
 • “Pause this tab” stops automatic preloading for one tab until you resume it,
@@ -97,6 +101,8 @@ browser’s sync storage. Contact: rhodenhenning@gmail.com
 2. "Fill the buffer with one click"
 3. "Preloading without a visible jump"
 4. "Control over buffer and data"
+5. "Buffered to the end of the video"
+6. "A clear hint when the browser limit is reached"
 
 ---
 
@@ -121,6 +127,10 @@ WAS ES MACHT
 • „Puffer auffüllen“ pausiert kurz, lädt nach und spielt automatisch weiter
 • Meldet, wie viel hinzugekommen ist, ob das Ziel erreicht wurde, und warnt,
   falls die Wiedergabe pausiert bleibt
+• Begrenzt das Ziel auf die Restlaufzeit und meldet am Videoende einen
+  vollständigen Puffer
+• Weist nach mehreren Sprüngen ohne Zugewinn darauf hin, dass das Pufferlimit
+  von Chromium erreicht sein könnte
 • Warnt mit einem orangen Toolbar-Punkt, wenn weniger als 15 Sekunden Puffer
   voraus sind oder die Wiedergabe länger als 1,2 Sekunden stockt (nur bei
   aktiver Erweiterung)
@@ -160,3 +170,5 @@ Sync-Speicher des Browsers. Kontakt: rhodenhenning@gmail.com
 2. „Puffer füllen mit einem Klick“
 3. „Vorladen ohne sichtbaren Sprung“
 4. „Kontrolle über Puffer und Daten“
+5. „Bis zum Videoende durchgepuffert“
+6. „Klarer Hinweis beim Browser-Pufferlimit“

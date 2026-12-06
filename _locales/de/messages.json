@@ -68,6 +68,12 @@
   "hintLowBuffer": {
     "message": "Puffer wird knapp – weniger als 15 Sekunden. „Puffer auffüllen“ hilft."
   },
+  "hintVideoEnd": {
+    "message": "Videoende – der Puffer reicht bis zum Schluss."
+  },
+  "hintBufferLimit": {
+    "message": "Der Browser nimmt vermutlich keinen weiteren Puffer an (Speicherlimit, oft ca. 150 MB)."
+  },
   "hintTabPaused": {
     "message": "Automatisches Vorladen ist für diesen Tab pausiert. Manuelles Füllen bleibt möglich."
   },
@@ -195,7 +201,7 @@
     "message": "Zielpuffer"
   },
   "targetDesc": {
-    "message": "Wie viel Video vorausgeladen sein soll."
+    "message": "Wie viel Video vorausgeladen sein soll. Am Videoende gilt höchstens die Restlaufzeit."
   },
   "hopTitle": {
     "message": "Sprung über das Puffer-Ende"
@@ -430,5 +436,8 @@
   },
   "feature17": {
     "message": "Tab-Pause: automatisches Vorladen für einen Tab ausschalten – bis zum Aufheben, Schließen des Tabs oder Browser-Neustart"
+  },
+  "feature18": {
+    "message": "Videoende und Browserlimit: begrenzt das Ziel auf die Restlaufzeit und meldet, wenn vermutlich kein Puffer mehr angenommen wird"
   }
 }

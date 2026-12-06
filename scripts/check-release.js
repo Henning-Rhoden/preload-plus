@@ -86,10 +86,14 @@ const screenshots = [
   'store/screenshots/de/02-fill.jpg',
   'store/screenshots/de/03-pause.jpg',
   'store/screenshots/de/04-controls.jpg',
+  'store/screenshots/de/05-video-end.jpg',
+  'store/screenshots/de/06-buffer-limit.jpg',
   'store/screenshots/en/01-buffer.jpg',
   'store/screenshots/en/02-fill.jpg',
   'store/screenshots/en/03-pause.jpg',
-  'store/screenshots/en/04-controls.jpg'
+  'store/screenshots/en/04-controls.jpg',
+  'store/screenshots/en/05-video-end.jpg',
+  'store/screenshots/en/06-buffer-limit.jpg'
 ];
 
 for (const file of screenshots) {
@@ -116,7 +120,7 @@ if (!exists(zip)) {
   warn(`${zip} fehlt noch – das ZIP wird bewusst nicht von diesem Check gebaut.`);
 }
 
-warn('Die Versionsanzeige in 01/02 kann dieser Check nicht lesen; bitte im Bild prüfen.');
+warn('Die Versionsanzeige in den Popup-Screenshots 01/02/05/06 kann dieser Check nicht lesen; bitte im Bild prüfen.');
 
 for (const message of warnings) console.warn(`Hinweis: ${message}`);
 for (const message of errors) console.error(`Fehler: ${message}`);

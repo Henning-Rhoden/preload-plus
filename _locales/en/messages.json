@@ -68,6 +68,12 @@
   "hintLowBuffer": {
     "message": "Buffer is running low – less than 15 seconds. “Fill buffer” helps."
   },
+  "hintVideoEnd": {
+    "message": "End of video – the buffer reaches the end."
+  },
+  "hintBufferLimit": {
+    "message": "The browser is probably not accepting more buffer (memory limit, often around 150 MB)."
+  },
   "hintTabPaused": {
     "message": "Automatic preloading is paused for this tab. You can still fill manually."
   },
@@ -195,7 +201,7 @@
     "message": "Target buffer"
   },
   "targetDesc": {
-    "message": "How much video should be buffered ahead."
+    "message": "How much video should be buffered ahead. Near the end of a video, the remaining runtime is the limit."
   },
   "hopTitle": {
     "message": "Hop past the buffer end"
@@ -430,5 +436,8 @@
   },
   "feature17": {
     "message": "Tab pause: turn off automatic preloading for one tab – until you resume it, close the tab or restart the browser"
+  },
+  "feature18": {
+    "message": "End of video and browser limit: caps the target at the remaining runtime and reports when no more buffer is likely accepted"
   }
 }

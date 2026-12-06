@@ -37,6 +37,8 @@ const BASE = {
   bufferedTotal: 214,
   fillable: true,
   full: false,
+  targetCapped: false,
+  bufferLimit: false,
   lastFill: null
 };
 
@@ -72,6 +74,29 @@ test('Popup zeigt Puffer-voll-, Teilfüll- und Nicht-vorladbar-Zustand', { skip 
   assert.equal(full.label, 'Puffer voll');
   assert.equal(full.disabled, true);
   assert.match(full.hint, /Zielpuffer erreicht/);
+
+  // Am Videoende ist das Ziel auf die Restlaufzeit begrenzt. Der Hinweis soll
+  // nicht suggerieren, dass noch ein größerer Puffer möglich wäre.
+  const videoEnd = await popup.evaluate(
+    render({
+      ...BASE,
+      targetSeconds: 120,
+      targetCapped: true,
+      currentTime: 120,
+      bufferedAhead: 120,
+      full: true
+    })
+  );
+  assert.equal(videoEnd.label, 'Puffer voll');
+  assert.equal(videoEnd.disabled, true);
+  assert.match(videoEnd.hint, /Videoende/);
+  assert.doesNotMatch(videoEnd.hint, /Zielpuffer erreicht/);
+
+  // Nach mehreren erfolglosen Sprüngen erscheint nur ein vorsichtiger Hinweis;
+  // manuelles Füllen bleibt möglich.
+  const bufferLimit = await popup.evaluate(render({ ...BASE, bufferLimit: true }));
+  assert.equal(bufferLimit.disabled, false);
+  assert.match(bufferLimit.hint, /150 MB/);
 
   const partial = await popup.evaluate(
     render({ ...BASE, lastFill: { result: 'partial', at: Date.now() } })

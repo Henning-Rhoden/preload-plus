@@ -58,8 +58,9 @@ Copy the texts from `store/listing.md`.
 - [ ] Graphics:
   - [ ] Store icon 128×128 (comes from `manifest.json`)
   - [ ] Screenshots 1280×800 (JPG): `store/screenshots/en/` and `store/screenshots/de/`
-        (01/02 mit aktueller Popup-UI inkl. Tab-Pause-Button und
-        Versionsanzeige 1.10.0; 03/04 mit der Options-UI ohne Versionsanzeige)
+        (01/02 mit aktueller Popup-UI inkl. Tab-Pause-Button und Versionsanzeige
+        1.10.0; 05/06 mit den neuen Videoende-/Browserlimit-Hinweisen; 03/04 mit
+        der Options-UI ohne Versionsanzeige)
   - [ ] Small promo tile 440×280: `store/assets/promo-440x280.png`
 - [ ] Website / support URL: optional
 - [ ] Privacy policy URL: the publicly hosted PRIVACY.md

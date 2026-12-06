@@ -179,6 +179,53 @@ test('bufferWarning erkennt knappen Puffer und Stocken nur bei Wiedergabe', () =
   assert.equal(L.bufferWarning({ ...base, stalled: true, jumpInProgress: true }), 'none');
 });
 
+test('effectiveTargetSeconds begrenzt das Ziel auf die Restlaufzeit', () => {
+  const target = { targetSeconds: 240, duration: 600, currentTime: 0 };
+  assert.equal(L.effectiveTargetSeconds(target), 240);
+  assert.equal(L.effectiveTargetSeconds({ ...target, currentTime: 500 }), 100);
+  assert.equal(L.effectiveTargetSeconds({ ...target, duration: 180 }), 180);
+  assert.equal(L.effectiveTargetSeconds({ ...target, duration: 180, currentTime: 170 }), 10);
+  assert.equal(L.effectiveTargetSeconds({ ...target, currentTime: 700 }), 0);
+  // Unbekannte Dauer oder Position darf das eingestellte Ziel nicht verfälschen.
+  assert.equal(L.effectiveTargetSeconds({ ...target, duration: NaN }), 240);
+  assert.equal(L.effectiveTargetSeconds({ ...target, currentTime: NaN }), 240);
+});
+
+test('isTargetReached berücksichtigt Videoende und kleine Rundungsfehler', () => {
+  const base = {
+    targetSeconds: 240,
+    duration: 600,
+    currentTime: 120,
+    bufferedAhead: 240
+  };
+  assert.equal(L.isTargetReached(base), true);
+  assert.equal(
+    L.isTargetReached({ ...base, bufferedAhead: 240 - L.TARGET_TOLERANCE_SECONDS }),
+    true
+  );
+  assert.equal(
+    L.isTargetReached({ ...base, bufferedAhead: 240 - L.TARGET_TOLERANCE_SECONDS - 0.1 }),
+    false
+  );
+  // Am Videoende ist bereits ein Puffer von 0 Sekunden "vollständig".
+  assert.equal(
+    L.isTargetReached({ ...base, duration: 120, currentTime: 120, bufferedAhead: 0 }),
+    true
+  );
+  assert.equal(
+    L.isTargetReached({ ...base, duration: 180, bufferedAhead: 60 }),
+    true
+  );
+});
+
+test('nextNoGainStreak zählt nur echte Sprünge ohne Zuwachs', () => {
+  assert.equal(L.nextNoGainStreak({}), 1);
+  assert.equal(L.nextNoGainStreak({ streak: 2 }), 3);
+  assert.equal(L.nextNoGainStreak({ streak: 2, buffered: true }), 0);
+  assert.equal(L.nextNoGainStreak({ streak: 2, aborted: true }), 0);
+  assert.ok(L.BUFFER_LIMIT_STREAK >= 2);
+});
+
 test('intervalMs bildet alle adaptiven Faktoren ab', () => {
   const base = {
     intervalSeconds: 6,

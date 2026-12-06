@@ -26,6 +26,11 @@ vorhandenen Player nur dazu, mehr von dem zu laden, was ohnehin gestreamt wird.
 ## Funktionen
 
 - **Automatisches Vorladen** bis zum einstellbaren Zielpuffer
+- **Videoende berücksichtigt** – begrenzt das Ziel auf die Restlaufzeit und
+  meldet am Ende einen vollständigen Puffer, statt ein unerreichbares Ziel
+  anzustreben
+- **Hinweis auf das Browserlimit** – nach mehreren Sprüngen ohne Zugewinn
+  weist das Popup vorsichtig auf die Puffergrenze von Chromium hin
 - **Puffer auffüllen mit einem Klick** – pausiert ein laufendes Video, lädt im
   Pausenzustand nach und spielt automatisch weiter, ohne sichtbaren Sprung;
   das Popup meldet „Puffer voll“ oder einen teilweise gefüllten Puffer **und
@@ -75,7 +80,7 @@ vorhandenen Player nur dazu, mehr von dem zu laden, was ohnehin gestreamt wird.
 3. Sie springt sofort zurück. Die geladenen Daten bleiben erhalten, die
    Wiedergabe läuft weiter. Das Standbild bleibt so lange stehen, bis das Bild an
    der alten Position tatsächlich wieder angezeigt wird.
-4. Das wiederholt sie, bis der Zielpuffer erreicht ist.
+4. Das wiederholt sie, bis der Zielpuffer oder das Videoende erreicht ist.
 
 Der Sprung muss klein bleiben: Ein großer Sprung erzeugt ein ungepuffertes Loch,
 und der Puffer wird unterm Strich nicht länger. Weil der Player von Video zu Video
@@ -156,7 +161,7 @@ Erweiterungsseiten aktualisieren sich sofort.
 | Sprache | Automatisch | Browsersprache folgen oder die UI fest auf Deutsch/Englisch stellen |
 | Erweiterung aktiv | an | Auf jeder Watch-Seite automatisch nachladen; manuelles Füllen bleibt möglich; Warnungen nur bei aktiver Erweiterung |
 | Voreinstellung | Normal | Konservativ / Normal / Aggressiv / Benutzerdefiniert – setzt Ziel, Sprung und Intervalle; Benutzerdefiniert erscheint, wenn die Werte zu keinem Profil passen |
-| Zielpuffer | 4 min | Wie viel Video voraus geladen sein soll |
+| Zielpuffer | 4 min | Wie viel Video voraus geladen sein soll; am Videoende gilt höchstens die Restlaufzeit |
 | Sprung über das Puffer-Ende | 3 s | Gemessen lückenlos; bei Lücken oder Timeout automatisch halbiert |
 | Pause zwischen Sprüngen | 6 s | Kleiner = aggressiver und auffälliger |
 | Wartezeit pro Sprung | 12 s | Danach Abbruch und Halbierung der Sprungweite |
@@ -209,6 +214,13 @@ deutlich mehr wird vom Browser wieder verworfen.
   Puffer und 1,2 s Stocken, aber nur bei aktiver Erweiterung. Sie füllt nie
   automatisch, ein Stocken kann die Wiedergabe also weiterhin unterbrechen;
   **Puffer auffüllen** hilft bei Bedarf.
+- **Videoende:** Das Ziel kann nicht länger als die Restlaufzeit sein. Reicht
+  der Puffer bis zum Schluss, sagt das Popup es – das ist kein verfehltes
+  Zielpuffer-Ziel.
+- **Der Browserlimit-Hinweis ist eine Heuristik:** Drei Sprünge ohne Zugewinn
+  deuten auf die Grenze von Chromium hin, können aber auch an einem langsamen
+  Netz oder einem fehlgeschlagenen Segment liegen. Der Hinweis ist nur eine
+  Information und schaltet das Füllen nicht ab.
 - **Per-Tab-Pause ist lokal:** Sie liegt in `chrome.storage.session`, überlebt
   Navigation und Reload, endet mit dem Tab oder der Browser-Sitzung und wird
   nicht synchronisiert. Manuelles Füllen und der globale Schalter bleiben aktiv.

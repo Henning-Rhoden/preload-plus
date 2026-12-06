@@ -212,8 +212,25 @@ function render(status) {
     showHint(
       label('hintNotFillable', 'Livestreams, Kurzvideos und Werbung lassen sich nicht vorladen.')
     );
+  } else if (full && status.targetCapped && !busy) {
+    // Das eingestellte Ziel ist länger als das restliche Video. "Zielpuffer
+    // erreicht" würde hier fälschlich einen unerreichbaren Wert suggerieren.
+    showHint(
+      label(
+        'hintVideoEnd',
+        'Videoende – der Puffer ist bis zum Ende vollständig.'
+      )
+    );
   } else if (full && !busy) {
     showHint(label('hintFull', 'Zielpuffer erreicht.'));
+  } else if (status.bufferLimit && !busy) {
+    // Bewusst als Hinweis formuliert: Die Erkennung ist eine Heuristik.
+    showHint(
+      label(
+        'hintBufferLimit',
+        'Der Browser nimmt vermutlich keinen weiteren Puffer an (Speicherlimit, oft ca. 150 MB).'
+      )
+    );
   } else if (status.reason === 'paused-only') {
     showHint(
       label(

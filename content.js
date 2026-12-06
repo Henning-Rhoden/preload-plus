@@ -27,7 +27,11 @@
     canStartFill,
     shouldSendBadge,
     bufferWarning,
-    STALL_GRACE_MS
+    STALL_GRACE_MS,
+    BUFFER_LIMIT_STREAK,
+    effectiveTargetSeconds,
+    isTargetReached,
+    nextNoGainStreak
   } = globalThis.YTPL;
 
   const MIN_VIDEO_SECONDS = 120;
@@ -97,6 +101,10 @@
     // Kurzzeitiges Stocken wird erst nach STALL_GRACE_MS zur Warnung.
     stalled: false,
     stallTimer: null,
+    // Sprünge ohne Pufferzuwachs in Folge. Ab BUFFER_LIMIT_STREAK meldet das
+    // Popup einen vorsichtigen Hinweis auf die Browser-Speichergrenze.
+    noGainStreak: 0,
+    bufferLimit: false,
     // Startposition eines laufenden Sprungs. Statusanzeigen messen dort, damit
     // der Puffer während des Sprungs nicht auf 0 fällt.
     jumpOrigin: null,
@@ -164,6 +172,10 @@
       state.effectiveHop = null;
       state.hopLockedUntil = 0;
     }
+    if ('targetSeconds' in changes) {
+      state.noGainStreak = 0;
+      state.bufferLimit = false;
+    }
   }
 
   try {
@@ -192,6 +204,8 @@
       state.lastFill = null;
       state.jumpOrigin = null;
       state.stalled = false;
+      state.noGainStreak = 0;
+      state.bufferLimit = false;
       clearTimeout(state.stallTimer);
       state.stallTimer = null;
       removeFreezeFrame();
@@ -217,6 +231,10 @@
       if (Date.now() < state.suppressUserMarksUntil || Date.now() < state.expectSeekUntil) return;
       state.lastUserActionAt = Date.now();
       state.lastSeekAt = Date.now();
+      // Ein Nutzer-Seek kann eine andere Pufferlage bedeuten; alte Fehlschläge
+      // sind dann kein belastbarer Hinweis auf das Browserlimit mehr.
+      state.noGainStreak = 0;
+      state.bufferLimit = false;
     };
     const markVolume = () => {
       if (Date.now() < state.suppressUserMarksUntil) return;
@@ -540,6 +558,12 @@
         abortedByPlay || (!wasPaused && !buffered && holdMs < state.settings.stepTimeoutMs);
 
       state.lastJumpResult = buffered ? 'ok' : cappedByVisibility ? 'capped' : 'timeout';
+      state.noGainStreak = nextNoGainStreak({
+        buffered,
+        aborted: cappedByVisibility || userSeeked,
+        streak: state.noGainStreak
+      });
+      state.bufferLimit = state.noGainStreak >= BUFFER_LIMIT_STREAK;
       if (buffered && !userSeeked && state.lastGain > 1) {
         // Nur wachsen, wenn der Sprung tatsächlich in voller Länge ankam.
         if (Date.now() >= state.hopLockedUntil && appliedHop >= safeHop - 0.2) {
@@ -580,7 +604,16 @@
     const unseen = isUnseen();
     if (unseen && !state.settings.preloadUnseen) return 'hidden';
     if (v.readyState < 2) return 'not-ready';
-    if (bufferedAhead(v) >= state.settings.targetSeconds) return 'target-reached';
+    if (
+      isTargetReached({
+        targetSeconds: state.settings.targetSeconds,
+        duration: v.duration,
+        currentTime: v.currentTime,
+        bufferedAhead: bufferedAhead(v)
+      })
+    ) {
+      return 'target-reached';
+    }
     if (dataSaverActive()) return 'data-saver';
     // Kurz nach echter Nutzer-Aktion nichts machen (weniger störend)
     if (Date.now() - state.lastUserActionAt < USER_COOLDOWN_MS) return 'cooldown';
@@ -716,7 +749,16 @@
       // dazukommt. Sonst endet der Lauf wie bisher.
       let timeouts = 0;
       for (let i = 0; i < 120; i++) {
-        if (bufferedAhead(v) >= state.settings.targetSeconds) break;
+        if (
+          isTargetReached({
+            targetSeconds: state.settings.targetSeconds,
+            duration: v.duration,
+            currentTime: v.currentTime,
+            bufferedAhead: bufferedAhead(v)
+          })
+        ) {
+          break;
+        }
         if (!v.isConnected || Date.now() > deadline) break;
 
         // Der letzte Sprung bekommt nur noch die Restzeit, damit das Budget
@@ -753,7 +795,14 @@
       try {
         const aheadAfter = v.isConnected ? bufferedAhead(v) : aheadBefore;
         const gained = Math.max(0, Math.round(aheadAfter - aheadBefore));
-        const full = v.isConnected && bufferedAhead(v) >= state.settings.targetSeconds;
+        const full =
+          v.isConnected &&
+          isTargetReached({
+            targetSeconds: state.settings.targetSeconds,
+            duration: v.duration,
+            currentTime: v.currentTime,
+            bufferedAhead: bufferedAhead(v)
+          });
         const touchedByUser = state.lastUserActionAt > startedAt;
 
         // Nur fortsetzen, wenn der Nutzer nicht selbst eingegriffen hat und das
@@ -808,10 +857,31 @@
         ? state.settings.stepSeconds
         : state.effectiveHop;
     const warning = currentBufferWarning();
+    // Am Videoende ist die Restlaufzeit das wirksame Ziel. Das Popup zeigt
+    // diesen Wert und kann so erkennen, warum kein weiterer Puffer entsteht.
+    // Während eines Sprungs wird wie bei der Pufferanzeige die Ausgangsposition
+    // verwendet, damit die Anzeige nicht zwischen zwei Positionen springt.
+    const statusTime = probeTime === null ? v && v.currentTime : probeTime;
+    const targetSeconds = v
+      ? effectiveTargetSeconds({
+          targetSeconds: state.settings.targetSeconds,
+          duration: v.duration,
+          currentTime: statusTime
+        })
+      : state.settings.targetSeconds;
+    const targetCapped = Boolean(v) && targetSeconds < state.settings.targetSeconds;
+    const full =
+      Boolean(v) &&
+      isTargetReached({
+        targetSeconds: state.settings.targetSeconds,
+        duration: v.duration,
+        currentTime: statusTime,
+        bufferedAhead: ahead
+      });
     const base = {
       onWatchPage: onWatchPage(),
       enabled: state.settings.enabled,
-      targetSeconds: state.settings.targetSeconds,
+      targetSeconds,
       jumpInProgress: state.jumpInProgress,
       manualPreload: state.manualRunning,
       tabPaused: state.tabPaused,
@@ -824,7 +894,11 @@
       videoVisible: state.videoVisible,
       dataSaver: dataSaverActive(),
       fillable: isFillable(v),
-      full: Boolean(v) && ahead >= state.settings.targetSeconds,
+      full,
+      targetCapped,
+      // Nur ein Hinweis, keine Messung: Nach mehreren Sprüngen ohne Zuwachs
+      // liegt vermutlich die Speichergrenze des Browsers vor.
+      bufferLimit: Boolean(v && state.bufferLimit && !targetCapped && !full),
       lastFill: state.lastFill
     };
     if (!v) return { ...base, hasVideo: false };
@@ -929,6 +1003,8 @@
     state.lastGain = 0;
     state.lastJumpResult = 'none';
     state.lastFill = null;
+    state.noGainStreak = 0;
+    state.bufferLimit = false;
     state.lastReason = 'init';
     state.lastJumpAt = Date.now();
     state.lastUserActionAt = Date.now();

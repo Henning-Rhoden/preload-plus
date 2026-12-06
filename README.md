@@ -26,6 +26,10 @@ player to fetch more of what it is already streaming.
 ## Features
 
 - **Automatic preloading** up to a configurable target buffer
+- **End-of-video aware** – caps the target at the remaining runtime and reports
+  a complete buffer at the end instead of chasing an unreachable target
+- **Browser-limit hint** – after several hops without any gain, the popup
+  cautiously points to Chromium's buffer limit
 - **Fill buffer in one click** – pauses a playing video, preloads while paused
   and resumes automatically, without the visible hop; the popup reports
   "Buffer full" or a partial fill **and how much was added** (e.g. `+2:14 in 38 s`)
@@ -72,7 +76,7 @@ player to fetch more of what it is already streaming.
    player fetches data there and the new range joins the old one seamlessly.
 3. Seek straight back. The buffered data stays, playback continues. The freeze
    frame stays on screen until the frame at the old position is actually shown.
-4. Repeat until the target buffer is reached.
+4. Repeat until the target buffer or the end of the video is reached.
 
 The hop has to stay small: a large jump creates an unbuffered hole, and the
 buffer does not get longer in the end. Because the player's fetch behaviour
@@ -151,7 +155,7 @@ extension pages update immediately.
 | Language | Automatic | Follow the browser language, or fix the UI to German or English |
 | Extension enabled | on | Preload automatically on every watch page; manual filling still works; warnings only appear while enabled |
 | Preset | Normal | Conservative / Normal / Aggressive / Custom – sets target, hop and intervals; Custom is shown when your values match no preset |
-| Target buffer | 4 min | How much video should be buffered ahead |
+| Target buffer | 4 min | How much video should be buffered ahead; at the end of a video the remaining runtime is the limit |
 | Hop past the buffer end | 3 s | Measured to be seamless; halved automatically on gaps or timeouts |
 | Pause between hops | 6 s | Smaller is more aggressive and more noticeable |
 | Wait per hop | 12 s | Abort and halve the hop if the target is not buffered in time |
@@ -201,6 +205,13 @@ more will be discarded by the browser.
   buffer and 1.2 s of stalling, and only while the extension is enabled. It is
   advisory and never fills automatically, so a stall can still interrupt
   playback; use **Fill buffer** if needed.
+- **End of video:** the target cannot exceed the remaining runtime. If the
+  buffer reaches the end, the popup says so; that is not a failure to reach the
+  configured target.
+- **Browser-limit hint is a heuristic:** three hops in a row without any buffer
+  gain suggest that Chromium is not accepting more data, but a slow network or
+  a failed segment can look the same. The hint is advisory and does not disable
+  filling.
 - **Per-tab pause is local:** it is stored in `chrome.storage.session`, survives
   navigation and reloads, ends with the tab or browser session, and is not
   synced. Manual filling and the global switch keep working.

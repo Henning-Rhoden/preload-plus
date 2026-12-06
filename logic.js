@@ -32,8 +32,49 @@
   // Ein kurzes Stocken (z. B. beim Nachladen eines Segments) ist normal; erst
   // wenn es länger anhält, wird daraus eine Warnung.
   const STALL_GRACE_MS = 1200;
+  // So viele Sprünge ohne Pufferzuwachs in Folge deuten auf die Speichergrenze
+  // des Browsers hin. Das ist absichtlich nur eine vorsichtige Heuristik, denn
+  // auch ein langsames Netz oder ein Segmentfehler kann einen Sprung scheitern
+  // lassen.
+  const BUFFER_LIMIT_STREAK = 3;
+  // Kleine Rundungs- und Timing-Ungenauigkeiten sollen nicht als "noch nicht
+  // voll" gelten, wenn der Puffer praktisch am Ziel liegt.
+  const TARGET_TOLERANCE_SECONDS = 0.5;
 
   const roundTenth = (value) => Math.round(value * 10) / 10;
+
+  /**
+   * Am Videoende gibt es kein "dahinter" mehr. Das Ziel wird deshalb auf die
+   * tatsächlich verbleibende Laufzeit begrenzt; sonst würde die Erweiterung
+   * einen Puffer anstreben, den das Video gar nicht hergeben kann.
+   *
+   * Bei fehlenden oder unplausiblen Zeitwerten bleibt das eingestellte Ziel
+   * unverändert, damit ein kurzer Ladezustand nicht versehentlich als
+   * "Puffer voll" erscheint.
+   */
+  function effectiveTargetSeconds({ targetSeconds, duration, currentTime }) {
+    const target = Math.max(0, Number(targetSeconds) || 0);
+    if (!Number.isFinite(duration) || duration <= 0) return target;
+    const current = Number.isFinite(currentTime) ? Math.max(0, currentTime) : 0;
+    const remaining = Math.max(0, duration - current);
+    return Math.min(target, remaining);
+  }
+
+  /** Ob der Puffer das (ggf. am Videoende begrenzte) Ziel erreicht hat. */
+  function isTargetReached({ targetSeconds, duration, currentTime, bufferedAhead: ahead }) {
+    const target = effectiveTargetSeconds({ targetSeconds, duration, currentTime });
+    return Math.max(0, Number(ahead) || 0) + TARGET_TOLERANCE_SECONDS >= target;
+  }
+
+  /**
+   * Zählt Sprünge ohne Pufferzuwachs in Folge. Ein Abbruch durch den Nutzer
+   * oder ein sichtbarkeitsbedingter Abbruch ist kein Hinweis auf das
+   * Browserlimit und setzt die Zählung deshalb zurück.
+   */
+  function nextNoGainStreak({ buffered = false, aborted = false, streak = 0 }) {
+    if (buffered || aborted) return 0;
+    return Math.max(0, Number(streak) || 0) + 1;
+  }
 
   /** Puffer voraus an einer beliebigen Position (nicht nur currentTime). */
   function bufferedAheadAt(v, time) {
@@ -177,6 +218,11 @@
     BADGE_HEARTBEAT_MS,
     LOW_BUFFER_SECONDS,
     STALL_GRACE_MS,
+    BUFFER_LIMIT_STREAK,
+    TARGET_TOLERANCE_SECONDS,
+    effectiveTargetSeconds,
+    isTargetReached,
+    nextNoGainStreak,
     bufferedAhead,
     bufferedAheadAt,
     bufferedTotal,

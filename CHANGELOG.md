@@ -2,6 +2,19 @@
 
 ## 1.10.0
 
+- **Neue Store-Screenshots:** Zwei zusätzliche Motive in DE und EN zeigen den
+  Videoende-Hinweis (05) und den vorsichtigen Browserlimit-Hinweis (06).
+  Listing-Captions, Checkliste und Release-Prüfung sind auf sechs Screenshots
+  pro Sprache erweitert.
+- **Videoende statt unerreichbarem Ziel:** Der Zielpuffer wird auf die
+  Restlaufzeit begrenzt. Reicht der Puffer bis zum Schluss, meldet das Popup
+  „Videoende“ mit vollem Puffer, statt weiter Sprünge ohne möglichen Zugewinn
+  zu versuchen. Das gilt auch für Videos, die kürzer als der Zielpuffer sind.
+- **Hinweis auf das Browserlimit:** Nach mehreren Sprüngen ohne Pufferzuwachs
+  zeigt das Popup einen vorsichtigen Hinweis auf die Speichergrenze von
+  Chromium (oft ca. 150 MB). Die Erkennung ist eine Heuristik; langsames Netz
+  oder ein Segmentfehler können dasselbe Bild ergeben. Manuelles Füllen bleibt
+  möglich.
 - **Warnsemantik und Hinweise:** Low-Buffer-/Stall-Warnung und oranger Badge
   erscheinen nur noch bei aktiver Erweiterung. Bei pausiertem Tab verspricht
   der Hinweis bei Livestreams oder erreichtem Ziel kein manuelles Füllen mehr;
