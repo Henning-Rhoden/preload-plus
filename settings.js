@@ -1,4 +1,4 @@
-/* Preload+ – gemeinsame Einstellungen (v1.9.1)
+/* Preload+ – gemeinsame Einstellungen (v1.10.0)
  *
  * Wird als Content-Script VOR content.js geladen und außerdem von
  * popup.html und options.html per <script> eingebunden. Dadurch gibt es

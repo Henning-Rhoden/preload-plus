@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.0
 
 - **Low-Buffer- und Stall-Warnung:** Bei laufender Wiedergabe erscheint ein
   oranger Badge-Punkt und ein Popup-Hinweis, wenn weniger als 15 Sekunden

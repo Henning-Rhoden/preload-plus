@@ -1,4 +1,4 @@
-/* Preload+ – Hintergrund-Worker (v1.9.1)
+/* Preload+ – Hintergrund-Worker (v1.10.0)
  *
  * Kümmert sich um die Tastenkürzel und das Badge am Toolbar-Symbol.
  * Es werden keine Inhalte gelesen oder gespeichert; der Worker reicht nur

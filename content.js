@@ -1,5 +1,5 @@
 /*
- * Preload+ – Content Script (v1.9.1)
+ * Preload+ – Content Script (v1.10.0)
  *
  * Idee: Der YouTube-Player lädt über DASH nur einen kleinen Puffer vor. Ein
  * Content Script kann diese Zielgröße nicht direkt ändern, aber es kann den

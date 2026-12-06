@@ -30,7 +30,7 @@ rm -rf dist && mkdir -p dist/stage
 cp -r manifest.json background.js content.js settings.js logic.js i18n.js \
       popup.html popup.js options.html options.js about.html about.js \
       ui.css icons _locales LICENSE.md dist/stage/
-cd dist/stage && zip -r ../preload-plus-1.9.1.zip . && cd ../..
+cd dist/stage && zip -r ../preload-plus-1.10.0.zip . && cd ../..
 rm -rf dist/stage
 ```
 
@@ -38,11 +38,11 @@ Check before uploading:
 
 - [ ] `manifest.json` is at the ZIP root (not inside a folder).
 - [ ] No `store/`, `tests/`, `.git/` or `node_modules/` in the ZIP.
-- [ ] The version in the ZIP matches the listing (`1.9.1`).
+- [ ] The version in the ZIP matches the listing (`1.10.0`).
 
 ## 3. Upload
 
-- [ ] Dashboard → **New item** → upload `dist/preload-plus-1.9.1.zip`.
+- [ ] Dashboard → **New item** → upload `dist/preload-plus-1.10.0.zip`.
 - [ ] Wait for the automatic package validation.
 
 ## 4. Store listing
@@ -57,8 +57,9 @@ Copy the texts from `store/listing.md`.
 - [ ] Graphics:
   - [ ] Store icon 128×128 (comes from `manifest.json`)
   - [ ] Screenshots 1280×800 (JPG): `store/screenshots/en/` and `store/screenshots/de/`
-        (01/02 mit aktueller Popup-UI inkl. Tab-Pause-Button, 03/04 mit der
-        Options-UI; alle mit Version 1.9.1)
+        (01/02 mit aktueller Popup-UI inkl. Tab-Pause-Button und
+        Versionsanzeige 1.10.0 neu aufnehmen; 03/04 mit der Options-UI,
+        keine Versionsanzeige im Bild)
   - [ ] Small promo tile 440×280: `store/assets/promo-440x280.png`
 - [ ] Website / support URL: optional
 - [ ] Privacy policy URL: the publicly hosted PRIVACY.md

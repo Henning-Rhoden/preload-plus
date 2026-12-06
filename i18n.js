@@ -1,4 +1,4 @@
-/* Preload+ – i18n-Helfer (v1.9.1)
+/* Preload+ – i18n-Helfer (v1.10.0)
  *
  * Standard ist die automatische Erkennung über chrome.i18n.getUILanguage();
  * die Einstellung "language" (auto/de/en) kann sie überschreiben. Die Texte

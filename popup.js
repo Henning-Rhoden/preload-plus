@@ -1,4 +1,4 @@
-/* Preload+ – Popup (v1.9.1) */
+/* Preload+ – Popup (v1.10.0) */
 
 const { DEFAULTS } = globalThis.YTP;
 const { t } = globalThis.I18N;

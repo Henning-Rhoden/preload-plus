@@ -7,7 +7,7 @@ to buffer well beyond its usual 10–25 seconds. It uses short, careful seeks, a
 adaptive hop size and a freeze-frame overlay – no downloads, no external servers,
 no telemetry.
 
-`Version 1.9.1` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
+`Version 1.10.0` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
 
 **[Deutsch](README.de.md)** · **English**
 

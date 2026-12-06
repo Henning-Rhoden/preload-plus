@@ -7,7 +7,7 @@ dazu bringt, deutlich mehr als die üblichen 10–25 Sekunden vorzuladen. Sie nu
 kurze, vorsichtige Sprünge, eine adaptive Sprungweite und ein Freeze-Frame-Overlay
 – ohne Downloads, ohne externe Server, ohne Telemetrie.
 
-`Version 1.9.1` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
+`Version 1.10.0` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
 
 **Deutsch** · **[English](README.md)**
 
