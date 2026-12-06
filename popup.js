@@ -13,6 +13,8 @@ const els = {
   progressTrack: document.getElementById('progress-track'),
   fill: document.getElementById('fill'),
   fillLabel: document.getElementById('fill-label'),
+  tabPause: document.getElementById('tab-pause'),
+  tabPauseLabel: document.getElementById('tab-pause-label'),
   openOptions: document.getElementById('open-options'),
   openAbout: document.getElementById('open-about'),
   debug: document.getElementById('debug'),
@@ -43,7 +45,8 @@ const REASON_KEYS = {
   hidden: 'reasonHidden',
   'target-reached': 'reasonTargetReached',
   'data-saver': 'reasonDataSaver',
-  'paused-only': 'reasonPausedOnly'
+  'paused-only': 'reasonPausedOnly',
+  'tab-paused': 'reasonTabPaused'
 };
 
 const JUMP_KEYS = {
@@ -102,6 +105,16 @@ function render(status) {
     els.fill.disabled = true;
     els.fillLabel.textContent = label('fillBuffer', 'Puffer auffüllen');
     els.debug.hidden = true;
+    const onWatch = Boolean(status && status.onWatchPage);
+    const paused = Boolean(status && status.tabPaused);
+    // Auf einer Startseiten-Vorschau ist die Pause weiterhin aufhebbar.
+    els.tabPause.hidden = !onWatch && !paused;
+    els.tabPause.disabled = false;
+    els.tabPause.setAttribute('aria-pressed', String(Boolean(status && status.tabPaused)));
+    els.tabPauseLabel.textContent = label(
+      status && status.tabPaused ? 'resumeTab' : 'pauseTab',
+      status && status.tabPaused ? 'Tab wieder aktivieren' : 'Diesen Tab pausieren'
+    );
     if (!status) {
       showHint(label('hintNoAccess', 'Kein Zugriff auf diesen Tab.'));
     } else if (!status.onWatchPage) {
@@ -119,6 +132,15 @@ function render(status) {
     !busy &&
     status.lastFill &&
     Date.now() - status.lastFill.at < 10000;
+  const tabPaused = Boolean(status.tabPaused);
+
+  els.tabPause.hidden = !status.onWatchPage && !tabPaused;
+  els.tabPause.disabled = false;
+  els.tabPause.setAttribute('aria-pressed', String(tabPaused));
+  els.tabPauseLabel.textContent = label(
+    tabPaused ? 'resumeTab' : 'pauseTab',
+    tabPaused ? 'Tab wieder aktivieren' : 'Diesen Tab pausieren'
+  );
 
   function formatGain(fill) {
     if (!fill || !Number.isFinite(fill.gained)) return '';
@@ -133,6 +155,20 @@ function render(status) {
   if (!status.onWatchPage) {
     // z. B. Startseiten-Vorschau: Video vorhanden, aber kein Watch-Kontext
     showHint(label('hintOpenVideo', 'Öffne ein YouTube-Video.'));
+  } else if (status.stalled) {
+    showHint(
+      label(
+        'hintStalled',
+        'Die Wiedergabe stockt – der Puffer wird nachgeladen. Bitte kurz warten.'
+      )
+    );
+  } else if (status.lowBuffer) {
+    showHint(
+      label(
+        'hintLowBuffer',
+        'Puffer wird knapp – weniger als 15 Sekunden. „Puffer auffüllen“ hilft.'
+      )
+    );
   } else if (recentFill && status.lastFill.resumed === false) {
     // Der Puffer ist gefüllt, aber der Player blieb pausiert – das ist die
     // wichtigere Information als "voll" oder "teilweise".
@@ -150,6 +186,13 @@ function render(status) {
     showHint(
       label('hintFillPartial', 'Füllen beendet – nur teilweise gefüllt') +
         formatGain(status.lastFill)
+    );
+  } else if (tabPaused) {
+    showHint(
+      label(
+        'hintTabPaused',
+        'Automatisches Vorladen ist für diesen Tab pausiert. Manuelles Füllen bleibt möglich.'
+      )
     );
   } else if (!fillable) {
     showHint(
@@ -219,6 +262,13 @@ els.fill.addEventListener('click', async () => {
   els.fillLabel.textContent = label('filling', 'Puffer wird gefüllt …');
   await send('fillBuffer');
   // Der Status steuert ab jetzt Label und Freigabe (manualPreload).
+  refresh();
+});
+
+els.tabPause.addEventListener('click', async () => {
+  const next = els.tabPause.getAttribute('aria-pressed') !== 'true';
+  els.tabPause.disabled = true;
+  await send('setTabPaused', { value: next });
   refresh();
 });
 

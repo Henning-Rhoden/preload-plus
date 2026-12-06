@@ -7,8 +7,11 @@
 'use strict';
 
 const BADGE_COLOR = '#e11d2e';
+const LOW_BADGE_COLOR = '#f59e0b';
 // Der Punkt soll auch bei sehr kurzen Sprüngen wahrnehmbar bleiben.
 const BADGE_LINGER_MS = 1200;
+// Tab-Pause überlebt Navigation und Reload, aber nicht das Schließen des Tabs.
+const PAUSED_TABS_KEY = 'pausedTabs';
 
 // Jeder Tab bekommt sein eigenes Badge; nur so bleibt der Punkt am Tab, der
 // tatsächlich arbeitet, und ein zweiter YouTube-Tab löscht ihn nicht.
@@ -18,24 +21,30 @@ const clearTimers = new Map();
 // meldet sich vorher wieder als beschäftigt.
 const busyTabs = new Set();
 
-function setTabBadge(tabId, text) {
+function setTabBadge(tabId, text, color) {
   try {
+    if (color) chrome.action.setBadgeBackgroundColor({ color, tabId }, () => void chrome.runtime.lastError);
     chrome.action.setBadgeText({ text, tabId }, () => void chrome.runtime.lastError);
   } catch {
     // Der Tab kann zwischenzeitlich geschlossen worden sein.
   }
 }
 
-function setTabBusy(tabId, busy) {
+function setTabState(tabId, { busy, low }) {
   if (tabId === undefined || tabId === null) return;
   clearTimeout(clearTimers.get(tabId));
   clearTimers.delete(tabId);
   if (busy) {
     busyTabs.add(tabId);
-    setTabBadge(tabId, '•');
+    setTabBadge(tabId, '•', BADGE_COLOR);
     return;
   }
   busyTabs.delete(tabId);
+  if (low) {
+    // Der Warnpunkt bleibt stehen, bis der Content wieder Entwarnung gibt.
+    setTabBadge(tabId, '•', LOW_BADGE_COLOR);
+    return;
+  }
   clearTimers.set(
     tabId,
     setTimeout(() => {
@@ -43,6 +52,36 @@ function setTabBusy(tabId, busy) {
       setTabBadge(tabId, '');
     }, BADGE_LINGER_MS)
   );
+}
+
+/* ------------------------------------------------------- Tab-Pause */
+
+async function readPausedTabs() {
+  try {
+    const stored = await chrome.storage.session.get({ [PAUSED_TABS_KEY]: {} });
+    return stored[PAUSED_TABS_KEY] || {};
+  } catch {
+    return {};
+  }
+}
+
+async function isTabPaused(tabId) {
+  if (tabId === undefined || tabId === null) return false;
+  const paused = await readPausedTabs();
+  return Boolean(paused[tabId]);
+}
+
+async function setTabPaused(tabId, value) {
+  if (tabId === undefined || tabId === null) return false;
+  const paused = await readPausedTabs();
+  if (value) paused[tabId] = true;
+  else delete paused[tabId];
+  try {
+    await chrome.storage.session.set({ [PAUSED_TABS_KEY]: paused });
+  } catch {
+    return Boolean(value);
+  }
+  return Boolean(value);
 }
 
 async function toggleEnabled() {
@@ -90,9 +129,28 @@ chrome.runtime.onStartup.addListener(() => {
   chrome.action.setBadgeText({ text: '' });
 });
 
-chrome.runtime.onMessage.addListener((msg, sender) => {
-  if (!msg || msg.type !== 'badge') return;
-  setTabBusy(sender && sender.tab ? sender.tab.id : undefined, Boolean(msg.busy));
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (!msg || typeof msg.type !== 'string') return;
+  const tabId = sender && sender.tab ? sender.tab.id : undefined;
+
+  if (msg.type === 'badge') {
+    setTabState(tabId, { busy: Boolean(msg.busy), low: Boolean(msg.low) });
+    return;
+  }
+
+  if (msg.type === 'tabPauseState') {
+    isTabPaused(tabId)
+      .then((paused) => sendResponse && sendResponse({ paused }))
+      .catch(() => sendResponse && sendResponse({ paused: false }));
+    return true;
+  }
+
+  if (msg.type === 'tabPause') {
+    setTabPaused(tabId, Boolean(msg.value))
+      .then((paused) => sendResponse && sendResponse({ ok: true, paused }))
+      .catch(() => sendResponse && sendResponse({ ok: false, paused: false }));
+    return true;
+  }
 });
 
 // Geschlossene oder neu geladene Tabs dürfen keinen hängenden Punkt hinterlassen.
@@ -100,6 +158,7 @@ chrome.tabs.onRemoved.addListener((tabId) => {
   clearTimeout(clearTimers.get(tabId));
   clearTimers.delete(tabId);
   busyTabs.delete(tabId);
+  setTabPaused(tabId, false).catch(() => {});
 });
 
 chrome.tabs.onUpdated.addListener((tabId, info) => {

@@ -41,6 +41,12 @@
   "fillFull": {
     "message": "Puffer voll"
   },
+  "pauseTab": {
+    "message": "Diesen Tab pausieren"
+  },
+  "resumeTab": {
+    "message": "Tab wieder aktivieren"
+  },
   "hintFull": {
     "message": "Zielpuffer erreicht."
   },
@@ -55,6 +61,15 @@
   },
   "hintPauseOnly": {
     "message": "Während der Wiedergabe wird nicht vorgepuffert. „Puffer auffüllen“ pausiert kurz, füllt nach und spielt weiter."
+  },
+  "hintStalled": {
+    "message": "Die Wiedergabe stockt – der Puffer wird nachgeladen. Bitte kurz warten."
+  },
+  "hintLowBuffer": {
+    "message": "Puffer wird knapp – weniger als 15 Sekunden. „Puffer auffüllen“ hilft."
+  },
+  "hintTabPaused": {
+    "message": "Automatisches Vorladen ist für diesen Tab pausiert. Manuelles Füllen bleibt möglich."
   },
   "playerLabel": {
     "message": "Player"
@@ -100,6 +115,9 @@
   },
   "reasonPausedOnly": {
     "message": "Wiedergabe läuft (nur bei Pause)"
+  },
+  "reasonTabPaused": {
+    "message": "für diesen Tab pausiert"
   },
   "reasonIdle": {
     "message": "bereit"
@@ -400,5 +418,11 @@
   },
   "feature15": {
     "message": "Stabile Pufferanzeige beim Füllen – der Wert bleibt an der Abspielposition statt auf 0 zu springen"
+  },
+  "feature16": {
+    "message": "Puffer-Warnung: meldet knappen Puffer und stockende Wiedergabe im Popup und am Symbol"
+  },
+  "feature17": {
+    "message": "Tab-Pause: automatisches Vorladen für einen Tab ausschalten – bis zum Aufheben, Schließen des Tabs oder Browser-Neustart"
   }
 }

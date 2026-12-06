@@ -33,10 +33,18 @@ player to fetch more of what it is already streaming.
   playback position, so the value no longer drops to 0:00 during each hop
 - **Honest resume feedback** – if a playing video cannot be resumed, the popup
   asks you to press play instead of silently staying paused
+- **Low-buffer and stall warning** – during playback, an orange toolbar dot and
+  a popup hint appear when less than 15 seconds are buffered ahead or playback
+  has been stalling for more than 1.2 seconds; the warning is advisory and does
+  not start a fill on its own
+- **Per-tab pause** – stops automatic preloading for the current tab until you
+  resume it or close the tab; manual filling still works and the global switch
+  is not affected
 - **Presets** – Conservative / Normal / Aggressive / Custom in the settings;
   picking a preset sets target, hop size and intervals; manual edits switch to Custom
-- **Toolbar badge per tab** – the dot only stays while the tab it belongs to is
-  working; closing or reloading the tab clears it
+- **Toolbar badge per tab** – red while a hop is running, orange for a low
+  buffer or a stall; each dot belongs to its tab, and closing or reloading the
+  tab clears it
 - **No stutter during playback** – by default it only hops while the video is
   paused
 - **Adaptive hop size** that measures the actual gain and shrinks itself when a
@@ -113,10 +121,20 @@ hop size, whether the player was detected, why preloading is idle right now and
 the result of the last hop. The footer links to the settings and to the About
 page.
 
+**Pause this tab** sits under the fill button. It only stops automatic
+preloading for the current tab and survives YouTube navigation and reloads;
+press **Resume tab**, close the tab or restart the browser to end it. The pause
+is kept per tab in the browser session and is not synced. Manual filling stays
+available the whole time, and the global **Active** switch is unaffected.
+During playback, a buffer below 15 seconds or a stall longer than 1.2 seconds
+shows an orange dot and a popup hint. Preload+ deliberately does not fill
+automatically in that case; press **Fill buffer** if you want to.
+
 Keyboard shortcuts: **Alt+Shift+S** toggles the extension, **Alt+Shift+F** fills
 the buffer. Both can be changed under `brave://extensions/shortcuts` or
-`chrome://extensions/shortcuts`. A dot on the toolbar icon shows while a hop is
-running; it belongs to the tabs, so a second YouTube tab cannot clear it.
+`chrome://extensions/shortcuts`. A red dot on the toolbar icon shows while a hop
+is running, an orange dot warns about a low buffer or stall; the dot belongs to
+the tabs, so a second YouTube tab cannot clear it.
 
 Settings apply immediately to open YouTube tabs. The options page clamps invalid
 values visibly, offers **Reset to defaults**, and can copy the Chromium launch
@@ -179,6 +197,12 @@ more will be discarded by the browser.
   hop (up to 1.2 s). The mute is deliberate – it prevents audible dropouts.
 - **Not affected:** ads, live streams, Shorts and videos shorter than two
   minutes are skipped.
+- **Warning, not a guarantee:** the low-buffer/stall warning starts at 15 s of
+  buffer and 1.2 s of stalling. It is advisory and never fills automatically, so
+  a stall can still interrupt playback; use **Fill buffer** if needed.
+- **Per-tab pause is local:** it is stored in `chrome.storage.session`, survives
+  navigation and reloads, ends with the tab or browser session, and is not
+  synced. Manual filling and the global switch keep working.
 - **Resume can be refused:** if the player stays paused after a fill, the popup
   says so – press play to continue.
 - **Not offline:** nothing is stored permanently; reloading the tab discards the
@@ -244,11 +268,11 @@ with the distant buffer position visible during that time.
 
 ```
 manifest.json        Manifest V3
-background.js        Service worker: shortcuts and toolbar badge
+background.js        Service worker: shortcuts, badge and per-tab pause
 settings.js          Shared defaults, limits and validation
 logic.js             Pure buffer and timing calculations (DOM-free, unit-tested)
 content.js           Seek and buffer logic on *.youtube.com
-popup.html/.js       Status, fill buffer, diagnostics
+popup.html/.js       Status, fill buffer, per-tab pause, diagnostics
 options.html/.js     Settings, reset, flag copying
 about.html/.js       Author, license and feature list
 ui.css               Shared design system (light and dark)

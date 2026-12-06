@@ -27,6 +27,11 @@
   // Badge-Punkt nach einem Worker-Neustart nicht dauerhaft verschwindet, sendet
   // der Content-Script während eines Sprungs in diesem Abstand ein Lebenszeichen.
   const BADGE_HEARTBEAT_MS = 10000;
+  // Ab hier gilt der Puffer bei laufender Wiedergabe als knapp.
+  const LOW_BUFFER_SECONDS = 15;
+  // Ein kurzes Stocken (z. B. beim Nachladen eines Segments) ist normal; erst
+  // wenn es länger anhält, wird daraus eine Warnung.
+  const STALL_GRACE_MS = 1200;
 
   const roundTenth = (value) => Math.round(value * 10) / 10;
 
@@ -109,9 +114,24 @@
    * laufenden Sprungs zusätzlich als Heartbeat. So überlebt der Punkt einen
    * Neustart des MV3-Workers, ohne dass ein alter Punkt ewig stehen bleibt.
    */
-  function shouldSendBadge({ busy, lastBusy, lastSentAt, now }) {
-    if (busy !== lastBusy) return true;
-    return Boolean(busy) && now - lastSentAt >= BADGE_HEARTBEAT_MS;
+  function shouldSendBadge({ busy, low, lastBusy, lastLow, lastSentAt, now }) {
+    const working = Boolean(busy);
+    // Rot (Füllen) hat Vorrang vor Orange (knapper Puffer/Stocken).
+    const warning = Boolean(low) && !working;
+    if (working !== Boolean(lastBusy) || warning !== Boolean(lastLow)) return true;
+    return (working || warning) && now - lastSentAt >= BADGE_HEARTBEAT_MS;
+  }
+
+  /**
+   * Eine Warnung ist nur sinnvoll, solange die Wiedergabe tatsächlich läuft.
+   * Pausiert der Nutzer, ist ein kleiner Puffer gewollt; während eines eigenen
+   * Sprungs wären knapper Puffer und Stocken falsche Alarme.
+   */
+  function bufferWarning({ bufferedAhead: ahead, playing, tabPaused, jumpInProgress, stalled }) {
+    if (tabPaused || jumpInProgress || !playing) return 'none';
+    if (stalled) return 'stalled';
+    if (ahead < LOW_BUFFER_SECONDS) return 'low';
+    return 'none';
   }
 
   /**
@@ -148,6 +168,8 @@
     UNSEEN_INTERVAL_FACTOR,
     FILL_MAX_TIMEOUTS,
     BADGE_HEARTBEAT_MS,
+    LOW_BUFFER_SECONDS,
+    STALL_GRACE_MS,
     bufferedAhead,
     bufferedAheadAt,
     bufferedTotal,
@@ -157,6 +179,7 @@
     shouldResume,
     fillAction,
     canStartFill,
-    shouldSendBadge
+    shouldSendBadge,
+    bufferWarning
   });
 })();

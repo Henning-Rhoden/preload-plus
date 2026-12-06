@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Low-Buffer- und Stall-Warnung:** Bei laufender Wiedergabe erscheint ein
+  oranger Badge-Punkt und ein Popup-Hinweis, wenn weniger als 15 Sekunden
+  Puffer voraus sind oder die Wiedergabe länger als 1,2 Sekunden stockt.
+  Eigene Sprünge, Werbung und eine pausierte Wiedergabe lösen keine Warnung
+  aus; gefüllt wird weiterhin nur manuell.
+- **Per-Tab-Pause:** Ein Button im Popup pausiert das automatische Vorladen
+  für den aktuellen Tab. Die Pause überlebt Navigation und Reload, liegt im
+  Sitzungsspeicher und endet mit „Tab wieder aktivieren“, dem Schließen des
+  Tabs oder der Browser-Sitzung. Manuelles Füllen und der globale Aktiv-Schalter
+  bleiben unberührt.
 - **Ein Modell statt zweier Schalter:** „Nur bei Pause vorladen“ und „Auch bei
   Pause nachladen“ sind zu einer Auswahl „Wann vorladen“ zusammengeführt
   („Nur bei pausiertem Video“ / „Auch während der Wiedergabe“). Die frühere

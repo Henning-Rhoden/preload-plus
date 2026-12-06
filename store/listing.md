@@ -60,6 +60,10 @@ WHAT IT DOES
 • “Fill buffer” pauses briefly, preloads and resumes automatically
 • Reports how much was added, whether the target was reached, and warns if
   playback did not resume
+• Warns with an orange toolbar dot when the buffer drops below 15 seconds or
+  playback stalls for more than 1.2 seconds
+• “Pause this tab” stops automatic preloading for one tab until you resume it,
+  close it or restart the browser; manual filling keeps working
 • Optional smarter preloading while the video is not visible (background tab)
 • Freeze frame and mute during the short hop
 • Diagnostics in the popup: buffer, hop size, status, last hop
@@ -117,6 +121,11 @@ WAS ES MACHT
 • „Puffer auffüllen“ pausiert kurz, lädt nach und spielt automatisch weiter
 • Meldet, wie viel hinzugekommen ist, ob das Ziel erreicht wurde, und warnt,
   falls die Wiedergabe pausiert bleibt
+• Warnt mit einem orangen Toolbar-Punkt, wenn weniger als 15 Sekunden Puffer
+  voraus sind oder die Wiedergabe länger als 1,2 Sekunden stockt
+• „Diesen Tab pausieren“ stoppt das automatische Vorladen für einen Tab, bis du
+  es aufhebst, den Tab schließt oder den Browser neu startest; manuelles Füllen
+  bleibt möglich
 • Optionales intelligenteres Vorladen, wenn das Video nicht sichtbar ist
 • Freeze-Frame und Stummschaltung während des kurzen Sprungs
 • Diagnose im Popup: Puffer, Sprungweite, Status, letzter Sprung

@@ -25,7 +25,9 @@
     shouldResume,
     fillAction,
     canStartFill,
-    shouldSendBadge
+    shouldSendBadge,
+    bufferWarning,
+    STALL_GRACE_MS
   } = globalThis.YTPL;
 
   const MIN_VIDEO_SECONDS = 120;
@@ -84,8 +86,16 @@
     videoVisible: true,
     videoObserver: null,
     badgeBusy: null,
+    badgeLow: false,
     // Letzter Badge-Versand (für den Heartbeat während eines Sprungs).
     badgeSentAt: 0,
+    // Per-Tab-Pause: blockiert nur das automatische Vorladen und bleibt bis
+    // zum Aufheben oder Tab-Schließen bestehen (im Hintergrund gespeichert).
+    tabPaused: false,
+    tabPauseLoaded: false,
+    // Kurzzeitiges Stocken wird erst nach STALL_GRACE_MS zur Warnung.
+    stalled: false,
+    stallTimer: null,
     // Startposition eines laufenden Sprungs. Statusanzeigen messen dort, damit
     // der Puffer während des Sprungs nicht auf 0 fällt.
     jumpOrigin: null,
@@ -109,6 +119,27 @@
       // Nach einem Extension-Reload lebt das Content-Script ohne chrome.*
       // weiter; mit den Standardwerten bleibt der Player bedienbar.
       state.settingsLoaded = true;
+    }
+  }
+
+  /**
+   * Die Pause gehört zum Tab, nicht zum Video. Sie liegt deshalb im
+   * Sitzungsspeicher des Hintergrund-Workers und wird nach Navigation oder
+   * Reload hier wieder eingesetzt.
+   */
+  function loadTabPause() {
+    try {
+      chrome.runtime.sendMessage({ type: 'tabPauseState' }, (response) => {
+        if (chrome.runtime.lastError) {
+          state.tabPauseLoaded = true;
+          return;
+        }
+        state.tabPaused = Boolean(response && response.paused);
+        state.tabPauseLoaded = true;
+      });
+    } catch {
+      // Ohne Hintergrund bleibt das automatische Vorladen wie bisher aktiv.
+      state.tabPauseLoaded = true;
     }
   }
 
@@ -155,6 +186,9 @@
       // Ein Ergebnis vom vorherigen Video darf nicht in den neuen Zustand lecken.
       state.lastFill = null;
       state.jumpOrigin = null;
+      state.stalled = false;
+      clearTimeout(state.stallTimer);
+      state.stallTimer = null;
       removeFreezeFrame();
       observeVideo(state.video);
       if (state.video) attachUserListeners(state.video);
@@ -187,6 +221,34 @@
     v.addEventListener('play', mark);
     v.addEventListener('pause', mark);
     v.addEventListener('volumechange', markVolume);
+
+    // Ein kurzes Stocken beim Nachladen ist normal. Erst wenn es länger
+    // anhält, wird daraus eine Warnung. Eigene Sprünge, Werbung und eine
+    // pausierte Wiedergabe lösen bewusst keine Warnung aus.
+    const scheduleStall = () => {
+      if (Date.now() < state.suppressUserMarksUntil || Date.now() < state.expectSeekUntil) return;
+      if (state.jumpInProgress || state.tabPaused || adPlaying()) return;
+      clearTimeout(state.stallTimer);
+      state.stallTimer = setTimeout(() => {
+        state.stallTimer = null;
+        if (!v.isConnected || v.paused || state.tabPaused || state.jumpInProgress) return;
+        if (state.stalled) return;
+        state.stalled = true;
+        reportBadge();
+      }, STALL_GRACE_MS);
+    };
+    const clearStall = () => {
+      clearTimeout(state.stallTimer);
+      state.stallTimer = null;
+      if (!state.stalled) return;
+      state.stalled = false;
+      reportBadge();
+    };
+    v.addEventListener('waiting', scheduleStall);
+    v.addEventListener('stalled', scheduleStall);
+    v.addEventListener('playing', clearStall);
+    v.addEventListener('canplay', clearStall);
+    v.addEventListener('pause', clearStall);
   }
 
   /**
@@ -497,9 +559,12 @@
    * Liefert null, wenn ein Sprung erlaubt ist, sonst den Grund (fürs Popup).
    */
   function blockReason() {
-    if (!state.settingsLoaded) return 'loading';
+    if (!state.settingsLoaded || !state.tabPauseLoaded) return 'loading';
     if (state.jumpInProgress || state.manualRunning) return 'busy';
     if (!state.settings.enabled) return 'off';
+    // Die Tab-Pause betrifft nur das automatische Vorladen; ein manueller
+    // Fülllauf bleibt ausdrücklich möglich.
+    if (state.tabPaused) return 'tab-paused';
     if (!onWatchPage()) return 'not-watch';
 
     const v = currentVideo();
@@ -522,13 +587,32 @@
     return null;
   }
 
+  /** Aktuelle Warnung für Popup und Badge; während eines Sprungs keine. */
+  function currentBufferWarning() {
+    const v = state.video;
+    // Livestreams, Kurzvideos, Werbung und Startseiten-Vorschauen sind kein
+    // Watch-Kontext; eine Aufforderung zum Füllen wäre dort irreführend.
+    if (!v || !onWatchPage() || !isFillable(v)) return 'none';
+    return bufferWarning({
+      bufferedAhead: bufferedAhead(v),
+      playing: !v.paused,
+      tabPaused: state.tabPaused,
+      jumpInProgress: state.jumpInProgress,
+      stalled: state.stalled
+    });
+  }
+
   function reportBadge() {
     const busy = state.jumpInProgress;
+    const low = currentBufferWarning() !== 'none';
+    const warning = low && !busy;
     const now = Date.now();
     if (
       !shouldSendBadge({
         busy,
+        low,
         lastBusy: state.badgeBusy,
+        lastLow: state.badgeLow,
         lastSentAt: state.badgeSentAt,
         now
       })
@@ -536,9 +620,13 @@
       return;
     }
     state.badgeBusy = busy;
+    state.badgeLow = warning;
     state.badgeSentAt = now;
     try {
-      chrome.runtime.sendMessage({ type: 'badge', busy }, () => void chrome.runtime.lastError);
+      chrome.runtime.sendMessage(
+        { type: 'badge', busy, low: warning },
+        () => void chrome.runtime.lastError
+      );
     } catch {
       // Kein Hintergrund-Worker erreichbar (z. B. Testkontext).
     }
@@ -713,12 +801,16 @@
       : state.effectiveHop === null
         ? state.settings.stepSeconds
         : state.effectiveHop;
+    const warning = currentBufferWarning();
     const base = {
       onWatchPage: onWatchPage(),
       enabled: state.settings.enabled,
       targetSeconds: state.settings.targetSeconds,
       jumpInProgress: state.jumpInProgress,
       manualPreload: state.manualRunning,
+      tabPaused: state.tabPaused,
+      stalled: warning === 'stalled',
+      lowBuffer: warning === 'low',
       effectiveHop: Math.round(hop * 10) / 10,
       hopLocked: Date.now() < state.hopLockedUntil,
       reason: state.lastReason,
@@ -764,6 +856,30 @@
       // hier nur den lokalen Zustand nachziehen, ohne doppelt zu speichern.
       state.settings.enabled = Boolean(msg.value);
       sendResponse({ ok: true });
+      return;
+    }
+
+    if (msg.type === 'setTabPaused') {
+      state.tabPaused = Boolean(msg.value);
+      state.tabPauseLoaded = true;
+      if (state.tabPaused) {
+        clearTimeout(state.stallTimer);
+        state.stallTimer = null;
+        state.stalled = false;
+      }
+      state.lastReason = blockReason() || 'running';
+      reportBadge();
+      // Die Pause gehört zum Tab; der Hintergrund hält sie über Navigation und
+      // Reload hinweg im Sitzungsspeicher.
+      try {
+        chrome.runtime.sendMessage(
+          { type: 'tabPause', value: state.tabPaused },
+          () => void chrome.runtime.lastError
+        );
+      } catch {
+        // Ohne Hintergrund gilt die Pause zumindest für diese Seite.
+      }
+      sendResponse({ ok: true, paused: state.tabPaused });
     }
   });
 
@@ -790,9 +906,13 @@
   }
 
   loadSettings();
+  loadTabPause();
 
   document.addEventListener('yt-navigate-finish', () => {
     currentVideo();
+    state.stalled = false;
+    clearTimeout(state.stallTimer);
+    state.stallTimer = null;
     // YouTube kann dasselbe <video>-Element für das nächste Video weiterverwenden;
     // die adaptive Sprungweite darf deshalb nicht vom vorherigen Video übernommen werden.
     state.effectiveHop = null;

@@ -2,7 +2,8 @@
 
 /*
  * Optionaler Test auf einer echten YouTube-Watch-Seite: manuelles Füllen muss
- * den Puffer vergrößern und die Wiedergabe danach automatisch fortsetzen.
+ * den Puffer vergrößern und die Wiedergabe danach automatisch fortsetzen; die
+ * Per-Tab-Pause muss den Tab blockieren und im Sitzungsspeicher landen.
  *
  * Netzwerk nötig; deshalb ein eigener Befehl (npm run test:e2e:youtube).
  */
@@ -20,7 +21,7 @@ const skip = !binary
 const VIDEO_URL =
   process.env.YTP_E2E_URL || 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';
 
-test('Füllen vergrößert den Puffer und setzt die Wiedergabe fort', { skip, timeout: 180000 }, async (t) => {
+test('Füllen vergrößert den Puffer, setzt fort und pausiert den Tab', { skip, timeout: 180000 }, async (t) => {
   const ctx = await launch();
   t.after(() => ctx.close());
 
@@ -88,6 +89,32 @@ test('Füllen vergrößert den Puffer und setzt die Wiedergabe fort', { skip, ti
 
   assert.equal(settled.onWatchPage, true);
   assert.ok(settled.lastFill, 'Füllergebnis vorhanden');
+
+  // Per-Tab-Pause: Content meldet den Zustand, der Hintergrund speichert ihn
+  // im Sitzungsspeicher. Manuelles Füllen bleibt davon unberührt.
+  await ext.evaluate(`chrome.tabs.sendMessage(${tabId}, { type: 'setTabPaused', value: true })`);
+  const paused = await waitFor(async () => {
+    const current = await status();
+    if (current && current.tabPaused) return current;
+    throw new Error('Tab-Pause noch nicht aktiv');
+  }, 5000, 100);
+  assert.equal(paused.reason, 'tab-paused');
+  const pausedTabs = await waitFor(async () => {
+    const stored = await ext.evaluate(`(async () => {
+      const result = await chrome.storage.session.get('pausedTabs');
+      return result.pausedTabs || {};
+    })()`);
+    if (!stored[tabId]) throw new Error('noch nicht gespeichert');
+    return stored;
+  }, 5000, 100);
+  assert.equal(Boolean(pausedTabs[tabId]), true, 'Tab-Pause im Sitzungsspeicher');
+
+  await ext.evaluate(`chrome.tabs.sendMessage(${tabId}, { type: 'setTabPaused', value: false })`);
+  await waitFor(async () => {
+    const current = await status();
+    if (!current || current.tabPaused) throw new Error('noch pausiert');
+    return current;
+  }, 5000, 100);
   if (before.paused === false) {
     // Auto-Resume darf nicht durch das verlängerte Unterdrückungsfenster verloren gehen.
     // Unter Automatisierung pausiert YouTube programmatische Wiedergaben jedoch

@@ -34,11 +34,19 @@ vorhandenen Player nur dazu, mehr von dem zu laden, was ohnehin gestreamt wird.
   Abspielposition, der Wert fällt nicht mehr bei jedem Sprung auf 0:00
 - **Ehrliches Resume-Feedback** – kann eine laufende Wiedergabe nicht
   fortgesetzt werden, sagt das Popup es und bittet um Play
+- **Low-Buffer- und Stall-Warnung** – bei laufender Wiedergabe erscheinen ein
+  oranger Toolbar-Punkt und ein Popup-Hinweis, wenn weniger als 15 Sekunden
+  Puffer voraus sind oder die Wiedergabe länger als 1,2 Sekunden stockt; die
+  Warnung füllt nicht automatisch
+- **Per-Tab-Pause** – stoppt das automatische Vorladen für den aktuellen Tab,
+  bis du es aufhebst oder den Tab schließt; manuelles Füllen und der globale
+  Aktiv-Schalter bleiben unberührt
 - **Voreinstellungen** – Konservativ / Normal / Aggressiv / Benutzerdefiniert;
   ein Preset setzt Zielpuffer, Sprungweite und Intervalle; manuelle Änderungen
   schalten auf „Benutzerdefiniert“
-- **Badge pro Tab** – der Punkt bleibt nur, solange der zugehörige Tab arbeitet;
-  Schließen oder Neuladen des Tabs räumt ihn auf
+- **Badge pro Tab** – rot während eines Sprungs, orange bei knappem Puffer oder
+  Stocken; jeder Punkt gehört zu seinem Tab, Schließen oder Neuladen räumt ihn
+  auf
 - **Kein Ruckler beim Abspielen** – standardmäßig wird nur bei pausiertem Video
   gesprungen
 - **Adaptive Sprungweite**, die den tatsächlichen Zugewinn misst und sich selbst
@@ -115,11 +123,22 @@ zeigt ein kleiner Diagnoseblock die aktuelle Sprungweite, ob der Player erkannt
 wurde, warum gerade nicht vorgeladen wird und das Ergebnis des letzten Sprungs.
 Die Fußzeile führt zu den Einstellungen und zur Über-Seite.
 
+**Diesen Tab pausieren** steht unter dem Füll-Button. Die Pause stoppt nur das
+automatische Vorladen für den aktuellen Tab und überlebt YouTube-Navigation und
+Reload; sie endet mit **Tab wieder aktivieren**, dem Schließen des Tabs oder
+einem Browser-Neustart. Sie liegt pro Tab im Sitzungsspeicher und wird nicht
+synchronisiert. Manuelles Füllen bleibt jederzeit möglich, der globale
+**Aktiv**-Schalter ist nicht betroffen. Bei laufender Wiedergabe erscheinen ein
+oranger Punkt und ein Popup-Hinweis, wenn weniger als 15 Sekunden Puffer voraus
+sind oder die Wiedergabe länger als 1,2 Sekunden stockt. Preload+ füllt dann
+bewusst nicht automatisch; **Puffer auffüllen** hilft bei Bedarf.
+
 Tastenkürzel: **Alt+Shift+S** schaltet die Erweiterung um, **Alt+Shift+F** füllt
 den Puffer. Beide lassen sich unter `brave://extensions/shortcuts` bzw.
-`chrome://extensions/shortcuts` ändern. Ein Punkt am Toolbar-Symbol zeigt,
-während ein Sprung läuft; er gehört zu den Tabs, ein zweiter YouTube-Tab kann ihn
-nicht vorzeitig löschen.
+`chrome://extensions/shortcuts` ändern. Ein roter Punkt am Toolbar-Symbol zeigt,
+während ein Sprung läuft, ein oranger Punkt warnt vor knappem Puffer oder
+Stocken; er gehört zu den Tabs, ein zweiter YouTube-Tab kann ihn nicht vorzeitig
+löschen.
 
 Einstellungen gelten sofort für offene YouTube-Tabs. Die Optionsseite schreibt
 geklemmte Werte sichtbar zurück, bietet **Auf Standard zurücksetzen** und kopiert
@@ -186,6 +205,12 @@ deutlich mehr wird vom Browser wieder verworfen.
   Aussetzer.
 - **Nicht betroffen:** Werbung, Livestreams, Shorts und Videos unter zwei Minuten
   werden übersprungen.
+- **Warnung, keine Garantie:** Die Low-Buffer-/Stall-Warnung beginnt bei 15 s
+  Puffer und 1,2 s Stocken. Sie füllt nie automatisch, ein Stocken kann die
+  Wiedergabe also weiterhin unterbrechen; **Puffer auffüllen** hilft bei Bedarf.
+- **Per-Tab-Pause ist lokal:** Sie liegt in `chrome.storage.session`, überlebt
+  Navigation und Reload, endet mit dem Tab oder der Browser-Sitzung und wird
+  nicht synchronisiert. Manuelles Füllen und der globale Schalter bleiben aktiv.
 - **Fortsetzen kann abgelehnt werden:** Bleibt der Player nach einem Fülllauf
   pausiert, sagt das Popup es – Play drücken setzt fort.
 - **Kein Offline-Speicher:** Es wird nichts dauerhaft gespeichert; nach einem
@@ -252,11 +277,11 @@ die ferne Pufferposition sichtbar.
 
 ```
 manifest.json        Manifest V3
-background.js        Service Worker: Tastenkürzel und Badge
+background.js        Service Worker: Tastenkürzel, Badge und Per-Tab-Pause
 settings.js          Gemeinsame Standardwerte, Grenzen und Validierung
 logic.js             Reine Puffer-/Timing-Berechnungen (DOM-frei, unit-getestet)
 content.js           Sprung- und Puffer-Logik auf *.youtube.com
-popup.html/.js       Status, Puffer auffüllen, Diagnose
+popup.html/.js       Status, Puffer auffüllen, Tab-Pause, Diagnose
 options.html/.js     Einstellungen, Reset, Flags kopieren
 about.html/.js       Autor, Lizenz und Funktionsliste
 ui.css               Gemeinsames Design-System (hell und dunkel)

@@ -41,6 +41,12 @@
   "fillFull": {
     "message": "Buffer full"
   },
+  "pauseTab": {
+    "message": "Pause this tab"
+  },
+  "resumeTab": {
+    "message": "Resume tab"
+  },
   "hintFull": {
     "message": "Target buffer reached."
   },
@@ -55,6 +61,15 @@
   },
   "hintPauseOnly": {
     "message": "Preloading is skipped during playback. “Fill buffer” pauses briefly, buffers and continues."
+  },
+  "hintStalled": {
+    "message": "Playback is stalling – the buffer is refilling. Please wait a moment."
+  },
+  "hintLowBuffer": {
+    "message": "Buffer is running low – less than 15 seconds. “Fill buffer” helps."
+  },
+  "hintTabPaused": {
+    "message": "Automatic preloading is paused for this tab. You can still fill manually."
   },
   "playerLabel": {
     "message": "Player"
@@ -100,6 +115,9 @@
   },
   "reasonPausedOnly": {
     "message": "playback running (paused only)"
+  },
+  "reasonTabPaused": {
+    "message": "paused for this tab"
   },
   "reasonIdle": {
     "message": "ready"
@@ -400,5 +418,11 @@
   },
   "feature15": {
     "message": "Stable buffer display while filling – the value stays at your playback position instead of jumping to 0"
+  },
+  "feature16": {
+    "message": "Buffer warning: flags a low buffer and stalled playback in the popup and on the toolbar icon"
+  },
+  "feature17": {
+    "message": "Tab pause: turn off automatic preloading for one tab – until you resume it, close the tab or restart the browser"
   }
 }

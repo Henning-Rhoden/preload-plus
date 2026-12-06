@@ -47,7 +47,10 @@ const render = (status) =>
     return {
       label: document.getElementById('fill-label').textContent,
       disabled: document.getElementById('fill').disabled,
-      hint: document.getElementById('hint').hidden ? '' : document.getElementById('hint').textContent
+      hint: document.getElementById('hint').hidden ? '' : document.getElementById('hint').textContent,
+      pauseHidden: document.getElementById('tab-pause').hidden,
+      pauseLabel: document.getElementById('tab-pause-label').textContent,
+      pausePressed: document.getElementById('tab-pause').getAttribute('aria-pressed')
     };
   })()`;
 
@@ -90,6 +93,40 @@ test('Popup zeigt Puffer-voll-, Teilfüll- und Nicht-vorladbar-Zustand', { skip 
   const live = await popup.evaluate(render({ ...BASE, duration: 0, fillable: false }));
   assert.equal(live.disabled, true);
   assert.match(live.hint, /Livestreams/);
+
+  // Knapper Puffer und Stocken sind Warnungen, blockieren das Füllen aber nicht.
+  const low = await popup.evaluate(render({ ...BASE, lowBuffer: true }));
+  assert.equal(low.disabled, false);
+  assert.match(low.hint, /knapp/);
+  assert.equal(low.pauseLabel, 'Diesen Tab pausieren');
+  assert.equal(low.pausePressed, 'false');
+
+  const stalled = await popup.evaluate(render({ ...BASE, stalled: true }));
+  assert.equal(stalled.disabled, false);
+  assert.match(stalled.hint, /stockt/);
+
+  // Die Tab-Pause lässt sich im Popup erkennen und wieder aufheben; manuelles
+  // Füllen bleibt ausdrücklich möglich.
+  const tabPaused = await popup.evaluate(
+    render({ ...BASE, tabPaused: true, reason: 'tab-paused' })
+  );
+  assert.equal(tabPaused.pauseLabel, 'Tab wieder aktivieren');
+  assert.equal(tabPaused.pausePressed, 'true');
+  assert.equal(tabPaused.pauseHidden, false);
+  assert.equal(tabPaused.disabled, false);
+  assert.match(tabPaused.hint, /für diesen Tab pausiert/);
+
+  const noPage = await popup.evaluate(
+    render({ ...BASE, hasVideo: false, onWatchPage: false })
+  );
+  assert.equal(noPage.pauseHidden, true);
+
+  const pausedOnHome = await popup.evaluate(
+    render({ ...BASE, hasVideo: false, onWatchPage: false, tabPaused: true })
+  );
+  assert.equal(pausedOnHome.pauseHidden, false, 'Pause bleibt aufhebbar');
+  assert.equal(pausedOnHome.pauseLabel, 'Tab wieder aktivieren');
+  assert.equal(pausedOnHome.pausePressed, 'true');
 
   // Konnte die Wiedergabe nicht fortgesetzt werden, ist das der wichtigere
   // Hinweis als "Puffer voll".

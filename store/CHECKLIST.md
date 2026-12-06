@@ -57,7 +57,8 @@ Copy the texts from `store/listing.md`.
 - [ ] Graphics:
   - [ ] Store icon 128×128 (comes from `manifest.json`)
   - [ ] Screenshots 1280×800 (JPG): `store/screenshots/en/` and `store/screenshots/de/`
-        (neu erstellt mit aktueller UI und Version 1.9.1)
+        (01/02 mit aktueller Popup-UI inkl. Tab-Pause-Button, 03/04 mit der
+        Options-UI; alle mit Version 1.9.1)
   - [ ] Small promo tile 440×280: `store/assets/promo-440x280.png`
 - [ ] Website / support URL: optional
 - [ ] Privacy policy URL: the publicly hosted PRIVACY.md
@@ -88,7 +89,7 @@ Copy the texts from `store/listing.md`.
 - [ ] Watch the first reviews for two recurring themes: data usage and the
       still frame during playback. Both are documented in the listing; if they
       still surprise people, adjust the description, not the code.
-- [ ] Keep the tests running (`npm test`, `npm run check`) before every update.
+- [ ] Keep the tests running (`npm test`, `npm run check`, `npm run test:e2e`) before every update.
 - [ ] Expect YouTube player changes; a broken release can be fixed and pushed as
       a new version within the review window.
 

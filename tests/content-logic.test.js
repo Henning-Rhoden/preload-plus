@@ -113,7 +113,7 @@ test('canStartFill blockiert parallele Läufe und laufende Sprünge', () => {
 
 test('shouldSendBadge sendet Wechsel und Heartbeat während eines Sprungs', () => {
   const now = 1_000_000;
-  const base = { busy: true, lastBusy: null, lastSentAt: 0, now };
+  const base = { busy: true, low: false, lastBusy: null, lastLow: false, lastSentAt: 0, now };
   assert.equal(L.shouldSendBadge(base), true);
   assert.equal(L.shouldSendBadge({ ...base, lastBusy: true, lastSentAt: now - 1 }), false);
   assert.equal(
@@ -124,6 +124,57 @@ test('shouldSendBadge sendet Wechsel und Heartbeat während eines Sprungs', () =
   assert.equal(L.shouldSendBadge({ ...base, busy: false, lastBusy: false }), false);
   // Ein Wechsel von idle zu busy gewinnt immer, auch direkt nach einem Senden.
   assert.equal(L.shouldSendBadge({ ...base, lastBusy: false, lastSentAt: now }), true);
+});
+
+test('shouldSendBadge warnt orange und hält den Warnpunkt am Leben', () => {
+  const now = 1_000_000;
+  const base = {
+    busy: false,
+    low: true,
+    lastBusy: false,
+    lastLow: false,
+    lastSentAt: now,
+    now
+  };
+  assert.equal(L.shouldSendBadge(base), true, 'Warnung erscheint');
+  assert.equal(L.shouldSendBadge({ ...base, lastLow: true }), false);
+  assert.equal(
+    L.shouldSendBadge({ ...base, lastLow: true, lastSentAt: now - L.BADGE_HEARTBEAT_MS }),
+    true,
+    'Warnpunkt überlebt einen Worker-Neustart'
+  );
+  assert.equal(L.shouldSendBadge({ ...base, low: false, lastLow: true }), true, 'Warnung endet');
+  // Rot gewinnt und löst keinen Dauer-Heartbeat durch low aus.
+  const busy = { ...base, busy: true, low: true, lastLow: false };
+  assert.equal(L.shouldSendBadge(busy), true);
+  assert.equal(
+    L.shouldSendBadge({ ...busy, lastBusy: true, lastSentAt: now - 5000 }),
+    false
+  );
+  assert.equal(
+    L.shouldSendBadge({ ...busy, lastBusy: true, lastSentAt: now - L.BADGE_HEARTBEAT_MS }),
+    true
+  );
+});
+
+test('bufferWarning erkennt knappen Puffer und Stocken nur bei Wiedergabe', () => {
+  const base = {
+    bufferedAhead: 30,
+    playing: true,
+    tabPaused: false,
+    jumpInProgress: false,
+    stalled: false
+  };
+  assert.equal(L.bufferWarning(base), 'none');
+  assert.equal(L.bufferWarning({ ...base, bufferedAhead: L.LOW_BUFFER_SECONDS - 0.1 }), 'low');
+  // Genau an der Schwelle ist der Puffer noch nicht knapp.
+  assert.equal(L.bufferWarning({ ...base, bufferedAhead: L.LOW_BUFFER_SECONDS }), 'none');
+  assert.equal(L.bufferWarning({ ...base, stalled: true }), 'stalled');
+  assert.equal(L.bufferWarning({ ...base, stalled: true, playing: false }), 'none');
+  assert.equal(L.bufferWarning({ ...base, playing: false, bufferedAhead: 1 }), 'none');
+  assert.equal(L.bufferWarning({ ...base, tabPaused: true, bufferedAhead: 1 }), 'none');
+  assert.equal(L.bufferWarning({ ...base, jumpInProgress: true, bufferedAhead: 1 }), 'none');
+  assert.equal(L.bufferWarning({ ...base, stalled: true, jumpInProgress: true }), 'none');
 });
 
 test('intervalMs bildet alle adaptiven Faktoren ab', () => {
