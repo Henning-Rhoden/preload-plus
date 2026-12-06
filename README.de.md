@@ -107,7 +107,7 @@ einen Fortschrittsbalken. **Puffer auffüllen** pausiert ein laufendes Video, l�
 im Pausenzustand nach und spielt automatisch weiter – der Puffer wächst ohne
 sichtbaren Sprung. Ist das Ziel bereits gepuffert, heißt der Button **Puffer
 voll**; Livestreams, Shorts, Werbung und Videos unter zwei Minuten zeigen einen
-kurzen Hinweis. Erreicht ein Fülllauf in 60 Sekunden nur einen Teil des Ziels,
+kurzen Hinweis. Erreicht ein Fülllauf in rund 60 Sekunden nur einen Teil des Ziels,
 meldet das Popup das – inklusive hinzugekommener Sekunden und Dauer. Setzt der
 Player die Wiedergabe danach nicht fort, sagt das Popup es und bittet um Play. Der Button
 ist nur auf echten Watch-Seiten aktiv. Darunter
@@ -143,7 +143,7 @@ Erweiterungsseiten aktualisieren sich sofort.
 | Wartezeit pro Sprung | 12 s | Danach Abbruch und Halbierung der Sprungweite |
 | Stumm während des Sprungs | an | Verhindert Ton-Aussetzer |
 | Bild während des Sprungs einfrieren | an | Zeigt ein Standbild statt des Positionswechsels |
-| Wann vorladen | Nur bei Pause | Nur bei pausiertem Video (unsichtbar) oder auch während der Wiedergabe (kurzes Standbild) |
+| Wann vorladen | Nur bei pausiertem Video | Nur bei pausiertem Video (unsichtbar) oder auch während der Wiedergabe (kurzes Standbild) |
 | Auch bei unsichtbarem Video vorladen | aus | Hintergrund-Tab oder weggescrollt; bei Aktivierung längere Intervalle und kleinere Sprünge |
 | Datensparmodus beachten | an | Bei Datensparmodus oder sehr langsamer Verbindung nicht automatisch vorladen |
 
@@ -169,7 +169,7 @@ deutlich mehr wird vom Browser wieder verworfen.
 
 ## Grenzen und Nebenwirkungen
 
-- **Nur bei Pause unsichtbar:** Standardmäßig wird nur bei pausiertem Video
+- **Nur bei pausiertem Video:** Standardmäßig wird nur bei pausiertem Video
   gesprungen, wo der Seek nicht auffällt. Ist das Vorladen während der Wiedergabe
   aktiv, reduziert Stummschaltung und Freeze-Frame jeden Sprung auf ein
   Standbild von etwa 0,3–0,5 s.

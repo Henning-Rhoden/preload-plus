@@ -23,7 +23,9 @@
     hopSeconds,
     intervalMs,
     shouldResume,
-    fillAction
+    fillAction,
+    canStartFill,
+    shouldSendBadge
   } = globalThis.YTPL;
 
   const MIN_VIDEO_SECONDS = 120;
@@ -82,6 +84,8 @@
     videoVisible: true,
     videoObserver: null,
     badgeBusy: null,
+    // Letzter Badge-Versand (für den Heartbeat während eines Sprungs).
+    badgeSentAt: 0,
     // Startposition eines laufenden Sprungs. Statusanzeigen messen dort, damit
     // der Puffer während des Sprungs nicht auf 0 fällt.
     jumpOrigin: null,
@@ -393,10 +397,11 @@
    * Gibt 'ok', 'timeout', 'capped' oder 'skipped' zurück; 'timeout' bedeutet,
    * dass die Sprungweite bereits halbiert wurde.
    */
-  async function jumpOnce() {
+  async function jumpOnce({ maxHoldMs = Infinity } = {}) {
     const v = currentVideo();
     if (!v || state.jumpInProgress) return 'skipped';
     if (!Number.isFinite(v.duration) || v.duration < MIN_VIDEO_SECONDS) return 'skipped';
+    if (maxHoldMs <= 0) return 'skipped';
     if (adPlaying()) return 'skipped';
 
     const origin = v.currentTime;
@@ -428,9 +433,12 @@
       state.suppressUserMarksUntil = Date.now() + SELF_ACTION_WINDOW_MS;
       state.expectSeekUntil = Date.now() + 1500;
       v.currentTime = target;
+      const holdLimit = Number.isFinite(maxHoldMs)
+        ? Math.max(0, maxHoldMs)
+        : state.settings.stepTimeoutMs;
       holdMs = wasPaused
-        ? state.settings.stepTimeoutMs
-        : Math.min(state.settings.stepTimeoutMs, PLAYING_HOLD_MAX_MS);
+        ? Math.min(state.settings.stepTimeoutMs, holdLimit)
+        : Math.min(state.settings.stepTimeoutMs, PLAYING_HOLD_MAX_MS, holdLimit);
       buffered = await waitForBuffer(v, target, holdMs, wasPaused ? () => !v.paused : null);
       abortedByPlay = wasPaused && !buffered && !v.paused;
       if (buffered && wasPaused) await sleep(200);
@@ -516,8 +524,19 @@
 
   function reportBadge() {
     const busy = state.jumpInProgress;
-    if (busy === state.badgeBusy) return;
+    const now = Date.now();
+    if (
+      !shouldSendBadge({
+        busy,
+        lastBusy: state.badgeBusy,
+        lastSentAt: state.badgeSentAt,
+        now
+      })
+    ) {
+      return;
+    }
     state.badgeBusy = busy;
+    state.badgeSentAt = now;
     try {
       chrome.runtime.sendMessage({ type: 'badge', busy }, () => void chrome.runtime.lastError);
     } catch {
@@ -566,7 +585,16 @@
    * Speichert gewonnenen Puffer und Dauer für das Popup-Feedback.
    */
   async function fillBuffer() {
-    if (state.manualRunning || !onWatchPage()) return;
+    // Nicht mit einem laufenden Sprung oder einem anderen Fülllauf kollidieren.
+    if (
+      !canStartFill({
+        manualRunning: state.manualRunning,
+        jumpInProgress: state.jumpInProgress,
+        onWatchPage: onWatchPage()
+      })
+    ) {
+      return;
+    }
     const v = currentVideo();
     if (!v || adPlaying()) return;
     // Livestreams (duration = Infinity) und Kurzvideos lohnen sich nicht.
@@ -575,10 +603,12 @@
     state.manualRunning = true;
     // Ein altes Teilfüll-Ergebnis darf während des neuen Laufs nicht angezeigt werden.
     state.lastFill = null;
-    const wasPlaying = !v.paused;
     const startedAt = Date.now();
-    const aheadBefore = bufferedAhead(v);
+    let wasPlaying = false;
+    let aheadBefore = 0;
     try {
+      wasPlaying = !v.paused;
+      aheadBefore = bufferedAhead(v);
       if (wasPlaying) {
         // Unser eigenes Pause-Event soll nicht als Nutzeraktion gelten.
         state.suppressUserMarksUntil = Date.now() + SELF_ACTION_WINDOW_MS;
@@ -595,9 +625,14 @@
         if (bufferedAhead(v) >= state.settings.targetSeconds) break;
         if (!v.isConnected || Date.now() > deadline) break;
 
+        // Der letzte Sprung bekommt nur noch die Restzeit, damit das Budget
+        // nicht um eine volle Wartezeit überschritten wird.
+        const remaining = deadline - Date.now();
+        if (remaining < 1000) break;
+
         const hopBefore = state.effectiveHop;
         const aheadBeforeJump = bufferedAhead(v);
-        const result = await jumpOnce();
+        const result = await jumpOnce({ maxHoldMs: remaining });
 
         if (result === 'ok') {
           timeouts = 0;
@@ -621,33 +656,39 @@
         await sleep(250);
       }
     } finally {
-      const aheadAfter = v.isConnected ? bufferedAhead(v) : aheadBefore;
-      const gained = Math.max(0, Math.round(aheadAfter - aheadBefore));
-      const full = v.isConnected && bufferedAhead(v) >= state.settings.targetSeconds;
-      const touchedByUser = state.lastUserActionAt > startedAt;
+      try {
+        const aheadAfter = v.isConnected ? bufferedAhead(v) : aheadBefore;
+        const gained = Math.max(0, Math.round(aheadAfter - aheadBefore));
+        const full = v.isConnected && bufferedAhead(v) >= state.settings.targetSeconds;
+        const touchedByUser = state.lastUserActionAt > startedAt;
 
-      // Nur fortsetzen, wenn der Nutzer nicht selbst eingegriffen hat und das
-      // Video vorher wirklich lief. Das Ergebnis wird gespeichert, damit das
-      // Popup eine pausierte Wiedergabe nicht stillschweigend hinnimmt.
-      let resumed = null;
-      if (
-        v.isConnected &&
-        shouldResume({ wasPlaying, paused: v.paused, ended: v.ended, touchedByUser })
-      ) {
-        resumed = await resumePlayback(v);
+        // Nur fortsetzen, wenn der Nutzer nicht selbst eingegriffen hat und das
+        // Video vorher wirklich lief. Das Ergebnis wird gespeichert, damit das
+        // Popup eine pausierte Wiedergabe nicht stillschweigend hinnimmt.
+        let resumed = null;
+        if (
+          v.isConnected &&
+          shouldResume({ wasPlaying, paused: v.paused, ended: v.ended, touchedByUser })
+        ) {
+          resumed = await resumePlayback(v);
+        }
+
+        // Erst den Lauf beenden, dann den Grund bestimmen: blockReason() kann
+        // currentVideo() aufrufen und dabei lastFill für ein neues Video leeren.
+        state.manualRunning = false;
+        const reason = blockReason() || 'running';
+        state.lastFill = {
+          result: full ? 'full' : 'partial',
+          at: Date.now(),
+          gained,
+          durationMs: Date.now() - startedAt,
+          resumed
+        };
+        state.lastReason = reason;
+      } finally {
+        // Auch wenn resumePlayback oder blockReason wirft, darf kein Lauf hängen.
+        state.manualRunning = false;
       }
-
-      state.lastFill = {
-        result: full ? 'full' : 'partial',
-        at: Date.now(),
-        gained,
-        durationMs: Date.now() - startedAt,
-        resumed
-      };
-      state.manualRunning = false;
-      // Sonst würde die Statuszeile im Popup bis zu eine Sekunde lang "busy"
-      // anzeigen, obwohl der Lauf vorbei ist.
-      state.lastReason = blockReason() || 'running';
     }
   }
 

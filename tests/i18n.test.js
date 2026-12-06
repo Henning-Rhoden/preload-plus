@@ -21,7 +21,7 @@ const locale = {
   literal: { message: 'Preis: 5$$' }
 };
 
-function loadI18n() {
+function loadI18n({ language = 'de', fetchImpl } = {}) {
   const listeners = [];
   const chrome = {
     i18n: {
@@ -30,7 +30,7 @@ function loadI18n() {
     },
     runtime: { getURL: (file) => `chrome-extension://test/${file}` },
     storage: {
-      sync: { get: (defaults, callback) => callback({ language: 'de' }) },
+      sync: { get: (defaults, callback) => callback({ language }) },
       onChanged: { addListener: (listener) => listeners.push(listener) }
     }
   };
@@ -41,7 +41,7 @@ function loadI18n() {
   const sandbox = {
     chrome,
     document,
-    fetch: async () => ({ ok: true, json: async () => locale }),
+    fetch: fetchImpl || (async () => ({ ok: true, json: async () => locale })),
     console
   };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'i18n.js'), 'utf8'), sandbox, {
@@ -59,6 +59,36 @@ test('t setzt Platzhalter aus der gewählten Locale ein', async () => {
   assert.equal(sandbox.I18N.t('pair', ['A', 'B']), 'A und B');
   assert.equal(sandbox.I18N.t('plain'), 'Ohne Platzhalter');
   assert.equal(sandbox.I18N.t('literal'), 'Preis: 5$');
+  // Ersetzungswerte dürfen nicht als $-Muster interpretiert werden.
+  assert.equal(sandbox.I18N.t('greeting', ['A$&B']), 'Hallo A$&B!');
+});
+
+test('ein langsamer älterer Sprachwechsel überschreibt den neueren nicht', async () => {
+  const en = {
+    greeting: { message: 'Hello $NAME$!', placeholders: { name: { content: '$1' } } }
+  };
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const sandbox = loadI18n({
+    language: 'en',
+    fetchImpl: async (url) => {
+      if (url.includes('/de/')) {
+        await sleep(25);
+        return { ok: true, json: async () => locale };
+      }
+      return { ok: true, json: async () => en };
+    }
+  });
+  await sandbox.I18N.ready;
+  assert.equal(sandbox.I18N.locale, 'en');
+
+  // Deutsch wird zuerst angefragt, ist aber langsamer als das bereits
+  // gecachte Englisch. Der spätere Aufruf muss gewinnen.
+  const slowGerman = sandbox.I18N.setLanguage('de');
+  const fastEnglish = sandbox.I18N.setLanguage('en');
+  await Promise.all([slowGerman, fastEnglish]);
+
+  assert.equal(sandbox.I18N.locale, 'en');
+  assert.equal(sandbox.I18N.t('greeting', 'Buffy'), 'Hello Buffy!');
 });
 
 test('t fällt bei unbekannten Schlüsseln auf chrome.i18n zurück', async () => {

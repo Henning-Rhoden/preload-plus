@@ -46,6 +46,26 @@ function updateTargetWarning() {
   targetWarning.hidden = !tooLarge;
 }
 
+let editing = false;
+
+/**
+ * Übernimmt gespeicherte Werte, ohne ein Feld zu verlieren, in dem der Nutzer
+ * schon tippt (der Storage-Callback kann nach dem ersten Fokus eintreffen).
+ */
+function applyStoredSettings(stored) {
+  const active = document.activeElement;
+  const keep =
+    active && active.id && active.matches('input, select')
+      ? { id: active.id, value: active.value, checked: active.checked }
+      : null;
+  toForm(sanitize(stored));
+  if (!keep) return;
+  const element = field(keep.id);
+  if (!element) return;
+  if (element.type === 'checkbox') element.checked = keep.checked;
+  else element.value = keep.value;
+}
+
 function toForm(settings) {
   field('language').value = settings.language;
   field('enabled').checked = Boolean(settings.enabled);
@@ -143,12 +163,11 @@ function scheduleSave() {
 // Ohne Standardwerte lesen, damit sanitize alte pauseOnly-Speicherstände
 // erkennen und in preloadMode übersetzen kann.
 chrome.storage.sync.get(null, (stored) => {
-  toForm(sanitize(stored));
+  applyStoredSettings(stored);
 });
 
 // Änderungen aus einem anderen Tab (oder über Popup/Tastenkürzel) übernehmen,
 // aber niemals ein Feld überschreiben, in dem gerade getippt wird.
-let editing = false;
 for (const element of document.querySelectorAll('input, select')) {
   element.addEventListener('focus', () => {
     editing = true;
@@ -161,7 +180,7 @@ for (const element of document.querySelectorAll('input, select')) {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'sync' || editing) return;
   chrome.storage.sync.get(null, (stored) => {
-    if (!editing) toForm(sanitize(stored));
+    if (!editing) applyStoredSettings(stored);
   });
 });
 

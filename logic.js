@@ -23,6 +23,10 @@
   // So viele Timeouts in Folge darf das manuelle Füllen mit kleinerer Weite
   // erneut versuchen, bevor es aufgibt.
   const FILL_MAX_TIMEOUTS = 4;
+  // Ein laufender Sprung hält den Hintergrund-Worker nicht am Leben. Damit der
+  // Badge-Punkt nach einem Worker-Neustart nicht dauerhaft verschwindet, sendet
+  // der Content-Script während eines Sprungs in diesem Abstand ein Lebenszeichen.
+  const BADGE_HEARTBEAT_MS = 10000;
 
   const roundTenth = (value) => Math.round(value * 10) / 10;
 
@@ -92,6 +96,25 @@
   }
 
   /**
+   * Ein manueller Fülllauf darf weder einen anderen Lauf noch einen laufenden
+   * Sprung überlappen. Sonst liefert jumpOnce sofort 'skipped' und der Lauf
+   * endet mit einem irreführenden Teilergebnis.
+   */
+  function canStartFill({ manualRunning, jumpInProgress, onWatchPage }) {
+    return !manualRunning && !jumpInProgress && Boolean(onWatchPage);
+  }
+
+  /**
+   * Badge-Nachrichten werden bei Zustandswechseln gesendet und während eines
+   * laufenden Sprungs zusätzlich als Heartbeat. So überlebt der Punkt einen
+   * Neustart des MV3-Workers, ohne dass ein alter Punkt ewig stehen bleibt.
+   */
+  function shouldSendBadge({ busy, lastBusy, lastSentAt, now }) {
+    if (busy !== lastBusy) return true;
+    return Boolean(busy) && now - lastSentAt >= BADGE_HEARTBEAT_MS;
+  }
+
+  /**
    * Adaptives Intervall: länger bei Wiedergabe, nach wenig Zugewinn, nahe am
    * Ziel und im Hintergrund.
    */
@@ -124,6 +147,7 @@
     UNSEEN_HOP_FACTOR,
     UNSEEN_INTERVAL_FACTOR,
     FILL_MAX_TIMEOUTS,
+    BADGE_HEARTBEAT_MS,
     bufferedAhead,
     bufferedAheadAt,
     bufferedTotal,
@@ -131,6 +155,8 @@
     hopSeconds,
     intervalMs,
     shouldResume,
-    fillAction
+    fillAction,
+    canStartFill,
+    shouldSendBadge
   });
 })();

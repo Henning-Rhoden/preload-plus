@@ -102,6 +102,30 @@ test('fillAction versucht nur mit schrumpfender Weite oder Zugewinn erneut', () 
   assert.equal(L.fillAction({ ...base, timeouts: L.FILL_MAX_TIMEOUTS + 1 }), 'stop');
 });
 
+test('canStartFill blockiert parallele Läufe und laufende Sprünge', () => {
+  const base = { manualRunning: false, jumpInProgress: false, onWatchPage: true };
+  assert.equal(L.canStartFill(base), true);
+  assert.equal(L.canStartFill({ ...base, manualRunning: true }), false);
+  assert.equal(L.canStartFill({ ...base, jumpInProgress: true }), false);
+  assert.equal(L.canStartFill({ ...base, onWatchPage: false }), false);
+  assert.equal(L.canStartFill({ ...base, manualRunning: true, jumpInProgress: true }), false);
+});
+
+test('shouldSendBadge sendet Wechsel und Heartbeat während eines Sprungs', () => {
+  const now = 1_000_000;
+  const base = { busy: true, lastBusy: null, lastSentAt: 0, now };
+  assert.equal(L.shouldSendBadge(base), true);
+  assert.equal(L.shouldSendBadge({ ...base, lastBusy: true, lastSentAt: now - 1 }), false);
+  assert.equal(
+    L.shouldSendBadge({ ...base, lastBusy: true, lastSentAt: now - L.BADGE_HEARTBEAT_MS }),
+    true
+  );
+  assert.equal(L.shouldSendBadge({ ...base, busy: false, lastBusy: true }), true);
+  assert.equal(L.shouldSendBadge({ ...base, busy: false, lastBusy: false }), false);
+  // Ein Wechsel von idle zu busy gewinnt immer, auch direkt nach einem Senden.
+  assert.equal(L.shouldSendBadge({ ...base, lastBusy: false, lastSentAt: now }), true);
+});
+
 test('intervalMs bildet alle adaptiven Faktoren ab', () => {
   const base = {
     intervalSeconds: 6,

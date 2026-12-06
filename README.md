@@ -105,7 +105,7 @@ progress bar. **Fill buffer** pauses a playing video, preloads while paused and
 resumes automatically – the buffer grows without a visible hop. It only works on
 real watch pages. When the target is already buffered the button reads **Buffer
 full**; live streams, Shorts, ads and videos under two minutes show a short hint
-instead. A fill that reaches only part of the target within 60 seconds reports
+instead. A fill that reaches only part of the target within about 60 seconds reports
 that in the popup, including how many seconds were added and how long the run
 took. If the player does not resume playback afterwards, the popup says so and
 asks you to press play. Under the button a small diagnostics block shows the current

@@ -31,6 +31,22 @@
   abgeleitet, statt bei der nächsten Eingabe zu springen.
 - **Statuszeile nach dem Füllen:** Sie zeigt nicht mehr bis zu eine Sekunde
   lang „lädt gerade nach“, obwohl der Lauf beendet ist.
+- **Füllen startet nicht mehr mitten im Sprung:** Ein laufender Sprung und ein
+  manueller Lauf schließen sich aus. Sonst endete der Lauf sofort mit einem
+  irreführenden Teilergebnis und konnte die Wiedergabe parallel zum Sprung
+  umschalten.
+- **Sprachwechsel bleibt konsistent:** Ein langsamer älterer Locale-Fetch
+  überschreibt keine neuere Auswahl mehr. `$&`/`$1` in Ersetzungswerten werden
+  nicht länger als Ersetzungsmuster interpretiert.
+- **Füllergebnis und Status bleiben zusammen:** Der Grund wird vor dem Ergebnis
+  bestimmt, damit ein Player-Wechsel das gerade gesetzte `lastFill` nicht
+  löscht. Das 60-Sekunden-Budget gilt jetzt auch für den letzten Sprung.
+- **Badge-Heartbeat:** Während eines Sprungs sendet der Content-Script alle
+  zehn Sekunden ein Lebenszeichen. Ein Worker-Neustart reißt den Punkt damit
+  nicht mehr dauerhaft ab.
+- **Store und Doku:** Die Screenshots 03/04 zeigen die aktuelle
+  Einstellungs-UI; die README-Bezeichnungen für „Wann vorladen“ sind
+  angeglichen.
 
 ## 1.9.1
 

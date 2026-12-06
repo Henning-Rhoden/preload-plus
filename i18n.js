@@ -47,7 +47,9 @@
           `\\$${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\$`,
           'gi'
         );
-        message = message.replace(token, value === undefined ? '' : String(value));
+        // Funktion als Ersatz: Ein Wert mit "$&" darf nicht als
+        // Ersetzungsmuster interpretiert werden.
+        message = message.replace(token, () => (value === undefined ? '' : String(value)));
       }
     }
     // "$$" ist laut Chrome die Schreibweise für ein einzelnes Dollarzeichen.
@@ -89,19 +91,16 @@
   }
 
   async function loadLocale(target) {
-    if (cache.has(target)) {
-      messages = cache.get(target);
-      return;
-    }
+    if (cache.has(target)) return cache.get(target);
     try {
       const response = await fetch(chrome.runtime.getURL(`_locales/${target}/messages.json`));
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const json = await response.json();
       cache.set(target, json);
-      messages = json;
+      return json;
     } catch {
       // Fallback: die vom Browser automatisch gewählte Sprache.
-      messages = {};
+      return {};
     }
   }
 
@@ -109,9 +108,12 @@
     const token = ++request;
     locale = resolveLocale(preference);
     document.documentElement.lang = locale;
-    await loadLocale(locale);
-    // Eine spätere Auswahl (z. B. via storage.onChanged) gewinnt.
+    const loaded = await loadLocale(locale);
+    // Eine spätere Auswahl (z. B. via storage.onChanged) gewinnt. Auch der
+    // Sprachvorrat wird erst hier gesetzt: Ein langsamer älterer Fetch darf
+    // die bereits angezeigten Labels der neueren Sprache nicht überschreiben.
     if (token !== request) return locale;
+    messages = loaded;
     apply();
     return locale;
   }

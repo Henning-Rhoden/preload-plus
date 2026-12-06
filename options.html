@@ -42,10 +42,10 @@
         <div class="row">
           <div class="row-text">
             <span class="row-title" data-i18n="presetTitle">Voreinstellung</span>
-            <span class="row-desc" data-i18n="presetDesc">Schnelle Profile für Zielpuffer, Sprungweite und Intervalle. Eigene Änderungen schalten auf „Benutzerdefiniert“.</span>
+            <span class="row-desc" id="preset-desc" data-i18n="presetDesc">Schnelle Profile für Zielpuffer, Sprungweite und Intervalle. Eigene Änderungen schalten auf „Benutzerdefiniert“.</span>
           </div>
           <span class="field">
-            <select id="preset" data-i18n-aria-label="presetTitle" aria-label="Voreinstellung">
+            <select id="preset" data-i18n-aria-label="presetTitle" aria-label="Voreinstellung" aria-describedby="preset-desc">
               <option value="conservative" data-i18n="presetConservative">Konservativ</option>
               <option value="normal" data-i18n="presetNormal">Normal</option>
               <option value="aggressive" data-i18n="presetAggressive">Aggressiv</option>
