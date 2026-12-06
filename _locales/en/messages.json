@@ -63,13 +63,19 @@
     "message": "Preloading is skipped during playback. “Fill buffer” pauses briefly, buffers and continues."
   },
   "hintStalled": {
-    "message": "Playback is stalling – the buffer is refilling. Please wait a moment."
+    "message": "Playback is stalling – the buffer is low. “Fill buffer” helps."
   },
   "hintLowBuffer": {
     "message": "Buffer is running low – less than 15 seconds. “Fill buffer” helps."
   },
   "hintTabPaused": {
     "message": "Automatic preloading is paused for this tab. You can still fill manually."
+  },
+  "hintTabPausedNotFillable": {
+    "message": "Automatic preloading is paused for this tab. Live streams, Shorts and ads can't be preloaded."
+  },
+  "hintTabPausedFull": {
+    "message": "Automatic preloading is paused for this tab. Target buffer already reached."
   },
   "playerLabel": {
     "message": "Player"
@@ -420,7 +426,7 @@
     "message": "Stable buffer display while filling – the value stays at your playback position instead of jumping to 0"
   },
   "feature16": {
-    "message": "Buffer warning: flags a low buffer and stalled playback in the popup and on the toolbar icon"
+    "message": "Buffer warning: flags a low buffer and stalled playback in the popup and on the toolbar icon, only while enabled"
   },
   "feature17": {
     "message": "Tab pause: turn off automatic preloading for one tab – until you resume it, close the tab or restart the browser"

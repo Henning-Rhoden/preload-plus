@@ -157,3 +157,97 @@ test('Füllen vergrößert den Puffer, setzt fort und stellt die Tab-Pause nach 
     return current;
   }, 5000, 100);
 });
+
+test('Stall-Warnung erscheint bei unterbrochener Wiedergabe', { skip, timeout: 120000 }, async (t) => {
+  const ctx = await launch();
+  t.after(() => ctx.close());
+
+  const ext = await ctx.newPage(`chrome-extension://${ctx.extId}/about.html`);
+  const page = await ctx.newPage(VIDEO_URL);
+  // YouTube pausiert programmatische Wiedergaben in der Automatisierung
+  // gelegentlich selbst. Für diesen Test bleibt das Video laufen; gefüllt
+  // wird hier nicht.
+  await page.evaluate('HTMLMediaElement.prototype.pause = function () {};');
+
+  const started = await waitFor(async () => {
+    const result = await page.evaluate(`(async () => {
+      const v = document.querySelector('video.html5-main-video, video');
+      if (!v || !Number.isFinite(v.duration) || v.duration < 120) return null;
+      v.muted = true;
+      if (v.currentTime < 5) v.currentTime = 20;
+      try { await v.play(); } catch {}
+      return { paused: v.paused, duration: v.duration };
+    })()`);
+    if (!result) throw new Error('Video noch nicht bereit');
+    return result;
+  }, 45000, 800);
+  assert.ok(Number.isFinite(started.duration) && started.duration > 120, 'Video ist lang genug');
+
+  const tabId = await ext.evaluate(`(async () => {
+    const tabs = await chrome.tabs.query({});
+    const tab = tabs.find((entry) => entry.url && entry.url.includes('youtube.com/watch'));
+    return tab ? tab.id : null;
+  })()`);
+  assert.ok(tabId, 'YouTube-Tab gefunden');
+
+  const status = () =>
+    ext.evaluate(`(async () => {
+      try { return await chrome.tabs.sendMessage(${tabId}, { type: 'status' }); }
+      catch { return null; }
+    })()`);
+
+  await waitFor(async () => {
+    const current = await status();
+    if (!current || !current.hasVideo) throw new Error('Content-Script noch nicht bereit');
+    return current;
+  }, 30000, 500);
+
+  await page.send('Network.enable');
+  const target = await page.evaluate(`(() => {
+    const v = document.querySelector('video.html5-main-video, video');
+    if (!v) return null;
+    let bufferEnd = 0;
+    for (let i = 0; i < v.buffered.length; i++) {
+      bufferEnd = Math.max(bufferEnd, v.buffered.end(i));
+    }
+    return Math.min(v.duration - 2, Math.max(v.currentTime + 30, bufferEnd + 20));
+  })()`);
+  assert.ok(Number.isFinite(target), 'Zielposition für den Stall-Test vorhanden');
+
+  // Offline schalten und über den Puffer hinaus springen. Der Player kann das
+  // Segment nicht laden, der Content-Script muss nach 1,2 s warnen. `play()`
+  // wird nicht awaited: Bei fehlenden Daten bleibt sein Promise offen, während
+  // das Video bereits auf `waiting` steht.
+  await page.send('Network.emulateNetworkConditions', {
+    offline: true,
+    latency: 0,
+    downloadThroughput: 0,
+    uploadThroughput: 0
+  });
+  const setup = await page.evaluate(`(() => {
+    const v = document.querySelector('video.html5-main-video, video');
+    v.muted = true;
+    v.currentTime = ${target};
+    try { v.play().catch(() => {}); } catch {}
+    return { paused: v.paused, currentTime: v.currentTime };
+  })()`);
+  assert.equal(setup.paused, false, 'Wiedergabe läuft im Stall-Test');
+
+  try {
+    const stalled = await waitFor(async () => {
+      const current = await status();
+      if (!current) throw new Error('kein Status');
+      if (!current.stalled) throw new Error('Stocken noch nicht erkannt');
+      return current;
+    }, 15000, 300);
+    assert.equal(stalled.stalled, true);
+    assert.equal(stalled.onWatchPage, true);
+  } finally {
+    await page.send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 0,
+      downloadThroughput: -1,
+      uploadThroughput: -1
+    });
+  }
+});

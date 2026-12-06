@@ -104,6 +104,8 @@ test('Popup zeigt Puffer-voll-, Teilfüll- und Nicht-vorladbar-Zustand', { skip 
   const stalled = await popup.evaluate(render({ ...BASE, stalled: true }));
   assert.equal(stalled.disabled, false);
   assert.match(stalled.hint, /stockt/);
+  assert.match(stalled.hint, /Puffer ist knapp/);
+  assert.doesNotMatch(stalled.hint, /wird nachgeladen/);
 
   // Die Tab-Pause lässt sich im Popup erkennen und wieder aufheben; manuelles
   // Füllen bleibt ausdrücklich möglich.
@@ -115,6 +117,24 @@ test('Popup zeigt Puffer-voll-, Teilfüll- und Nicht-vorladbar-Zustand', { skip 
   assert.equal(tabPaused.pauseHidden, false);
   assert.equal(tabPaused.disabled, false);
   assert.match(tabPaused.hint, /für diesen Tab pausiert/);
+
+  // Bei nicht füllbarem Video oder erreichtem Ziel darf der Pause-Hinweis
+  // kein manuelles Füllen versprechen.
+  const tabPausedLive = await popup.evaluate(
+    render({ ...BASE, duration: 0, fillable: false, tabPaused: true, reason: 'tab-paused' })
+  );
+  assert.equal(tabPausedLive.disabled, true);
+  assert.match(tabPausedLive.hint, /pausiert/);
+  assert.match(tabPausedLive.hint, /Livestreams/);
+  assert.doesNotMatch(tabPausedLive.hint, /Manuelles Füllen/);
+
+  const tabPausedFull = await popup.evaluate(
+    render({ ...BASE, bufferedAhead: 240, full: true, tabPaused: true, reason: 'tab-paused' })
+  );
+  assert.equal(tabPausedFull.disabled, true);
+  assert.match(tabPausedFull.hint, /pausiert/);
+  assert.match(tabPausedFull.hint, /Zielpuffer/);
+  assert.doesNotMatch(tabPausedFull.hint, /Manuelles Füllen/);
 
   const noPage = await popup.evaluate(
     render({ ...BASE, hasVideo: false, onWatchPage: false })

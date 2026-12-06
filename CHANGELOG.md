@@ -2,6 +2,10 @@
 
 ## 1.10.0
 
+- **Warnsemantik und Hinweise:** Low-Buffer-/Stall-Warnung und oranger Badge
+  erscheinen nur noch bei aktiver Erweiterung. Bei pausiertem Tab verspricht
+  der Hinweis bei Livestreams oder erreichtem Ziel kein manuelles Füllen mehr;
+  der Stall-Text stellt klar, dass die Erweiterung nur warnt.
 - **Low-Buffer- und Stall-Warnung:** Bei laufender Wiedergabe erscheint ein
   oranger Badge-Punkt und ein Popup-Hinweis, wenn weniger als 15 Sekunden
   Puffer voraus sind oder die Wiedergabe länger als 1,2 Sekunden stockt.
@@ -36,6 +40,8 @@
   statt den Zustand stillschweigend zu übernehmen.
 - **Keine doppelten Nutzer-Listener:** Wird dasselbe Video-Element erneut
   eingehängt, werden Seek-/Play-/Pause-Listener nicht mehrfach registriert.
+- **Tab-Pause beim Laden:** Eine späte Antwort der Startabfrage überschreibt
+  keinen inzwischen erfolgten Klick mehr.
 - **Preset „Benutzerdefiniert“ ist stabil:** Es ist ein reiner Anzeigezustand
   (nicht mehr direkt wählbar) und wird immer aus den tatsächlichen Werten
   abgeleitet, statt bei der nächsten Eingabe zu springen.

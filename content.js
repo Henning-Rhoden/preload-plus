@@ -93,6 +93,7 @@
     // zum Aufheben oder Tab-Schließen bestehen (im Hintergrund gespeichert).
     tabPaused: false,
     tabPauseLoaded: false,
+    tabPauseGeneration: 0,
     // Kurzzeitiges Stocken wird erst nach STALL_GRACE_MS zur Warnung.
     stalled: false,
     stallTimer: null,
@@ -128,8 +129,12 @@
    * Reload hier wieder eingesetzt.
    */
   function loadTabPause() {
+    const generation = ++state.tabPauseGeneration;
     try {
       chrome.runtime.sendMessage({ type: 'tabPauseState' }, (response) => {
+        // Ein später Antwortwert darf einen inzwischen erfolgten Klick nicht
+        // überschreiben.
+        if (generation !== state.tabPauseGeneration) return;
         if (chrome.runtime.lastError) {
           state.tabPauseLoaded = true;
           return;
@@ -139,7 +144,7 @@
       });
     } catch {
       // Ohne Hintergrund bleibt das automatische Vorladen wie bisher aktiv.
-      state.tabPauseLoaded = true;
+      if (generation === state.tabPauseGeneration) state.tabPauseLoaded = true;
     }
   }
 
@@ -594,6 +599,7 @@
     // Watch-Kontext; eine Aufforderung zum Füllen wäre dort irreführend.
     if (!v || !onWatchPage() || !isFillable(v)) return 'none';
     return bufferWarning({
+      enabled: state.settings.enabled,
       bufferedAhead: bufferedAhead(v),
       playing: !v.paused,
       tabPaused: state.tabPaused,
@@ -860,6 +866,9 @@
     }
 
     if (msg.type === 'setTabPaused') {
+      // Eine noch laufende Startabfrage darf diesen neueren Zustand nicht
+      // nachträglich überschreiben.
+      state.tabPauseGeneration += 1;
       state.tabPaused = Boolean(msg.value);
       state.tabPauseLoaded = true;
       if (state.tabPaused) {

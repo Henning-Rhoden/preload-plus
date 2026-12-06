@@ -171,6 +171,8 @@ test('bufferWarning erkennt knappen Puffer und Stocken nur bei Wiedergabe', () =
   assert.equal(L.bufferWarning({ ...base, bufferedAhead: L.LOW_BUFFER_SECONDS }), 'none');
   assert.equal(L.bufferWarning({ ...base, stalled: true }), 'stalled');
   assert.equal(L.bufferWarning({ ...base, stalled: true, playing: false }), 'none');
+  assert.equal(L.bufferWarning({ ...base, enabled: false, bufferedAhead: 1 }), 'none');
+  assert.equal(L.bufferWarning({ ...base, enabled: false, stalled: true }), 'none');
   assert.equal(L.bufferWarning({ ...base, playing: false, bufferedAhead: 1 }), 'none');
   assert.equal(L.bufferWarning({ ...base, tabPaused: true, bufferedAhead: 1 }), 'none');
   assert.equal(L.bufferWarning({ ...base, jumpInProgress: true, bufferedAhead: 1 }), 'none');

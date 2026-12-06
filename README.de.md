@@ -37,7 +37,7 @@ vorhandenen Player nur dazu, mehr von dem zu laden, was ohnehin gestreamt wird.
 - **Low-Buffer- und Stall-Warnung** – bei laufender Wiedergabe erscheinen ein
   oranger Toolbar-Punkt und ein Popup-Hinweis, wenn weniger als 15 Sekunden
   Puffer voraus sind oder die Wiedergabe länger als 1,2 Sekunden stockt; die
-  Warnung füllt nicht automatisch
+  Warnung erscheint nur bei aktiver Erweiterung und füllt nicht automatisch
 - **Per-Tab-Pause** – stoppt das automatische Vorladen für den aktuellen Tab,
   bis du es aufhebst oder den Tab schließt; manuelles Füllen und der globale
   Aktiv-Schalter bleiben unberührt
@@ -154,7 +154,7 @@ Erweiterungsseiten aktualisieren sich sofort.
 | Option | Standard | Bedeutung |
 | --- | --- | --- |
 | Sprache | Automatisch | Browsersprache folgen oder die UI fest auf Deutsch/Englisch stellen |
-| Erweiterung aktiv | an | Auf jeder Watch-Seite automatisch nachladen; manuelles Füllen bleibt möglich |
+| Erweiterung aktiv | an | Auf jeder Watch-Seite automatisch nachladen; manuelles Füllen bleibt möglich; Warnungen nur bei aktiver Erweiterung |
 | Voreinstellung | Normal | Konservativ / Normal / Aggressiv / Benutzerdefiniert – setzt Ziel, Sprung und Intervalle; Benutzerdefiniert erscheint, wenn die Werte zu keinem Profil passen |
 | Zielpuffer | 4 min | Wie viel Video voraus geladen sein soll |
 | Sprung über das Puffer-Ende | 3 s | Gemessen lückenlos; bei Lücken oder Timeout automatisch halbiert |
@@ -206,8 +206,9 @@ deutlich mehr wird vom Browser wieder verworfen.
 - **Nicht betroffen:** Werbung, Livestreams, Shorts und Videos unter zwei Minuten
   werden übersprungen.
 - **Warnung, keine Garantie:** Die Low-Buffer-/Stall-Warnung beginnt bei 15 s
-  Puffer und 1,2 s Stocken. Sie füllt nie automatisch, ein Stocken kann die
-  Wiedergabe also weiterhin unterbrechen; **Puffer auffüllen** hilft bei Bedarf.
+  Puffer und 1,2 s Stocken, aber nur bei aktiver Erweiterung. Sie füllt nie
+  automatisch, ein Stocken kann die Wiedergabe also weiterhin unterbrechen;
+  **Puffer auffüllen** hilft bei Bedarf.
 - **Per-Tab-Pause ist lokal:** Sie liegt in `chrome.storage.session`, überlebt
   Navigation und Reload, endet mit dem Tab oder der Browser-Sitzung und wird
   nicht synchronisiert. Manuelles Füllen und der globale Schalter bleiben aktiv.
@@ -290,6 +291,7 @@ _locales/            Deutsche und englische UI-Texte
 icons/               16 / 32 / 48 / 128 px Icons
 tests/               Node-Tests (ohne Abhängigkeiten)
 test/e2e/            Lokale Browsertests (Brave oder Chrome)
+scripts/             Release-Prüfungen (ohne Abhängigkeiten)
 store/               Store-Listing, Checkliste, Screenshots, Promo-Tile
 PRIVACY.md           Datenschutzerklärung für den Store
 package.json         Test- und Prüfskripte
@@ -305,6 +307,7 @@ README.de.md         Deutsche Dokumentation
 npm test             # Unit- und Konsistenztests, ohne Abhängigkeiten
 npm run check        # Syntaxprüfung aller Skripte
 npm run test:e2e     # Popup, Options und About im echten Browser
+npm run check:release # Version, Doku, Screenshots und Store-Dateien prüfen
 ```
 
 Die Node-Tests prüfen Einstellungs-Validierung und Preset-Erkennung, Manifest,
@@ -315,8 +318,8 @@ Seiten, prüfen die Füllzustände und die Preset-Umschaltung; sie brauchen ein
 lokales Brave oder Chrome (Pfad über `BROWSER_PATH`, Standard `brave-browser`).
 Die UI-Tests laufen zusätzlich in CI auf Node 22 unter Xvfb.
 `npm run test:e2e:youtube` prüft eine echte Watch-Seite (Netz nötig) auf
-Pufferwachstum und Auto-Resume und bleibt manuell. Ein Build-Schritt existiert
-nicht.
+Pufferwachstum, Auto-Resume, die Tab-Pause nach Reload und die Stall-Warnung;
+der Test bleibt manuell. Ein Build-Schritt existiert nicht.
 
 ## Datenschutz
 

@@ -127,8 +127,15 @@
    * Pausiert der Nutzer, ist ein kleiner Puffer gewollt; während eines eigenen
    * Sprungs wären knapper Puffer und Stocken falsche Alarme.
    */
-  function bufferWarning({ bufferedAhead: ahead, playing, tabPaused, jumpInProgress, stalled }) {
-    if (tabPaused || jumpInProgress || !playing) return 'none';
+  function bufferWarning({
+    enabled = true,
+    bufferedAhead: ahead,
+    playing,
+    tabPaused,
+    jumpInProgress,
+    stalled
+  }) {
+    if (!enabled || tabPaused || jumpInProgress || !playing) return 'none';
     if (stalled) return 'stalled';
     if (ahead < LOW_BUFFER_SECONDS) return 'low';
     return 'none';

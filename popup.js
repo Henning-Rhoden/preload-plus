@@ -159,7 +159,7 @@ function render(status) {
     showHint(
       label(
         'hintStalled',
-        'Die Wiedergabe stockt – der Puffer wird nachgeladen. Bitte kurz warten.'
+        'Die Wiedergabe stockt – der Puffer ist knapp. „Puffer auffüllen“ hilft.'
       )
     );
   } else if (status.lowBuffer) {
@@ -186,6 +186,20 @@ function render(status) {
     showHint(
       label('hintFillPartial', 'Füllen beendet – nur teilweise gefüllt') +
         formatGain(status.lastFill)
+    );
+  } else if (tabPaused && !fillable) {
+    showHint(
+      label(
+        'hintTabPausedNotFillable',
+        'Automatisches Vorladen ist für diesen Tab pausiert. Livestreams, Kurzvideos und Werbung lassen sich nicht vorladen.'
+      )
+    );
+  } else if (tabPaused && full) {
+    showHint(
+      label(
+        'hintTabPausedFull',
+        'Automatisches Vorladen ist für diesen Tab pausiert. Zielpuffer bereits erreicht.'
+      )
     );
   } else if (tabPaused) {
     showHint(

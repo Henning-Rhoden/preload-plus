@@ -61,7 +61,7 @@ WHAT IT DOES
 • Reports how much was added, whether the target was reached, and warns if
   playback did not resume
 • Warns with an orange toolbar dot when the buffer drops below 15 seconds or
-  playback stalls for more than 1.2 seconds
+  playback stalls for more than 1.2 seconds (only while the extension is enabled)
 • “Pause this tab” stops automatic preloading for one tab until you resume it,
   close it or restart the browser; manual filling keeps working
 • Optional smarter preloading while the video is not visible (background tab)
@@ -122,7 +122,8 @@ WAS ES MACHT
 • Meldet, wie viel hinzugekommen ist, ob das Ziel erreicht wurde, und warnt,
   falls die Wiedergabe pausiert bleibt
 • Warnt mit einem orangen Toolbar-Punkt, wenn weniger als 15 Sekunden Puffer
-  voraus sind oder die Wiedergabe länger als 1,2 Sekunden stockt
+  voraus sind oder die Wiedergabe länger als 1,2 Sekunden stockt (nur bei
+  aktiver Erweiterung)
 • „Diesen Tab pausieren“ stoppt das automatische Vorladen für einen Tab, bis du
   es aufhebst, den Tab schließt oder den Browser neu startest; manuelles Füllen
   bleibt möglich

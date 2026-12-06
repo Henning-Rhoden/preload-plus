@@ -27,6 +27,7 @@ YTP_E2E_URL=https://www.youtube.com/watch?v=... npm run test:e2e:youtube
 `test:e2e` prüft:
 
 - „Puffer voll“, Teilfüll-Hinweis und „nicht vorladbar“ im Popup
+- Tab-Pause-Hinweis bei Livestream und vollem Puffer
 - `role="status"` und Sichtbarkeit der Zielpuffer-Warnung
 - Laden der Icons und die Version aus `manifest.json` auf der About-Seite
 - Umschalten des Presets auf „Benutzerdefiniert“ nach einer manuellen Änderung
@@ -40,6 +41,8 @@ Plattformabhängigkeit manuell.
 
 - manuelles Füllen vergrößert den Puffer um mindestens 20 s
 - nach dem Füllen läuft die Wiedergabe automatisch weiter (Regression)
+- die Tab-Pause bleibt nach einem echten Reload erhalten
+- die Stall-Warnung erscheint nach einer Netzwerkunterbrechung
 
 ## Manueller Leitfaden
 

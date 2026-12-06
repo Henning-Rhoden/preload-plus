@@ -35,8 +35,8 @@ player to fetch more of what it is already streaming.
   asks you to press play instead of silently staying paused
 - **Low-buffer and stall warning** – during playback, an orange toolbar dot and
   a popup hint appear when less than 15 seconds are buffered ahead or playback
-  has been stalling for more than 1.2 seconds; the warning is advisory and does
-  not start a fill on its own
+  has been stalling for more than 1.2 seconds; the warning is advisory, appears
+  only while the extension is enabled, and does not start a fill on its own
 - **Per-tab pause** – stops automatic preloading for the current tab until you
   resume it or close the tab; manual filling still works and the global switch
   is not affected
@@ -149,7 +149,7 @@ extension pages update immediately.
 | Option | Default | Description |
 | --- | --- | --- |
 | Language | Automatic | Follow the browser language, or fix the UI to German or English |
-| Extension enabled | on | Preload automatically on every watch page; manual filling still works |
+| Extension enabled | on | Preload automatically on every watch page; manual filling still works; warnings only appear while enabled |
 | Preset | Normal | Conservative / Normal / Aggressive / Custom – sets target, hop and intervals; Custom is shown when your values match no preset |
 | Target buffer | 4 min | How much video should be buffered ahead |
 | Hop past the buffer end | 3 s | Measured to be seamless; halved automatically on gaps or timeouts |
@@ -198,8 +198,9 @@ more will be discarded by the browser.
 - **Not affected:** ads, live streams, Shorts and videos shorter than two
   minutes are skipped.
 - **Warning, not a guarantee:** the low-buffer/stall warning starts at 15 s of
-  buffer and 1.2 s of stalling. It is advisory and never fills automatically, so
-  a stall can still interrupt playback; use **Fill buffer** if needed.
+  buffer and 1.2 s of stalling, and only while the extension is enabled. It is
+  advisory and never fills automatically, so a stall can still interrupt
+  playback; use **Fill buffer** if needed.
 - **Per-tab pause is local:** it is stored in `chrome.storage.session`, survives
   navigation and reloads, ends with the tab or browser session, and is not
   synced. Manual filling and the global switch keep working.
@@ -281,6 +282,7 @@ _locales/            German and English UI strings
 icons/               16 / 32 / 48 / 128 px icons
 tests/               Node tests (no dependencies)
 test/e2e/            Local browser tests (Brave or Chrome)
+scripts/             Release checks (no dependencies)
 store/               Store listing, checklist, screenshots, promo tile
 PRIVACY.md           Privacy policy for the store
 package.json         Test and check scripts
@@ -296,6 +298,7 @@ README.de.md         German documentation
 npm test             # unit and consistency tests, no dependencies
 npm run check        # syntax check of all scripts
 npm run test:e2e     # popup, options and About in a real browser
+npm run check:release # version, docs, screenshots and store assets
 ```
 
 The Node tests cover settings normalisation and preset detection, the manifest,
@@ -306,8 +309,8 @@ tests render the three pages, check the fill states and the preset/custom
 switch; they need a local Brave or Chrome (path in `BROWSER_PATH`, default
 `brave-browser`). The UI tests also run in CI on Node 22 under Xvfb.
 `npm run test:e2e:youtube` additionally checks a real watch page (network
-required) for buffer growth and auto-resume and stays manual. There is no build
-step.
+required) for buffer growth, auto-resume, tab-pause persistence after a reload
+and the stall warning; it stays manual. There is no build step.
 
 ## Privacy
 

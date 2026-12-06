@@ -39,10 +39,11 @@ Check before uploading:
 - [ ] `manifest.json` is at the ZIP root (not inside a folder).
 - [ ] No `store/`, `tests/`, `.git/` or `node_modules/` in the ZIP.
 - [ ] The version in the ZIP matches the listing (`1.10.0`).
+- [ ] `npm run check:release` besteht (Version, Doku, Screenshots, Store-Dateien).
 
 ## 3. Upload
 
-- [ ] Dashboard → **New item** → upload `dist/preload-plus-1.10.0.zip`.
+- [ ] Dashboard → **New item** oder bei bestehendem Listing **neue Version** → `dist/preload-plus-1.10.0.zip` hochladen.
 - [ ] Wait for the automatic package validation.
 
 ## 4. Store listing
@@ -58,8 +59,7 @@ Copy the texts from `store/listing.md`.
   - [ ] Store icon 128×128 (comes from `manifest.json`)
   - [ ] Screenshots 1280×800 (JPG): `store/screenshots/en/` and `store/screenshots/de/`
         (01/02 mit aktueller Popup-UI inkl. Tab-Pause-Button und
-        Versionsanzeige 1.10.0 neu aufnehmen; 03/04 mit der Options-UI,
-        keine Versionsanzeige im Bild)
+        Versionsanzeige 1.10.0; 03/04 mit der Options-UI ohne Versionsanzeige)
   - [ ] Small promo tile 440×280: `store/assets/promo-440x280.png`
 - [ ] Website / support URL: optional
 - [ ] Privacy policy URL: the publicly hosted PRIVACY.md

@@ -63,13 +63,19 @@
     "message": "Während der Wiedergabe wird nicht vorgepuffert. „Puffer auffüllen“ pausiert kurz, füllt nach und spielt weiter."
   },
   "hintStalled": {
-    "message": "Die Wiedergabe stockt – der Puffer wird nachgeladen. Bitte kurz warten."
+    "message": "Die Wiedergabe stockt – der Puffer ist knapp. „Puffer auffüllen“ hilft."
   },
   "hintLowBuffer": {
     "message": "Puffer wird knapp – weniger als 15 Sekunden. „Puffer auffüllen“ hilft."
   },
   "hintTabPaused": {
     "message": "Automatisches Vorladen ist für diesen Tab pausiert. Manuelles Füllen bleibt möglich."
+  },
+  "hintTabPausedNotFillable": {
+    "message": "Automatisches Vorladen ist für diesen Tab pausiert. Livestreams, Kurzvideos und Werbung lassen sich nicht vorladen."
+  },
+  "hintTabPausedFull": {
+    "message": "Automatisches Vorladen ist für diesen Tab pausiert. Zielpuffer bereits erreicht."
   },
   "playerLabel": {
     "message": "Player"
@@ -420,7 +426,7 @@
     "message": "Stabile Pufferanzeige beim Füllen – der Wert bleibt an der Abspielposition statt auf 0 zu springen"
   },
   "feature16": {
-    "message": "Puffer-Warnung: meldet knappen Puffer und stockende Wiedergabe im Popup und am Symbol"
+    "message": "Puffer-Warnung: meldet knappen Puffer und stockende Wiedergabe im Popup und am Symbol – nur bei aktiver Erweiterung"
   },
   "feature17": {
     "message": "Tab-Pause: automatisches Vorladen für einen Tab ausschalten – bis zum Aufheben, Schließen des Tabs oder Browser-Neustart"
