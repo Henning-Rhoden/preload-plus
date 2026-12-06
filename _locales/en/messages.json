@@ -50,6 +50,9 @@
   "hintFillPartial": {
     "message": "Fill finished – only partially filled"
   },
+  "hintResumeFailed": {
+    "message": "Buffer filled, but playback did not resume – press play."
+  },
   "hintPauseOnly": {
     "message": "Preloading is skipped during playback. “Fill buffer” pauses briefly, buffers and continues."
   },
@@ -339,7 +342,7 @@
     "message": "No telemetry, no external servers, no advertising"
   },
   "feature9": {
-    "message": "Fill buffer: pauses briefly, buffers, resumes – and reports how much was added (e.g. +2:14 in 38 s)"
+    "message": "Fill buffer: pauses briefly, buffers, resumes – reports how much was added (e.g. +2:14 in 38 s) and warns if playback stays paused"
   },
   "feature10": {
     "message": "Diagnostics in the popup: player, status, last hop and lock"
@@ -375,7 +378,7 @@
     "message": "Preset"
   },
   "presetDesc": {
-    "message": "Quick profiles for target buffer, hop size and intervals. Manual changes switch to Custom."
+    "message": "Quick profiles for target buffer, hop size and intervals. Custom is shown automatically when your values match no preset."
   },
   "presetConservative": {
     "message": "Conservative"
@@ -394,5 +397,8 @@
   },
   "feature14": {
     "message": "Presets: Conservative / Normal / Aggressive / Custom for quick setup"
+  },
+  "feature15": {
+    "message": "Stable buffer display while filling – the value stays at your playback position instead of jumping to 0"
   }
 }

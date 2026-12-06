@@ -58,7 +58,8 @@ returning to your position.
 WHAT IT DOES
 • Preloads while the video is paused, so you never see a jump
 • “Fill buffer” pauses briefly, preloads and resumes automatically
-• Reports how much was added and whether the target was reached
+• Reports how much was added, whether the target was reached, and warns if
+  playback did not resume
 • Optional smarter preloading while the video is not visible (background tab)
 • Freeze frame and mute during the short hop
 • Diagnostics in the popup: buffer, hop size, status, last hop
@@ -114,7 +115,8 @@ voraus, danach kehrt die Wiedergabe an deine Position zurück.
 WAS ES MACHT
 • Lädt bei pausiertem Video nach – ohne sichtbaren Sprung
 • „Puffer auffüllen“ pausiert kurz, lädt nach und spielt automatisch weiter
-• Meldet, wie viel hinzugekommen ist und ob das Ziel erreicht wurde
+• Meldet, wie viel hinzugekommen ist, ob das Ziel erreicht wurde, und warnt,
+  falls die Wiedergabe pausiert bleibt
 • Optionales intelligenteres Vorladen, wenn das Video nicht sichtbar ist
 • Freeze-Frame und Stummschaltung während des kurzen Sprungs
 • Diagnose im Popup: Puffer, Sprungweite, Status, letzter Sprung

@@ -30,6 +30,10 @@ vorhandenen Player nur dazu, mehr von dem zu laden, was ohnehin gestreamt wird.
   Pausenzustand nach und spielt automatisch weiter, ohne sichtbaren Sprung;
   das Popup meldet „Puffer voll“ oder einen teilweise gefüllten Puffer **und
   wie viel hinzugekommen ist** (z. B. `+2:14 in 38 s`)
+- **Stabile Anzeige beim Füllen** – das Popup zeigt den Puffer an der
+  Abspielposition, der Wert fällt nicht mehr bei jedem Sprung auf 0:00
+- **Ehrliches Resume-Feedback** – kann eine laufende Wiedergabe nicht
+  fortgesetzt werden, sagt das Popup es und bittet um Play
 - **Voreinstellungen** – Konservativ / Normal / Aggressiv / Benutzerdefiniert;
   ein Preset setzt Zielpuffer, Sprungweite und Intervalle; manuelle Änderungen
   schalten auf „Benutzerdefiniert“
@@ -104,7 +108,8 @@ im Pausenzustand nach und spielt automatisch weiter – der Puffer wächst ohne
 sichtbaren Sprung. Ist das Ziel bereits gepuffert, heißt der Button **Puffer
 voll**; Livestreams, Shorts, Werbung und Videos unter zwei Minuten zeigen einen
 kurzen Hinweis. Erreicht ein Fülllauf in 60 Sekunden nur einen Teil des Ziels,
-meldet das Popup das – inklusive hinzugekommener Sekunden und Dauer. Der Button
+meldet das Popup das – inklusive hinzugekommener Sekunden und Dauer. Setzt der
+Player die Wiedergabe danach nicht fort, sagt das Popup es und bittet um Play. Der Button
 ist nur auf echten Watch-Seiten aktiv. Darunter
 zeigt ein kleiner Diagnoseblock die aktuelle Sprungweite, ob der Player erkannt
 wurde, warum gerade nicht vorgeladen wird und das Ergebnis des letzten Sprungs.
@@ -131,7 +136,7 @@ Erweiterungsseiten aktualisieren sich sofort.
 | --- | --- | --- |
 | Sprache | Automatisch | Browsersprache folgen oder die UI fest auf Deutsch/Englisch stellen |
 | Erweiterung aktiv | an | Auf jeder Watch-Seite automatisch nachladen; manuelles Füllen bleibt möglich |
-| Voreinstellung | Normal | Konservativ / Normal / Aggressiv / Benutzerdefiniert – setzt Ziel, Sprung und Intervalle |
+| Voreinstellung | Normal | Konservativ / Normal / Aggressiv / Benutzerdefiniert – setzt Ziel, Sprung und Intervalle; Benutzerdefiniert erscheint, wenn die Werte zu keinem Profil passen |
 | Zielpuffer | 4 min | Wie viel Video voraus geladen sein soll |
 | Sprung über das Puffer-Ende | 3 s | Gemessen lückenlos; bei Lücken oder Timeout automatisch halbiert |
 | Pause zwischen Sprüngen | 6 s | Kleiner = aggressiver und auffälliger |
@@ -181,6 +186,8 @@ deutlich mehr wird vom Browser wieder verworfen.
   Aussetzer.
 - **Nicht betroffen:** Werbung, Livestreams, Shorts und Videos unter zwei Minuten
   werden übersprungen.
+- **Fortsetzen kann abgelehnt werden:** Bleibt der Player nach einem Fülllauf
+  pausiert, sagt das Popup es – Play drücken setzt fort.
 - **Kein Offline-Speicher:** Es wird nichts dauerhaft gespeichert; nach einem
   Neuladen des Tabs ist der Puffer weg.
 - Wer den Player-Umbau nicht mag: FreeTube oder yt-dlp bieten echte

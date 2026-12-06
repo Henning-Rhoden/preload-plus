@@ -133,6 +133,15 @@ function render(status) {
   if (!status.onWatchPage) {
     // z. B. Startseiten-Vorschau: Video vorhanden, aber kein Watch-Kontext
     showHint(label('hintOpenVideo', 'Öffne ein YouTube-Video.'));
+  } else if (recentFill && status.lastFill.resumed === false) {
+    // Der Puffer ist gefüllt, aber der Player blieb pausiert – das ist die
+    // wichtigere Information als "voll" oder "teilweise".
+    showHint(
+      label(
+        'hintResumeFailed',
+        'Puffer gefüllt, aber die Wiedergabe läuft nicht weiter – bitte Play drücken.'
+      )
+    );
   } else if (recentFill && status.lastFill.result === 'full') {
     showHint(
       label('hintFillFull', 'Puffer voll') + formatGain(status.lastFill)

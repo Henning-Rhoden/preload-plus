@@ -87,15 +87,23 @@ test('Füllen vergrößert den Puffer und setzt die Wiedergabe fort', { skip, ti
   }, 90000, 1000);
 
   assert.equal(settled.onWatchPage, true);
+  assert.ok(settled.lastFill, 'Füllergebnis vorhanden');
   if (before.paused === false) {
     // Auto-Resume darf nicht durch das verlängerte Unterdrückungsfenster verloren gehen.
     // Unter Automatisierung pausiert YouTube programmatische Wiedergaben jedoch
     // gelegentlich selbst; deshalb wird hier nur bei tatsächlich laufender
     // Wiedergabe geprüft.
+    assert.ok('resumed' in settled.lastFill, 'Resume-Status liegt vor');
     await sleep(500);
     const after = await status();
     if (after.paused) {
-      t.diagnostic('YouTube hat die Wiedergabe in der Automatisierung pausiert');
+      t.diagnostic(
+        settled.lastFill.resumed === false
+          ? 'Wiedergabe blieb pausiert; das Popup meldet das jetzt'
+          : settled.lastFill.resumed === null
+            ? 'Füllen startete bereits pausiert; keine Resume-Entscheidung'
+            : 'YouTube hat die Wiedergabe in der Automatisierung pausiert'
+      );
     }
   }
 });

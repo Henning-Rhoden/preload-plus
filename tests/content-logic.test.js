@@ -31,6 +31,18 @@ test('bufferedAhead misst nur den Bereich an der Abspielposition', () => {
   assert.equal(L.bufferedAhead(video(0, [])), 0);
 });
 
+test('bufferedAheadAt misst an einer beliebigen Position', () => {
+  const v = video(0, [[0, 20], [30, 40]]);
+  assert.equal(L.bufferedAheadAt(v, 10), 10);
+  assert.ok(Math.abs(L.bufferedAheadAt(v, 39.9) - 0.1) < 1e-9);
+  assert.equal(L.bufferedAheadAt(v, 25), 0);
+  assert.equal(L.bufferedAheadAt(v, 40), 0);
+  assert.equal(L.bufferedAheadAt(v, 0), 20);
+  // Die Anzeige während eines Sprungs nutzt die Startposition, nicht den
+  // temporären Sprungpunkt.
+  assert.equal(L.bufferedAheadAt(v, 29.8), 10.2);
+});
+
 test('bufferedTotal summiert alle Bereiche', () => {
   assert.equal(L.bufferedTotal(video(10, [[0, 10], [20, 25]])), 15);
   assert.equal(L.bufferedTotal(video(0, [])), 0);
@@ -67,6 +79,27 @@ test('hopSeconds verkleinert bei Wiedergabe und im Hintergrund', () => {
   );
   // Ohne aktiviertes Hintergrund-Vorladen zählt "unseen" nicht.
   assert.equal(L.hopSeconds({ ...base, unseen: true, preloadUnseen: false }), 3);
+});
+
+test('shouldResume entscheidet nur für eine vorher laufende Wiedergabe', () => {
+  const base = { wasPlaying: true, paused: true, ended: false, touchedByUser: false };
+  assert.equal(L.shouldResume(base), true);
+  assert.equal(L.shouldResume({ ...base, wasPlaying: false }), false);
+  assert.equal(L.shouldResume({ ...base, paused: false }), false);
+  assert.equal(L.shouldResume({ ...base, ended: true }), false);
+  assert.equal(L.shouldResume({ ...base, touchedByUser: true }), false);
+});
+
+test('fillAction versucht nur mit schrumpfender Weite oder Zugewinn erneut', () => {
+  const base = { result: 'timeout', shrank: true, grew: false, timeouts: 1 };
+  assert.equal(L.fillAction({ ...base, result: 'ok' }), 'continue');
+  assert.equal(L.fillAction({ ...base, result: 'skipped' }), 'stop');
+  assert.equal(L.fillAction({ ...base, result: 'capped' }), 'stop');
+  assert.equal(L.fillAction(base), 'retry');
+  assert.equal(L.fillAction({ ...base, shrank: false, grew: true }), 'retry');
+  assert.equal(L.fillAction({ ...base, shrank: false, grew: false }), 'stop');
+  assert.equal(L.fillAction({ ...base, timeouts: L.FILL_MAX_TIMEOUTS }), 'retry');
+  assert.equal(L.fillAction({ ...base, timeouts: L.FILL_MAX_TIMEOUTS + 1 }), 'stop');
 });
 
 test('intervalMs bildet alle adaptiven Faktoren ab', () => {

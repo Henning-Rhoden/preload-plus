@@ -29,6 +29,10 @@ player to fetch more of what it is already streaming.
 - **Fill buffer in one click** – pauses a playing video, preloads while paused
   and resumes automatically, without the visible hop; the popup reports
   "Buffer full" or a partial fill **and how much was added** (e.g. `+2:14 in 38 s`)
+- **Stable display while filling** – the popup keeps showing the buffer at your
+  playback position, so the value no longer drops to 0:00 during each hop
+- **Honest resume feedback** – if a playing video cannot be resumed, the popup
+  asks you to press play instead of silently staying paused
 - **Presets** – Conservative / Normal / Aggressive / Custom in the settings;
   picking a preset sets target, hop size and intervals; manual edits switch to Custom
 - **Toolbar badge per tab** – the dot only stays while the tab it belongs to is
@@ -103,7 +107,8 @@ real watch pages. When the target is already buffered the button reads **Buffer
 full**; live streams, Shorts, ads and videos under two minutes show a short hint
 instead. A fill that reaches only part of the target within 60 seconds reports
 that in the popup, including how many seconds were added and how long the run
-took. Under the button a small diagnostics block shows the current
+took. If the player does not resume playback afterwards, the popup says so and
+asks you to press play. Under the button a small diagnostics block shows the current
 hop size, whether the player was detected, why preloading is idle right now and
 the result of the last hop. The footer links to the settings and to the About
 page.
@@ -127,7 +132,7 @@ extension pages update immediately.
 | --- | --- | --- |
 | Language | Automatic | Follow the browser language, or fix the UI to German or English |
 | Extension enabled | on | Preload automatically on every watch page; manual filling still works |
-| Preset | Normal | Conservative / Normal / Aggressive / Custom – sets target, hop and intervals |
+| Preset | Normal | Conservative / Normal / Aggressive / Custom – sets target, hop and intervals; Custom is shown when your values match no preset |
 | Target buffer | 4 min | How much video should be buffered ahead |
 | Hop past the buffer end | 3 s | Measured to be seamless; halved automatically on gaps or timeouts |
 | Pause between hops | 6 s | Smaller is more aggressive and more noticeable |
@@ -174,6 +179,8 @@ more will be discarded by the browser.
   hop (up to 1.2 s). The mute is deliberate – it prevents audible dropouts.
 - **Not affected:** ads, live streams, Shorts and videos shorter than two
   minutes are skipped.
+- **Resume can be refused:** if the player stays paused after a fill, the popup
+  says so – press play to continue.
 - **Not offline:** nothing is stored permanently; reloading the tab discards the
   buffer.
 - If you dislike touching the player at all, FreeTube or yt-dlp offer real

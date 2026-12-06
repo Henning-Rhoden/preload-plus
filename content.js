@@ -15,7 +15,16 @@
   'use strict';
 
   const { DEFAULTS } = globalThis.YTP;
-  const { bufferedAhead, bufferedTotal, isBuffered, hopSeconds, intervalMs } = globalThis.YTPL;
+  const {
+    bufferedAhead,
+    bufferedAheadAt,
+    bufferedTotal,
+    isBuffered,
+    hopSeconds,
+    intervalMs,
+    shouldResume,
+    fillAction
+  } = globalThis.YTPL;
 
   const MIN_VIDEO_SECONDS = 120;
   // Nach einer echten Nutzer-Interaktion (Seek/Play/Pause) kurz nichts machen
@@ -60,7 +69,8 @@
     lastReason: 'init',
     lastJumpResult: 'none',
     // Ergebnis des letzten manuellen Füllens (für das Popup).
-    // { result: 'full'|'partial', at, gained, durationMs }
+    // resumed: null = lief vorher nicht, true/false = Fortsetzen versucht.
+    // { result: 'full'|'partial', at, gained, durationMs, resumed }
     lastFill: null,
     // Letzter echter Nutzer-Seek und das Zeitfenster, in dem ein Seek von uns
     // stammt (damit ein Nutzer-Seek während eines Sprungs nicht überschrieben wird).
@@ -71,7 +81,12 @@
     // Ob das Video gerade im Viewport liegt (für unsichtbares Vorladen).
     videoVisible: true,
     videoObserver: null,
-    badgeBusy: null
+    badgeBusy: null,
+    // Startposition eines laufenden Sprungs. Statusanzeigen messen dort, damit
+    // der Puffer während des Sprungs nicht auf 0 fällt.
+    jumpOrigin: null,
+    // Bereits verdrahtete Video-Elemente (verhindert doppelte Listener).
+    wiredVideos: new WeakSet()
   };
 
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -135,6 +150,7 @@
       state.lastJumpResult = 'none';
       // Ein Ergebnis vom vorherigen Video darf nicht in den neuen Zustand lecken.
       state.lastFill = null;
+      state.jumpOrigin = null;
       removeFreezeFrame();
       observeVideo(state.video);
       if (state.video) attachUserListeners(state.video);
@@ -143,6 +159,10 @@
   }
 
   function attachUserListeners(v) {
+    // YouTube kann dasselbe Element erneut einhängen; Listener dürfen dann
+    // nicht doppelt registriert werden.
+    if (!v || state.wiredVideos.has(v)) return;
+    state.wiredVideos.add(v);
     // Merken, wann der Nutzer selbst seekt / play / pause drückt.
     // Eigene programmatische Aktionen werden über das Zeitfenster ausgeblendet.
     const mark = () => {
@@ -389,6 +409,7 @@
     if (appliedHop < 1) return 'skipped';
     const target = Math.min(bufferEnd + appliedHop, limit);
 
+    state.jumpOrigin = origin;
     state.jumpInProgress = true;
     reportBadge();
     const jumpStartedAt = Date.now();
@@ -458,6 +479,7 @@
 
       state.lastJumpAt = Date.now();
       state.jumpInProgress = false;
+      state.jumpOrigin = null;
       reportBadge();
     }
     return state.lastJumpResult;
@@ -517,6 +539,28 @@
   }
 
   /**
+   * Versucht die Wiedergabe nach dem Füllen fortzusetzen. Zwei Versuche, weil
+   * der Player ein programmatisches play() gelegentlich verwirft. false
+   * bedeutet: Die Wiedergabe bleibt pausiert und das Popup sagt es.
+   */
+  async function resumePlayback(v) {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      state.suppressUserMarksUntil = Date.now() + SELF_ACTION_WINDOW_MS;
+      try {
+        const started = v.play();
+        if (started && typeof started.then === 'function') {
+          await Promise.race([started, sleep(600)]).catch(() => {});
+        }
+      } catch {
+        // Der Zustand wird unten geprüft; der zweite Versuch folgt.
+      }
+      await sleep(250);
+      if (!v.paused) return true;
+    }
+    return false;
+  }
+
+  /**
    * Füllt den Puffer auf Knopfdruck: pausiert bei laufender Wiedergabe, lädt
    * im unsichtbaren Pausenzustand nach und spielt danach automatisch weiter.
    * Speichert gewonnenen Puffer und Dauer für das Popup-Feedback.
@@ -567,38 +611,43 @@
         // weiterkämpfen.
         if (state.lastUserActionAt > startedAt) break;
 
-        timeouts += 1;
         const shrank =
           state.effectiveHop !== null &&
           (hopBefore === null || state.effectiveHop < hopBefore);
         const grew = bufferedAhead(v) > aheadBeforeJump + 0.5;
-        // Bei 1 s und ohne Zugewinn bringt ein weiterer Versuch nichts mehr.
-        if ((!shrank && !grew) || timeouts > 4) break;
+        const nextTimeouts = timeouts + 1;
+        if (fillAction({ result, shrank, grew, timeouts: nextTimeouts }) === 'stop') break;
+        timeouts = nextTimeouts;
         await sleep(250);
       }
     } finally {
       const aheadAfter = v.isConnected ? bufferedAhead(v) : aheadBefore;
       const gained = Math.max(0, Math.round(aheadAfter - aheadBefore));
       const full = v.isConnected && bufferedAhead(v) >= state.settings.targetSeconds;
+      const touchedByUser = state.lastUserActionAt > startedAt;
+
+      // Nur fortsetzen, wenn der Nutzer nicht selbst eingegriffen hat und das
+      // Video vorher wirklich lief. Das Ergebnis wird gespeichert, damit das
+      // Popup eine pausierte Wiedergabe nicht stillschweigend hinnimmt.
+      let resumed = null;
+      if (
+        v.isConnected &&
+        shouldResume({ wasPlaying, paused: v.paused, ended: v.ended, touchedByUser })
+      ) {
+        resumed = await resumePlayback(v);
+      }
+
       state.lastFill = {
         result: full ? 'full' : 'partial',
         at: Date.now(),
         gained,
-        durationMs: Date.now() - startedAt
+        durationMs: Date.now() - startedAt,
+        resumed
       };
-      // Nur fortsetzen, wenn der Nutzer nicht selbst eingegriffen hat.
-      const touchedByUser = state.lastUserActionAt > startedAt;
-      if (wasPlaying && v.isConnected && v.paused && !v.ended && !touchedByUser) {
-        state.suppressUserMarksUntil = Date.now() + SELF_ACTION_WINDOW_MS;
-        const resumed = v.play();
-        if (resumed && typeof resumed.then === 'function') {
-          // Erst danach den Füllvorgang beenden: sonst kann der automatische
-          // Vorlauf im Pausen-Moment einen Sprung starten und die Wiedergabe
-          // sofort wieder anhalten.
-          await Promise.race([resumed, sleep(800)]).catch(() => {});
-        }
-      }
       state.manualRunning = false;
+      // Sonst würde die Statuszeile im Popup bis zu eine Sekunde lang "busy"
+      // anzeigen, obwohl der Lauf vorbei ist.
+      state.lastReason = blockReason() || 'running';
     }
   }
 
@@ -606,6 +655,16 @@
 
   function status() {
     const v = currentVideo();
+    // Während eines Sprungs steht currentTime am fernen Ziel. Die Anzeige soll
+    // aber den Puffer an der Abspielposition zeigen, sonst fällt sie im Popup
+    // bei jedem Sprung auf 0.
+    const probeTime =
+      state.jumpInProgress && state.jumpOrigin !== null ? state.jumpOrigin : null;
+    const ahead = v
+      ? probeTime === null
+        ? bufferedAhead(v)
+        : bufferedAheadAt(v, probeTime)
+      : 0;
     // Beim Abspielen wird bewusst kleiner gesprungen; die Debug-Anzeige
     // soll die tatsächlich verwendete Weite zeigen.
     const hop = v
@@ -626,7 +685,7 @@
       videoVisible: state.videoVisible,
       dataSaver: dataSaverActive(),
       fillable: isFillable(v),
-      full: Boolean(v) && bufferedAhead(v) >= state.settings.targetSeconds,
+      full: Boolean(v) && ahead >= state.settings.targetSeconds,
       lastFill: state.lastFill
     };
     if (!v) return { ...base, hasVideo: false };
@@ -635,9 +694,9 @@
       ...base,
       hasVideo: true,
       paused: v.paused,
-      currentTime: Math.round(v.currentTime),
+      currentTime: Math.round(probeTime === null ? v.currentTime : probeTime),
       duration: Number.isFinite(v.duration) ? Math.round(v.duration) : 0,
-      bufferedAhead: Math.round(bufferedAhead(v)),
+      bufferedAhead: Math.round(ahead),
       bufferedTotal: Math.round(bufferedTotal(v))
     };
   }

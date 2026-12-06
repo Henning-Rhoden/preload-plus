@@ -20,18 +20,25 @@
   const NEAR_TARGET_FACTOR = 1.4;
   const MID_TARGET_RATIO = 0.4;
   const MID_TARGET_FACTOR = 1.15;
+  // So viele Timeouts in Folge darf das manuelle Füllen mit kleinerer Weite
+  // erneut versuchen, bevor es aufgibt.
+  const FILL_MAX_TIMEOUTS = 4;
 
   const roundTenth = (value) => Math.round(value * 10) / 10;
 
-  function bufferedAhead(v) {
-    const t = v.currentTime;
+  /** Puffer voraus an einer beliebigen Position (nicht nur currentTime). */
+  function bufferedAheadAt(v, time) {
     const ranges = v.buffered;
     for (let i = 0; i < ranges.length; i++) {
-      if (ranges.start(i) - 0.25 <= t && ranges.end(i) > t) {
-        return Math.max(0, ranges.end(i) - t);
+      if (ranges.start(i) - 0.25 <= time && ranges.end(i) > time) {
+        return Math.max(0, ranges.end(i) - time);
       }
     }
     return 0;
+  }
+
+  function bufferedAhead(v) {
+    return bufferedAheadAt(v, v.currentTime);
   }
 
   function bufferedTotal(v) {
@@ -60,6 +67,28 @@
     if (!paused) hop = Math.max(1, roundTenth(base * PLAYING_HOP_FACTOR));
     if (unseen && preloadUnseen) hop = Math.max(1, roundTenth(hop * UNSEEN_HOP_FACTOR));
     return hop;
+  }
+
+  /**
+   * Ob nach einem manuellen Füllen automatisch weitergespielt werden soll:
+   * nur wenn das Video vorher lief, jetzt pausiert ist, nicht am Ende steht
+   * und der Nutzer während des Laufs nichts selbst gemacht hat.
+   */
+  function shouldResume({ wasPlaying, paused, ended, touchedByUser }) {
+    return Boolean(wasPlaying) && Boolean(paused) && !ended && !touchedByUser;
+  }
+
+  /**
+   * Nächster Schritt im manuellen Füll-Lauf. Ein Timeout hat die Sprungweite
+   * bereits halbiert; weiterversucht wird nur, solange sie schrumpft oder
+   * Puffer dazukommt – sonst würde der Lauf nur Zeit verbrennen.
+   */
+  function fillAction({ result, shrank, grew, timeouts }) {
+    if (result === 'ok') return 'continue';
+    if (result !== 'timeout') return 'stop';
+    if (!shrank && !grew) return 'stop';
+    if (timeouts > FILL_MAX_TIMEOUTS) return 'stop';
+    return 'retry';
   }
 
   /**
@@ -94,10 +123,14 @@
     PLAYING_INTERVAL_FACTOR,
     UNSEEN_HOP_FACTOR,
     UNSEEN_INTERVAL_FACTOR,
+    FILL_MAX_TIMEOUTS,
     bufferedAhead,
+    bufferedAheadAt,
     bufferedTotal,
     isBuffered,
     hopSeconds,
-    intervalMs
+    intervalMs,
+    shouldResume,
+    fillAction
   });
 })();

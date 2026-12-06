@@ -91,6 +91,18 @@ test('Popup zeigt Puffer-voll-, Teilfüll- und Nicht-vorladbar-Zustand', { skip 
   assert.equal(live.disabled, true);
   assert.match(live.hint, /Livestreams/);
 
+  // Konnte die Wiedergabe nicht fortgesetzt werden, ist das der wichtigere
+  // Hinweis als "Puffer voll".
+  const resumeFailed = await popup.evaluate(
+    render({
+      ...BASE,
+      bufferedAhead: 240,
+      full: true,
+      lastFill: { result: 'full', at: Date.now(), gained: 215, durationMs: 9000, resumed: false }
+    })
+  );
+  assert.match(resumeFailed.hint, /läuft nicht weiter/);
+
   assert.deepEqual(popup.errors, [], 'keine Konsolenfehler im Popup');
   await popup.close();
 });
@@ -145,6 +157,12 @@ test('manuelle Änderung schaltet das Preset auf Benutzerdefiniert', { skip }, a
     5000,
     100
   );
+
+  // "Benutzerdefiniert" ist ein Anzeigezustand, keine direkte Auswahl.
+  const customDisabled = await page.evaluate(
+    "document.querySelector('#preset option[value=custom]').disabled"
+  );
+  assert.equal(customDisabled, true);
 
   const result = await page.evaluate(`(async () => {
     const input = document.getElementById('targetMinutes');

@@ -49,7 +49,9 @@ function updateTargetWarning() {
 function toForm(settings) {
   field('language').value = settings.language;
   field('enabled').checked = Boolean(settings.enabled);
-  if (field('preset')) field('preset').value = settings.preset || 'normal';
+  // Immer aus den Werten ableiten: Ein gespeichertes "custom" kann sonst von
+  // den tatsächlichen Werten abweichen und bei der nächsten Eingabe springen.
+  if (field('preset')) field('preset').value = presetFor(settings);
   field('targetMinutes').value = String(Math.round((settings.targetSeconds / 60) * 10) / 10);
   field('stepSeconds').value = String(settings.stepSeconds);
   field('intervalSeconds').value = String(settings.intervalSeconds);
@@ -186,14 +188,13 @@ if (field('preset')) {
   field('preset').addEventListener('change', () => {
     clearTimeout(saveTimer);
     const name = field('preset').value;
-    if (name === 'custom') {
-      const settings = fromForm();
-      settings.preset = 'custom';
-      persist(settings);
+    const presetValues = applyPreset(name);
+    if (!presetValues) {
+      // "Benutzerdefiniert" ist ein Anzeigezustand, keine Auswahl: Die Werte
+      // bleiben, die Anzeige folgt wieder den tatsächlichen Werten.
+      toForm(fromForm());
       return;
     }
-    const presetValues = applyPreset(name);
-    if (!presetValues) return;
     const current = fromForm();
     const next = sanitize({
       ...current,

@@ -18,6 +18,19 @@
   Worker deshalb alle Punkte, die nicht von der laufenden Instanz stammen;
   Tabs, die sich bereits wieder als beschäftigt gemeldet haben, bleiben
   unberührt.
+- **Stabile Pufferanzeige während des Füllens:** Solange ein Sprung läuft,
+  misst das Popup den Puffer an der Abspielposition statt am fernen
+  Sprungziel. Der Wert fällt nicht mehr bei jedem Sprung auf 0:00.
+- **Resume-Erkennung:** Nach dem Füllen wird die Wiedergabe bis zu zweimal
+  fortgesetzt. Bleibt sie pausiert, meldet das Popup das und bittet um Play,
+  statt den Zustand stillschweigend zu übernehmen.
+- **Keine doppelten Nutzer-Listener:** Wird dasselbe Video-Element erneut
+  eingehängt, werden Seek-/Play-/Pause-Listener nicht mehrfach registriert.
+- **Preset „Benutzerdefiniert“ ist stabil:** Es ist ein reiner Anzeigezustand
+  (nicht mehr direkt wählbar) und wird immer aus den tatsächlichen Werten
+  abgeleitet, statt bei der nächsten Eingabe zu springen.
+- **Statuszeile nach dem Füllen:** Sie zeigt nicht mehr bis zu eine Sekunde
+  lang „lädt gerade nach“, obwohl der Lauf beendet ist.
 
 ## 1.9.1
 

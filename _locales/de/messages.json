@@ -50,6 +50,9 @@
   "hintFillPartial": {
     "message": "Füllen beendet – nur teilweise gefüllt"
   },
+  "hintResumeFailed": {
+    "message": "Puffer gefüllt, aber die Wiedergabe läuft nicht weiter – bitte Play drücken."
+  },
   "hintPauseOnly": {
     "message": "Während der Wiedergabe wird nicht vorgepuffert. „Puffer auffüllen“ pausiert kurz, füllt nach und spielt weiter."
   },
@@ -339,7 +342,7 @@
     "message": "Keine Telemetrie, keine externen Server, keine Werbung"
   },
   "feature9": {
-    "message": "Puffer auffüllen: pausiert kurz, füllt nach, spielt weiter – inkl. Angabe, wie viel hinzukam (z. B. +2:14 in 38 s)"
+    "message": "Puffer auffüllen: pausiert kurz, füllt nach, spielt weiter – inkl. Angabe, wie viel hinzukam (z. B. +2:14 in 38 s) und Hinweis, falls die Wiedergabe pausiert bleibt"
   },
   "feature10": {
     "message": "Diagnose im Popup: Player, Status, letzter Sprung und Sperre"
@@ -375,7 +378,7 @@
     "message": "Voreinstellung"
   },
   "presetDesc": {
-    "message": "Schnelle Profile für Zielpuffer, Sprungweite und Intervalle. Eigene Änderungen schalten auf „Benutzerdefiniert“."
+    "message": "Schnelle Profile für Zielpuffer, Sprungweite und Intervalle. „Benutzerdefiniert“ erscheint automatisch, wenn die Werte zu keinem Profil passen."
   },
   "presetConservative": {
     "message": "Konservativ"
@@ -394,5 +397,8 @@
   },
   "feature14": {
     "message": "Voreinstellungen: Konservativ / Normal / Aggressiv / Benutzerdefiniert für schnelle Einrichtung"
+  },
+  "feature15": {
+    "message": "Stabile Pufferanzeige beim Füllen – der Wert bleibt an der Abspielposition statt auf 0 zu springen"
   }
 }
