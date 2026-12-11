@@ -1,4 +1,4 @@
-/* Preload+ – Puffer- und Timing-Berechnungen (v1.11.0)
+/* Preload+ – Puffer- und Timing-Berechnungen (v1.12.0)
  *
  * Wird als Content-Script VOR content.js geladen. Die Datei enthält bewusst
  * nur reine Funktionen ohne DOM-, Timer- oder chrome.*-Zugriff, damit die
@@ -40,6 +40,10 @@
   // Kleine Rundungs- und Timing-Ungenauigkeiten sollen nicht als "noch nicht
   // voll" gelten, wenn der Puffer praktisch am Ziel liegt.
   const TARGET_TOLERANCE_SECONDS = 0.5;
+  // Am Videoende lohnt sich kein weiterer Sprung mehr, wenn nur noch so wenig
+  // Laufzeit übrig ist. Sonst versucht der Ticker jede Sekunde einen Sprung,
+  // der sofort als "skipped" zurückkommt.
+  const END_TOLERANCE_SECONDS = 1.5;
 
   const roundTenth = (value) => Math.round(value * 10) / 10;
 
@@ -63,7 +67,15 @@
   /** Ob der Puffer das (ggf. am Videoende begrenzte) Ziel erreicht hat. */
   function isTargetReached({ targetSeconds, duration, currentTime, bufferedAhead: ahead }) {
     const target = effectiveTargetSeconds({ targetSeconds, duration, currentTime });
-    return Math.max(0, Number(ahead) || 0) + TARGET_TOLERANCE_SECONDS >= target;
+    const buffered = Math.max(0, Number(ahead) || 0);
+    if (buffered + TARGET_TOLERANCE_SECONDS >= target) return true;
+    // Ein Rest von weniger als END_TOLERANCE_SECONDS ist kein sinnvolles Ziel
+    // mehr; ein Sprung dorthin würde sofort als "skipped" enden.
+    if (Number.isFinite(duration) && duration > 0) {
+      const current = Number.isFinite(currentTime) ? Math.max(0, currentTime) : 0;
+      if (Math.max(0, duration - current) - buffered <= END_TOLERANCE_SECONDS) return true;
+    }
+    return false;
   }
 
   /**
@@ -192,6 +204,59 @@
   }
 
   /**
+   * Entscheidet, ob nach einem Sprung an die Ausgangsposition zurückgesprungen
+   * werden muss. Während eines Sprungs löst auch der Player selbst gelegentlich
+   * einen Seek aus (Qualitätswechsel, Stream-Neustart). Solche internen Seeks
+   * dürfen den Rücksprung nicht verhindern – sonst bleibt das Video am fernen
+   * Pufferpunkt stehen und wirkt wie ein großer Sprung. Nur eine echte
+   * Nutzereingabe (Tastatur, Zeiger) seit Beginn des Sprungs zählt als Grund,
+   * die Position des Nutzers zu respektieren.
+   */
+  function shouldRestoreAfterHop({
+    currentTime,
+    origin,
+    target,
+    userInputAt = 0,
+    hopStartedAt = 0,
+    tolerance = 0.35,
+    targetTolerance = 3
+  } = {}) {
+    if (!Number.isFinite(currentTime) || !Number.isFinite(origin) || !Number.isFinite(target)) {
+      return false;
+    }
+    // Steht die Wiedergabe bereits an der Ausgangsposition, gibt es nichts zu tun.
+    if (Math.abs(currentTime - origin) <= tolerance) return false;
+    const userInput = Number(userInputAt) > Number(hopStartedAt);
+    const nearHopTarget = Math.abs(currentTime - target) <= targetTolerance;
+    // Eine bestätigte Nutzereingabe an einer anderen Position gewinnt immer.
+    if (userInput && !nearHopTarget) return false;
+    // Ein Rückspulen vor die Ausgangsposition ist ein Nutzer-Seek, auch wenn
+    // kein Eingabeereignis erfasst wurde (z. B. Tastatur im Player). Ein
+    // player-interner Seek springt dagegen nach vorn an das Puffer-Ende.
+    if (currentTime < origin - 1) return false;
+    return true;
+  }
+
+  /**
+   * Wie sich die Sprungweite nach einem Sprung verhält. Ein Sprung, der nur
+   * durch das Videoende begrenzt war, ist kein Fehlschlag; ein Nutzer-Seek
+   * ebenfalls nicht. Nur ein echter Timeout oder ein Puffer ohne Zuwachs
+   * halbiert die Weite.
+   */
+  function hopAdjustment({
+    buffered = false,
+    gained = 0,
+    endClamped = false,
+    abortedByPlay = false,
+    userMovedAway = false
+  } = {}) {
+    if (abortedByPlay || userMovedAway) return 'keep';
+    if (buffered && Number(gained) > 1 && !endClamped) return 'grow';
+    if (endClamped) return 'keep';
+    return 'shrink';
+  }
+
+  /**
    * Eine Warnung ist nur sinnvoll, solange die Wiedergabe tatsächlich läuft.
    * Pausiert der Nutzer, ist ein kleiner Puffer gewollt; während eines eigenen
    * Sprungs wären knapper Puffer und Stocken falsche Alarme.
@@ -248,8 +313,11 @@
     STALL_GRACE_MS,
     BUFFER_LIMIT_STREAK,
     TARGET_TOLERANCE_SECONDS,
+    END_TOLERANCE_SECONDS,
     effectiveTargetSeconds,
     isTargetReached,
+    shouldRestoreAfterHop,
+    hopAdjustment,
     nextNoGainStreak,
     bufferedAhead,
     bufferedAheadAt,

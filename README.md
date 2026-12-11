@@ -7,7 +7,7 @@ to buffer well beyond its usual 10–25 seconds. It uses short, careful seeks, a
 adaptive hop size and a freeze-frame overlay – no downloads, no external servers,
 no telemetry.
 
-`Version 1.11.0` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
+`Version 1.12.0` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
 
 **[Deutsch](README.de.md)** · **English**
 
@@ -28,6 +28,8 @@ player to fetch more of what it is already streaming.
 - **Automatic preloading** up to a configurable target buffer
 - **End-of-video aware** – caps the target at the remaining runtime and reports
   a complete buffer at the end instead of chasing an unreachable target
+- **No pointless hops at the end** – the remaining runtime counts as fully
+  buffered, so the extension stops cleanly instead of retrying every second
 - **Browser-limit hint** – after several hops without any gain, the popup
   cautiously points to Chromium's buffer limit
 - **Fill buffer in one click** – pauses a playing video (for up to about 60 s),
@@ -57,6 +59,9 @@ player to fetch more of what it is already streaming.
 - **Freeze-frame overlay** so the jump to the buffer end is not visible as a
   scene change
 - **Mute during the jump**; preloading runs while paused by default, optionally also during playback
+- **Real user input wins** – a seek or play/pause you perform during a hop is
+  respected; seeks the player triggers itself (quality switch, stream restart)
+  no longer block the return, so the video cannot be left at the far buffer point
 - **Cooldown after real user input** (seek, play, pause) to stay out of the way
 - **Skips ads, live streams, Shorts and videos under two minutes**
 - **Smarter preloading while the video is not visible** (background tab or
@@ -79,6 +84,12 @@ player to fetch more of what it is already streaming.
 3. Seek straight back. The buffered data stays, playback continues. The freeze
    frame stays on screen until the frame at the old position is actually shown.
 4. Repeat until the target buffer or the end of the video is reached.
+
+While a hop runs, the player occasionally performs a seek of its own (quality
+change, stream restart). Preload+ only treats a seek as user input when pointer
+or keyboard input actually preceded it and it did not land on the hop target;
+everything else is followed by the return seek. This is what keeps the flip
+from being left at the distant buffer position.
 
 The hop has to stay small: a large jump creates an unbuffered hole, and the
 buffer does not get longer in the end. Because the player's fetch behaviour
@@ -278,6 +289,16 @@ decoder is slower. Before 1.7.1 it was
 removed directly after the seek back – measured roughly 180–500 ms too early,
 with the distant buffer position visible during that time.
 
+### Seek robustness (1.12.0)
+
+Verified in a headless Brave against “Big Buck Bunny 4K” (10:34), paused player,
+target 240 s: the buffer grew from 0 to 242 s in about 80 s (20 hops), the freeze
+frame covered the video during every forward hop, and the extension stopped with
+“target reached”. A forced extra seek during a hop – the way a quality switch or
+stream restart can look – used to leave the video at the distant buffer point;
+with 1.12.0 the position returns to the origin. A manual fill at a paused player
+added 234 s in 7.7 s (19 hops).
+
 ## Project structure
 
 ```
@@ -285,7 +306,8 @@ manifest.json        Manifest V3
 background.js        Service worker: shortcuts, badge and per-tab pause
 settings.js          Shared defaults, limits and validation
 logic.js             Pure buffer and timing calculations (DOM-free, unit-tested)
-content.js           Seek and buffer logic on www.youtube.com / youtube.com
+preload.js           Jump, fill, status and warning engine (DOM-free via helpers)
+content.js           Page wiring: video, user input, settings, messaging, ticker
 popup.html/.js       Status, fill buffer, per-tab pause, diagnostics
 options.html/.js     Settings, reset, flag copying
 about.html/.js       Author, license and feature list
@@ -312,13 +334,16 @@ npm test             # unit and consistency tests, no dependencies
 npm run check        # syntax check of all scripts
 npm run test:e2e     # popup, options and About in a real browser
 npm run screenshots  # store images from the real popup/options UI
+npm run build        # store ZIP in dist/ (no dependencies, validated)
 npm run check:release # version, docs, screenshots and store assets
 ```
 
 The Node tests cover settings normalisation, preset ranges and detection, the
 manifest, locale parity, placeholders and map keys, HTML ids, file references,
-the per-tab badge and the pure buffer, jump and timing calculations in
-`logic.js`. Test files are discovered automatically from `tests/*.test.js`. The
+the per-tab badge, the pure buffer, jump and timing calculations in `logic.js`
+and the jump engine in `preload.js` against a simulated video. That engine test
+also covers a player-internal seek during a hop and a genuine user seek. Test
+files are discovered automatically from `tests/*.test.js`. The
 browser tests render the three pages in German and English, check the fill
 states, end-of-video progress, data-saver/hidden hints and the preset/custom
 switch; they need a local Brave or Chrome (path in `BROWSER_PATH`, default
@@ -330,7 +355,8 @@ the stall warning and a user seek during filling; it stays manual. The store
 screenshots are generated from the real popup/options pages by
 `scripts/build-screenshots.js` (`xvfb-run -a npm run screenshots` without a
 display); the old files are only replaced after all twelve images succeeded.
-There is no build step.
+There is no compilation step; `npm run build` only packages the store ZIP and
+re-reads its entries.
 
 ## Privacy
 

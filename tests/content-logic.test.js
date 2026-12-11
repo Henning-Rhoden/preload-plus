@@ -277,3 +277,63 @@ test('isExpectedSeek erkennt nur den passenden eigenen Seek', () => {
   assert.equal(L.isExpectedSeek({ ...base, currentTime: NaN }), false);
   assert.equal(L.isExpectedSeek(), false);
 });
+
+test('isTargetReached behandelt den Rest am Videoende als vollständig', () => {
+  const base = { targetSeconds: 240, duration: 600, currentTime: 598 };
+  // 2 s Rest, davon 1,2 s ungepuffert: kein sinnvoller Sprung mehr.
+  assert.equal(L.isTargetReached({ ...base, bufferedAhead: 0.8 }), true);
+  assert.equal(L.isTargetReached({ ...base, currentTime: 599, bufferedAhead: 0 }), true);
+  // Genau oberhalb der Toleranz bleibt das Ziel erreichbar.
+  assert.equal(
+    L.isTargetReached({
+      ...base,
+      currentTime: 596,
+      bufferedAhead: 2
+    }),
+    false
+  );
+});
+
+test('shouldRestoreAfterHop schützt nur echte Nutzereingaben', () => {
+  const base = {
+    currentTime: 58,
+    origin: 20,
+    target: 43,
+    userInputAt: 0,
+    hopStartedAt: 1000
+  };
+  // Player-interner Seek (keine Eingabe) → zurückspringen.
+  assert.equal(L.shouldRestoreAfterHop(base), true);
+  // Steht bereits an der Ausgangsposition → nichts tun.
+  assert.equal(L.shouldRestoreAfterHop({ ...base, currentTime: 20.1 }), false);
+  // Bestätigte Nutzereingabe an einer anderen Position → respektieren.
+  assert.equal(L.shouldRestoreAfterHop({ ...base, userInputAt: 1500 }), false);
+  // Eingabe, aber die Wiedergabe steht noch am Sprungziel → zurückspringen.
+  assert.equal(
+    L.shouldRestoreAfterHop({ ...base, currentTime: 43.5, userInputAt: 1500 }),
+    true
+  );
+  // Eingabe vor dem Sprung zählt nicht.
+  assert.equal(L.shouldRestoreAfterHop({ ...base, userInputAt: 900 }), true);
+  // Rückspulen vor die Ausgangsposition ist ein Nutzer-Seek, auch ohne Event.
+  assert.equal(L.shouldRestoreAfterHop({ ...base, currentTime: 10 }), false);
+  assert.equal(L.shouldRestoreAfterHop({ ...base, currentTime: 19 }), true);
+  assert.equal(L.shouldRestoreAfterHop({}), false);
+});
+
+test('hopAdjustment halbiert nur echte Fehlschläge', () => {
+  const ok = { buffered: true, gained: 25, endClamped: false };
+  assert.equal(L.hopAdjustment(ok), 'grow');
+  // Am Videoende begrenzt: weder wachsen noch halbieren.
+  assert.equal(L.hopAdjustment({ ...ok, endClamped: true }), 'keep');
+  // Nutzer-Play oder Nutzer-Seek verschiebt die Bewertung nicht.
+  assert.equal(L.hopAdjustment({ ...ok, abortedByPlay: true }), 'keep');
+  assert.equal(L.hopAdjustment({ ...ok, userMovedAway: true }), 'keep');
+  // Kein Zuwachs oder Timeout → halbieren.
+  assert.equal(L.hopAdjustment({ buffered: true, gained: 0 }), 'shrink');
+  assert.equal(L.hopAdjustment({ buffered: false, gained: 0 }), 'shrink');
+  // Ein Timeout direkt am Ende ist kein Fehlschlag.
+  assert.equal(L.hopAdjustment({ buffered: false, endClamped: true }), 'keep');
+  // Kein Zuwachs, aber am Ende begrenzt: nicht halbieren.
+  assert.equal(L.hopAdjustment({ buffered: true, gained: 0, endClamped: true }), 'keep');
+});

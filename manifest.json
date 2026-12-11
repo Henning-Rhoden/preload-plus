@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Preload+",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "default_locale": "en",
   "description": "__MSG_extDescription__",
   "permissions": ["storage"],
@@ -42,7 +42,7 @@
   "content_scripts": [
     {
       "matches": ["*://www.youtube.com/*", "*://youtube.com/*"],
-      "js": ["settings.js", "logic.js", "content.js"],
+      "js": ["settings.js", "logic.js", "preload.js", "content.js"],
       "run_at": "document_idle",
       "all_frames": false
     }

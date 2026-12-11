@@ -36,6 +36,7 @@ test('keine Debug-Reste und keine Testhaken im Code', () => {
     'background.js',
     'settings.js',
     'logic.js',
+    'preload.js',
     'content.js',
     'i18n.js',
     'popup.js',

@@ -448,5 +448,11 @@
   },
   "feature19": {
     "message": "Erklärt im Popup, warum gerade nicht vorgeladen wird – etwa Datensparmodus oder ein unsichtbares Video"
+  },
+  "feature20": {
+    "message": "Nutzer-Eingaben haben Vorrang: Player-interne Seeks gelten nicht als Nutzeraktion und verhindern den Rücksprung nicht"
+  },
+  "feature21": {
+    "message": "Am Videoende wird kein sinnloser Sprung mehr versucht; die Restlaufzeit gilt als vollständig gepuffert"
   }
 }

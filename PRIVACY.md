@@ -19,9 +19,11 @@ never synced. No other data is stored.
 
 The extension runs only on `https://www.youtube.com/*` and `https://youtube.com/*`
 and reads what is needed for its job: the video element's playback position and
-buffer ranges, whether the video is visible, whether an ad is showing, and – only
-when the data-saver option is enabled – the browser's connection type and save-data
-flag. This information stays in the page and is never sent anywhere.
+buffer ranges, whether the video is visible, whether an ad is showing, and – only when the data-saver option is enabled – the browser's connection type and save-data
+flag. It also notices pointer, keyboard and touch input on the page locally, only to
+tell a user seek apart from a seek the player triggers itself; no key, pointer
+position or other input content is read or stored. This information stays in the
+page and is never sent anywhere.
 
 ## What the extension sends
 

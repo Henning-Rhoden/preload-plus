@@ -1,5 +1,48 @@
 # Changelog
 
+## 1.12.0
+
+- **Rücksprung ist wieder garantiert:** Während eines Sprungs löst auch der
+  Player selbst gelegentlich einen Seek aus (Qualitätswechsel, Stream-Neustart).
+  Bisher galt jeder solche Seek als Nutzeraktion, der Rücksprung wurde
+  ausgelassen und das Video blieb am fernen Pufferpunkt stehen – sichtbar als
+  großer Sprung nach vorn, oft gefolgt von ausbleibendem Pufferwachstum. Jetzt
+  zählt nur eine bestätigte Zeiger-/Tastatureingabe außerhalb des Sprungziels
+  als Nutzer-Seek; interne Seeks werden zurückgesprungen. Ein zweiter
+  Rücksprung-Versuch fängt einen vom Player verworfenen Seek ab. Wandert die
+  Position während des Wartens um mehr als 5 s vom Sprungziel weg, endet das
+  Warten sofort statt erst nach dem Timeout.
+- **Rückspulen bleibt erhalten:** Ein Seek vor die Ausgangsposition gilt auch
+  ohne erfasstes Eingabeereignis als Nutzeraktion und wird nicht überschrieben.
+- **Sprungweite wird nicht mehr fälschlich halbiert:** Ein Sprung, der nur
+  durch das Videoende begrenzt war, und ein Nutzer-Seek während des Sprungs
+  gelten nicht mehr als Fehlschlag. Nur echte Timeouts und ausbleibender
+  Zuwachs halbieren die Weite und sperren sie für 90 Sekunden.
+- **Kein Endlos-Sprung am Videoende:** Bleibt weniger als 1,5 s Laufzeit übrig,
+  gilt der Puffer als vollständig. Der Ticker versucht nicht mehr jede Sekunde
+  einen Sprung, der sofort als „skipped“ zurückkommt.
+- **Stall-Warnung geht nicht mehr verloren:** Läuft die Prüfung während eines
+  eigenen Sprungs, wird sie verschoben statt verworfen. Eine echte Stockung
+  erscheint danach weiterhin als oranger Punkt.
+- **Module statt Monolith:** Die Sprung-, Füll-, Status- und Warnlogik liegt
+  jetzt in `preload.js`; `content.js` enthält nur noch die Verdrahtung (Video,
+  Nutzereingaben, Einstellungen, Nachrichten, Ticker). Die Engine bekommt DOM
+  und Zustand als Helfer und ist dadurch ohne Browser testbar.
+- **Version aus einer Quelle:** Popup, Options und About holen die
+  Versionsnummer zur Laufzeit aus `manifest.json`; hartkodierte Versionen in
+  den Seiten entfallen.
+- **Store-Paket mit Prüfung:** `npm run build` erzeugt
+  `dist/preload-plus-<version>.zip` ohne Abhängigkeiten und liest die Einträge
+  anschließend zurück. `npm run check:release` prüft den ZIP-Inhalt, wenn das
+  Paket vorhanden ist.
+- **Tests:** Neue deterministische Tests für die Engine mit nachgebautem Video
+  (normaler Sprung, interner Seek, Nutzer-Seek, Videoende) sowie für
+  `shouldRestoreAfterHop`, `hopAdjustment` und die Endtoleranz von
+  `isTargetReached`.
+- **Doku und Datenschutz:** README, About, Privacy, Listing und Checkliste an
+  das neue Verhalten und den Build-Befehl angepasst; gemessener 1.12.0-Lauf
+  ergänzt.
+
 ## 1.11.0
 
 - **Nutzeraktionen haben Vorrang:** Eigene Seeks und Play/Pause-Aktionen werden

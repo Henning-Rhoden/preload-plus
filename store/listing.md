@@ -57,6 +57,7 @@ returning to your position.
 
 WHAT IT DOES
 • Preloads while the video is paused, so you never see a jump
+• Returns to your position even if the player seeks internally (quality switch, stream restart)
 • “Fill buffer” pauses for the fill (up to about 60 s), preloads and resumes automatically
 • Reports how much was added, whether the target was reached, and warns if
   playback did not resume
@@ -124,6 +125,7 @@ voraus, danach kehrt die Wiedergabe an deine Position zurück.
 
 WAS ES MACHT
 • Lädt bei pausiertem Video nach – ohne sichtbaren Sprung
+• Kehrt an deine Position zurück, auch wenn der Player selbst einen Seek auslöst (Qualitätswechsel, Stream-Neustart)
 • „Puffer auffüllen“ pausiert für den Fülllauf (bis zu etwa 60 s), lädt nach und spielt automatisch weiter
 • Meldet, wie viel hinzugekommen ist, ob das Ziel erreicht wurde, und warnt,
   falls die Wiedergabe pausiert bleibt

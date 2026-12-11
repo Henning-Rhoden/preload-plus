@@ -1,4 +1,4 @@
-/* Preload+ – Einstellungen (v1.11.0)
+/* Preload+ – Einstellungen (v1.12.0)
  * Standardwerte, Grenzen und Validierung kommen aus settings.js.
  */
 

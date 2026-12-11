@@ -56,7 +56,8 @@ const render = (status) =>
       pauseLabel: document.getElementById('tab-pause-label').textContent,
       pausePressed: document.getElementById('tab-pause').getAttribute('aria-pressed'),
       progress: document.getElementById('progress').style.width,
-      progressValue: document.getElementById('progress-track').getAttribute('aria-valuenow')
+      progressValue: document.getElementById('progress-track').getAttribute('aria-valuenow'),
+      version: document.getElementById('version').textContent
     };
   })()`;
 
@@ -73,6 +74,7 @@ test('Popup zeigt Puffer-voll-, Teilfüll- und Nicht-vorladbar-Zustand', { skip 
   const idle = await popup.evaluate(render(BASE));
   assert.equal(idle.label, 'Puffer auffüllen');
   assert.equal(idle.disabled, false);
+  assert.equal(idle.version, `v${version}`, 'Version kommt aus dem Manifest');
 
   const full = await popup.evaluate(render({ ...BASE, bufferedAhead: 240, full: true }));
   assert.equal(full.label, 'Puffer voll');
@@ -219,10 +221,12 @@ test('Options-Warnung ist Live-Region und erscheint bei großem Ziel', { skip },
 
   const page = await ctx.newPage(`chrome-extension://${ctx.extId}/options.html`);
   const attrs = await page.evaluate(
-    "(() => { const w = document.getElementById('target-warning'); const i = document.getElementById('targetMinutes'); i.value = '6'; i.dispatchEvent(new Event('input', { bubbles: true })); return { role: w.getAttribute('role'), hidden: w.hidden }; })()"
+    "(() => { const w = document.getElementById('target-warning'); const i = document.getElementById('targetMinutes'); i.value = '6'; i.dispatchEvent(new Event('input', { bubbles: true })); return { role: w.getAttribute('role'), hidden: w.hidden, version: document.getElementById('version').textContent, foot: document.getElementById('version-foot').textContent }; })()"
   );
   assert.equal(attrs.role, 'status');
   assert.equal(attrs.hidden, false);
+  assert.equal(attrs.version, `v${version}`);
+  assert.equal(attrs.foot, `v${version}`);
   assert.deepEqual(page.errors, []);
   await page.close();
 });

@@ -7,7 +7,7 @@ dazu bringt, deutlich mehr als die üblichen 10–25 Sekunden vorzuladen. Sie nu
 kurze, vorsichtige Sprünge, eine adaptive Sprungweite und ein Freeze-Frame-Overlay
 – ohne Downloads, ohne externe Server, ohne Telemetrie.
 
-`Version 1.11.0` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
+`Version 1.12.0` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
 
 **Deutsch** · **[English](README.md)**
 
@@ -29,6 +29,8 @@ vorhandenen Player nur dazu, mehr von dem zu laden, was ohnehin gestreamt wird.
 - **Videoende berücksichtigt** – begrenzt das Ziel auf die Restlaufzeit und
   meldet am Ende einen vollständigen Puffer, statt ein unerreichbares Ziel
   anzustreben
+- **Kein sinnloser Sprung am Ende** – die Restlaufzeit gilt als vollständig
+  gepuffert; die Erweiterung hört sauber auf, statt jede Sekunde neu zu versuchen
 - **Hinweis auf das Browserlimit** – nach mehreren Sprüngen ohne Zugewinn
   weist das Popup vorsichtig auf die Puffergrenze von Chromium hin
 - **Puffer auffüllen mit einem Klick** – pausiert ein laufendes Video (bis zu
@@ -61,6 +63,10 @@ vorhandenen Player nur dazu, mehr von dem zu laden, was ohnehin gestreamt wird.
 - **Freeze-Frame-Overlay**, damit der Sprung an das Puffer-Ende nicht als
   Szenenwechsel sichtbar wird
 - **Stummschaltung während des Sprungs**; standardmäßig wird nur bei Pause vorgeladen, optional auch während der Wiedergabe
+- **Echte Nutzereingaben haben Vorrang** – ein Seek oder Play/Pause während
+  eines Sprungs wird respektiert; Seeks, die der Player selbst auslöst
+  (Qualitätswechsel, Stream-Neustart), blockieren den Rücksprung nicht mehr –
+  das Video bleibt nicht am fernen Pufferpunkt stehen
 - **Cooldown nach echten Nutzereingaben** (Seek, Play, Pause), um nicht zu stören
 - **Überspringt Werbung, Livestreams, Shorts und Videos unter zwei Minuten**
 - **Intelligenteres Vorladen bei unsichtbarem Video** (Hintergrund-Tab oder
@@ -84,6 +90,12 @@ vorhandenen Player nur dazu, mehr von dem zu laden, was ohnehin gestreamt wird.
    Wiedergabe läuft weiter. Das Standbild bleibt so lange stehen, bis das Bild an
    der alten Position tatsächlich wieder angezeigt wird.
 4. Das wiederholt sie, bis der Zielpuffer oder das Videoende erreicht ist.
+
+Während eines Sprungs löst auch der Player selbst gelegentlich einen Seek aus
+(Qualitätswechsel, Stream-Neustart). Preload+ wertet einen Seek nur dann als
+Nutzereingabe, wenn wirklich eine Zeiger- oder Tastatureingabe vorausging und
+er nicht am Sprungziel landet; alles andere wird zurückgesprungen. Dadurch
+bleibt das Video nicht an der fernen Pufferposition hängen.
 
 Der Sprung muss klein bleiben: Ein großer Sprung erzeugt ein ungepuffertes Loch,
 und der Puffer wird unterm Strich nicht länger. Weil der Player von Video zu Video
@@ -289,6 +301,17 @@ wenn der Decoder länger braucht. Vor 1.7.1 wurde es direkt nach
 dem Rücksprung entfernt – gemessen rund 180–500 ms zu früh, in dieser Zeit war
 die ferne Pufferposition sichtbar.
 
+### Seek-Robustheit (1.12.0)
+
+Geprüft in einem Brave ohne sichtbares Fenster mit „Big Buck Bunny 4K“ (10:34),
+pausiertem Player und Ziel 240 s: Der Puffer wuchs in rund 80 s von 0 auf 242 s
+(20 Sprünge), das Standbild lag bei jedem Vorwärtssprung über dem Video, und die
+Erweiterung stoppte mit „Ziel erreicht“. Ein erzwungener Zusatz-Seek während
+eines Sprungs – wie ihn ein Qualitätswechsel oder Stream-Neustart auslösen kann –
+ließ das Video früher am fernen Pufferpunkt stehen; mit 1.12.0 kehrt die Position
+zurück. Ein manuelles Füllen bei pausiertem Player brachte 234 s in 7,7 s
+(19 Sprünge).
+
 ## Projektstruktur
 
 ```
@@ -296,7 +319,8 @@ manifest.json        Manifest V3
 background.js        Service Worker: Tastenkürzel, Badge und Per-Tab-Pause
 settings.js          Gemeinsame Standardwerte, Grenzen und Validierung
 logic.js             Reine Puffer-/Timing-Berechnungen (DOM-frei, unit-getestet)
-content.js           Sprung- und Puffer-Logik auf www.youtube.com / youtube.com
+preload.js           Sprung-, Füll-, Status- und Warn-Engine (DOM-frei über Helfer)
+content.js           Verdrahtung: Video, Nutzereingaben, Einstellungen, Nachrichten, Ticker
 popup.html/.js       Status, Puffer auffüllen, Tab-Pause, Diagnose
 options.html/.js     Einstellungen, Reset, Flags kopieren
 about.html/.js       Autor, Lizenz und Funktionsliste
@@ -323,13 +347,17 @@ npm test             # Unit- und Konsistenztests, ohne Abhängigkeiten
 npm run check        # Syntaxprüfung aller Skripte
 npm run test:e2e     # Popup, Options und About im echten Browser
 npm run screenshots  # Store-Bilder aus der echten Popup-/Options-UI
+npm run build        # Store-ZIP in dist/ (ohne Abhängigkeiten, geprüft)
 npm run check:release # Version, Doku, Screenshots und Store-Dateien prüfen
 ```
 
 Die Node-Tests prüfen Einstellungs-Validierung, Preset-Grenzen und -Erkennung,
 Manifest, Locale-Parität, Platzhalter und Map-Schlüssel, HTML-IDs, Dateiverweise,
-das Badge pro Tab sowie die reinen Puffer-, Sprung- und Timing-Berechnungen in
-`logic.js`. Testdateien werden automatisch über `tests/*.test.js` gefunden. Die
+das Badge pro Tab, die reinen Puffer-, Sprung- und Timing-Berechnungen in
+`logic.js` sowie die Sprung-Engine in `preload.js` gegen ein nachgebautes Video.
+Dieser Engine-Test deckt auch einen Player-internen Seek während eines Sprungs
+und einen echten Nutzer-Seek ab. Testdateien werden automatisch über
+`tests/*.test.js` gefunden. Die
 Browsertests rendern die drei Seiten auf Deutsch und Englisch, prüfen die
 Füllzustände, den Fortschritt am Videoende, Datensparmodus-/Unsichtbar-Hinweise
 und die Preset-Umschaltung; sie brauchen ein lokales Brave oder Chrome (Pfad über
@@ -341,7 +369,8 @@ einen Nutzer-Seek während des Füllens; der Test bleibt manuell. Die
 Store-Screenshots entstehen aus der echten Popup-/Options-UI über
 `scripts/build-screenshots.js` (`xvfb-run -a npm run screenshots` ohne Display);
 die alten Dateien werden erst ersetzt, wenn alle zwölf Bilder erfolgreich waren.
-Ein Build-Schritt existiert nicht.
+Eine Kompilierung gibt es nicht; `npm run build` verpackt nur das Store-ZIP und
+liest seine Einträge anschließend zurück.
 
 ## Datenschutz
 

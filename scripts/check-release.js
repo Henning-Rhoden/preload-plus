@@ -9,6 +9,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { FILES, readZipEntries } = require('./build');
 
 const root = path.resolve(__dirname, '..');
 const errors = [];
@@ -133,7 +134,21 @@ if (!exists(promo)) {
 
 const zip = `dist/preload-plus-${version}.zip`;
 if (!exists(zip)) {
-  warn(`${zip} fehlt noch – das ZIP wird bewusst nicht von diesem Check gebaut.`);
+  warn(`${zip} fehlt noch – mit \`npm run build\` erzeugen.`);
+} else {
+  try {
+    const entries = readZipEntries(fs.readFileSync(path.join(root, zip))).map(
+      (entry) => entry.name
+    );
+    const expected = [...FILES].sort();
+    const actual = [...entries].sort();
+    check(
+      JSON.stringify(actual) === JSON.stringify(expected),
+      'ZIP-Inhalt weicht vom Store-Paket ab (npm run build ausführen)'
+    );
+  } catch (error) {
+    fail(`${zip} ist nicht lesbar: ${error.message}`);
+  }
 }
 
 warn('Die Versionsanzeige in den Popup-Screenshots 01/02/05/06 kann dieser Check nicht lesen; bitte im Bild prüfen.');

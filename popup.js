@@ -1,4 +1,4 @@
-/* Preload+ – Popup (v1.11.0) */
+/* Preload+ – Popup (v1.12.0) */
 
 const { DEFAULTS } = globalThis.YTP;
 const { t } = globalThis.I18N;
@@ -358,6 +358,8 @@ chrome.storage.onChanged.addListener((changes, area) => {
 });
 
 refresh();
-setInterval(refresh, 800);
+// Das Popup existiert nur, solange es offen ist; eine Sekunde genügt für
+// Statusänderungen, ohne den Content-Script unnötig oft zu fragen.
+setInterval(refresh, 1000);
 // Nach dem Laden eines manuellen Sprach-Overrides dynamische Texte neu setzen.
 globalThis.I18N.ready.then(refresh);

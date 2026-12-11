@@ -448,5 +448,11 @@
   },
   "feature19": {
     "message": "Explains in the popup why automatic preloading is paused – for example data saver or an invisible video"
+  },
+  "feature20": {
+    "message": "User input wins: seeks triggered by the player itself are not treated as user actions and no longer block the return seek"
+  },
+  "feature21": {
+    "message": "No pointless hop at the end of a video; the remaining runtime counts as fully buffered"
   }
 }
