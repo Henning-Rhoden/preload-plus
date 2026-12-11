@@ -7,11 +7,23 @@ to buffer well beyond its usual 10–25 seconds. It uses short, careful seeks, a
 adaptive hop size and a freeze-frame overlay – no downloads, no external servers,
 no telemetry.
 
-`Version 1.12.0` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
+[![tests](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml)
+[![Version 1.12.0](https://img.shields.io/badge/version-1.12.0-blue)](manifest.json)
+[![license](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE.md)
+[![Manifest V3](https://img.shields.io/badge/manifest-v3-8a2be2)](manifest.json)
+[![Chrome & Brave](https://img.shields.io/badge/browser-Chrome%20%7C%20Brave-f56a4a)](#installation)
 
 **[Deutsch](README.de.md)** · **English**
 
 *Independent project – not affiliated with YouTube or Google.*
+
+## Screenshots
+
+<p align="center"><img src="store/screenshots/en/01-buffer.jpg" alt="Popup showing 3:06 buffered ahead with a 4:00 target" width="820"></p>
+
+| Fill result | Controls and settings |
+| --- | --- |
+| <img src="store/screenshots/en/02-fill.jpg" alt="Filling the buffer in one click: 3:46 buffered ahead" width="405"> | <img src="store/screenshots/en/04-controls.jpg" alt="Settings page with presets and buffer controls" width="405"> |
 
 ## Why
 

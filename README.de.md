@@ -7,11 +7,23 @@ dazu bringt, deutlich mehr als die üblichen 10–25 Sekunden vorzuladen. Sie nu
 kurze, vorsichtige Sprünge, eine adaptive Sprungweite und ein Freeze-Frame-Overlay
 – ohne Downloads, ohne externe Server, ohne Telemetrie.
 
-`Version 1.12.0` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
+[![tests](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml)
+[![Version 1.12.0](https://img.shields.io/badge/version-1.12.0-blue)](manifest.json)
+[![license](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE.md)
+[![Manifest V3](https://img.shields.io/badge/manifest-v3-8a2be2)](manifest.json)
+[![Chrome & Brave](https://img.shields.io/badge/browser-Chrome%20%7C%20Brave-f56a4a)](#installation)
 
 **Deutsch** · **[English](README.md)**
 
 *Unabhängiges Projekt – nicht mit YouTube oder Google verbunden.*
+
+## Screenshots
+
+<p align="center"><img src="store/screenshots/de/01-buffer.jpg" alt="Popup mit 3:06 Puffer voraus bei einem Ziel von 4:00" width="820"></p>
+
+| Füllergebnis | Steuerung und Einstellungen |
+| --- | --- |
+| <img src="store/screenshots/de/02-fill.jpg" alt="Puffer mit einem Klick füllen: 3:46 voraus" width="405"> | <img src="store/screenshots/de/04-controls.jpg" alt="Einstellungsseite mit Voreinstellungen und Pufferwerten" width="405"> |
 
 ## Warum
 
