@@ -1,19 +1,24 @@
 # Browser-Tests (lokal)
 
 Die Node-Tests (`npm test`) prüfen Statik, Logik und das Badge. Diese Tests
-prüfen die echte Erweiterung in Brave oder Chrome. Sie brauchen **keine
-npm-Abhängigkeit**: Ein kleiner CDP-Treiber steuert den Browser über Node's
-eingebautes `WebSocket`.
+prüfen die echte Erweiterung in Brave oder Chrome for Testing. Sie brauchen
+**keine npm-Abhängigkeit**: Ein kleiner CDP-Treiber steuert den Browser über
+Node's eingebautes `WebSocket`.
+
+Google Chrome (die gebrandete Version) ignoriert `--load-extension` seit
+Version 137 und lädt die Erweiterung deshalb nicht. Brave, Chromium und Chrome
+for Testing funktionieren weiterhin.
 
 ## Voraussetzungen
 
 - Node 22 oder neuer
-- Brave oder Chrome lokal installiert
+- Brave, Chromium oder Chrome for Testing lokal installiert
 - Linux ohne Display: `xvfb-run` verwenden
 - Für den YouTube-Test: Internetzugang
 
 Der Browser wird über `BROWSER_PATH` gesetzt; sonst werden die üblichen Pfade
-(`brave-browser`, `google-chrome`, `chromium`) durchprobiert.
+(`brave-browser`, `google-chrome`, `chromium`) durchprobiert. Zeigt
+`BROWSER_PATH` auf eine Chrome-for-Testing-Installation, hat das Vorrang.
 
 ## Befehle
 
@@ -38,8 +43,8 @@ YTP_E2E_URL=https://www.youtube.com/watch?v=... npm run test:e2e:youtube
 - Erhalt krummer gespeicherter Werte beim Speichern der Optionsseite
 - keine Konsolenfehler auf den drei Seiten
 
-Der UI-Lauf läuft auch in der GitHub-Action (Node 22, Chrome, Xvfb), damit die
-Seiten nicht unbemerkt veralten. Fehlt dort ein Browser, scheitert der Job statt
+Der UI-Lauf läuft auch in der GitHub-Action (Node 22, Chrome for Testing, Xvfb),
+damit die Seiten nicht unbemerkt veralten. Fehlt dort ein Browser, scheitert der Job statt
 die Tests still zu überspringen. Der YouTube-Test bleibt wegen Netz und
 Plattformabhängigkeit manuell.
 
