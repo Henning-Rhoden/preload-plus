@@ -30,11 +30,15 @@ jobs:
           node-version: 22
       - name: Xvfb installieren
         run: sudo apt-get update && sudo apt-get install -y xvfb
-      - name: Browser prüfen
+      - name: Chrome for Testing installieren
         run: |
-          command -v google-chrome || command -v google-chrome-stable || command -v chromium || {
-            echo "Kein Chrome/Chromium gefunden – der e2e-Job soll nicht still überspringen."
-            exit 1
-          }
+          set -euo pipefail
+          META=https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json
+          curl -fsSL "$META" -o /tmp/cft.json
+          URL=$(python3 -c "import json; c=json.load(open('/tmp/cft.json'))['channels']['Stable']; print(next(x['url'] for x in c['downloads']['chrome'] if x['platform']=='linux64'))")
+          curl -fsSL "$URL" -o /tmp/chrome-for-testing.zip
+          unzip -q /tmp/chrome-for-testing.zip -d "$RUNNER_TEMP"
+          echo "BROWSER_PATH=$RUNNER_TEMP/chrome-linux64/chrome" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/chrome-linux64/chrome" --version
       - name: Browser-UI-Tests
         run: xvfb-run -a npm run test:e2e
