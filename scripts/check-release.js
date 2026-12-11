@@ -83,8 +83,10 @@ const pkg = JSON.parse(read('package.json'));
 const version = manifest.version;
 
 check(pkg.version === version, `package.json (${pkg.version}) und manifest.json (${version}) unterscheiden sich`);
-check(read('README.md').includes(`\`Version ${version}\``), 'README.md nennt nicht die Manifest-Version');
-check(read('README.de.md').includes(`\`Version ${version}\``), 'README.de.md nennt nicht die Manifest-Version');
+// Die READMEs tragen die Version im Badge-Alt-Text ("Version 1.12.0"),
+// nicht mehr als eigenständige Backtick-Zeile.
+check(read('README.md').includes(`Version ${version}`), 'README.md nennt nicht die Manifest-Version');
+check(read('README.de.md').includes(`Version ${version}`), 'README.de.md nennt nicht die Manifest-Version');
 check(read('CHANGELOG.md').includes(`## ${version}`), 'CHANGELOG.md hat keinen Abschnitt für die aktuelle Version');
 
 const checklist = read('store/CHECKLIST.md');
