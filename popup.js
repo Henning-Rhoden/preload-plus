@@ -1,4 +1,4 @@
-/* Preload+ – Popup (v1.10.0) */
+/* Preload+ – Popup (v1.11.0) */
 
 const { DEFAULTS } = globalThis.YTP;
 const { t } = globalThis.I18N;
@@ -59,8 +59,9 @@ const JUMP_KEYS = {
 
 function fmt(seconds) {
   if (!Number.isFinite(seconds)) return '–';
-  const m = Math.floor(seconds / 60);
-  const s = Math.abs(seconds % 60);
+  const total = Math.max(0, Math.round(seconds));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
@@ -169,6 +170,17 @@ function render(status) {
         'Puffer wird knapp – weniger als 15 Sekunden. „Puffer auffüllen“ hilft.'
       )
     );
+  } else if (tabPaused && !fillable) {
+    showHint(
+      label(
+        'hintTabPausedNotFillable',
+        'Automatisches Vorladen ist für diesen Tab pausiert. Livestreams, Kurzvideos und Werbung lassen sich nicht vorladen.'
+      )
+    );
+  } else if (!fillable) {
+    showHint(
+      label('hintNotFillable', 'Livestreams, Kurzvideos und Werbung lassen sich nicht vorladen.')
+    );
   } else if (recentFill && status.lastFill.resumed === false) {
     // Der Puffer ist gefüllt, aber der Player blieb pausiert – das ist die
     // wichtigere Information als "voll" oder "teilweise".
@@ -187,13 +199,6 @@ function render(status) {
       label('hintFillPartial', 'Füllen beendet – nur teilweise gefüllt') +
         formatGain(status.lastFill)
     );
-  } else if (tabPaused && !fillable) {
-    showHint(
-      label(
-        'hintTabPausedNotFillable',
-        'Automatisches Vorladen ist für diesen Tab pausiert. Livestreams, Kurzvideos und Werbung lassen sich nicht vorladen.'
-      )
-    );
   } else if (tabPaused && full) {
     showHint(
       label(
@@ -207,10 +212,6 @@ function render(status) {
         'hintTabPaused',
         'Automatisches Vorladen ist für diesen Tab pausiert. Manuelles Füllen bleibt möglich.'
       )
-    );
-  } else if (!fillable) {
-    showHint(
-      label('hintNotFillable', 'Livestreams, Kurzvideos und Werbung lassen sich nicht vorladen.')
     );
   } else if (full && status.targetCapped && !busy) {
     // Das eingestellte Ziel ist länger als das restliche Video. "Zielpuffer
@@ -231,11 +232,25 @@ function render(status) {
         'Der Browser nimmt vermutlich keinen weiteren Puffer an (Speicherlimit, oft ca. 150 MB).'
       )
     );
+  } else if (status.reason === 'data-saver') {
+    showHint(
+      label(
+        'hintDataSaver',
+        'Datensparmodus oder sehr langsame Verbindung – automatisches Vorladen ist pausiert. Manuelles Füllen bleibt möglich.'
+      )
+    );
+  } else if (status.reason === 'hidden') {
+    showHint(
+      label(
+        'hintHidden',
+        'Das Video ist nicht sichtbar – automatisches Vorladen ist aus. In den Einstellungen „Auch vorladen, wenn das Video nicht sichtbar ist“ aktivieren.'
+      )
+    );
   } else if (status.reason === 'paused-only') {
     showHint(
       label(
         'hintPauseOnly',
-        'Während der Wiedergabe wird nicht vorgepuffert. „Puffer auffüllen“ pausiert kurz, füllt nach und spielt weiter.'
+        'Während der Wiedergabe wird nicht vorgepuffert. „Puffer auffüllen“ pausiert für den Fülllauf (bis zu etwa 60 s), füllt nach und spielt weiter.'
       )
     );
   } else {
@@ -255,7 +270,14 @@ function render(status) {
   els.target.textContent = fmt(target);
   els.total.textContent = fmt(status.bufferedTotal);
 
-  const ratio = Math.min(100, Math.round((ahead / Math.max(1, target)) * 100));
+  // Am exakten Videoende ist das wirksame Ziel 0; ein voller Puffer soll
+  // trotzdem als 100 % erscheinen, nicht als leerer Balken.
+  const ratio =
+    target <= 0
+      ? full
+        ? 100
+        : 0
+      : Math.min(100, Math.round((ahead / Math.max(1, target)) * 100));
   els.progress.style.width = `${ratio}%`;
   els.progressTrack.setAttribute('aria-valuenow', String(ratio));
   els.progressTrack.setAttribute('aria-valuetext', `${ratio} %`);
@@ -276,9 +298,17 @@ function render(status) {
   els.locked.textContent = status.hopLocked ? label('adjusted', 'angepasst') : '';
 }
 
+let refreshing = false;
+
 async function refresh() {
-  const status = await send('status');
-  render(status);
+  if (refreshing) return;
+  refreshing = true;
+  try {
+    const status = await send('status');
+    render(status);
+  } finally {
+    refreshing = false;
+  }
 }
 
 els.toggle.addEventListener('change', async () => {
@@ -318,7 +348,11 @@ chrome.storage.sync.get({ enabled: DEFAULTS.enabled }, ({ enabled }) => {
 // Sprachwechsel: i18n setzt statische Texte neu, danach dynamische Labels
 // (z. B. „Puffer voll“) sofort wiederherstellen.
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area === 'sync' && changes.language) {
+  if (area !== 'sync') return;
+  if (changes.enabled && typeof changes.enabled.newValue === 'boolean') {
+    els.toggle.checked = changes.enabled.newValue;
+  }
+  if (changes.language) {
     globalThis.I18N.setLanguage(changes.language.newValue || 'auto').then(refresh);
   }
 });

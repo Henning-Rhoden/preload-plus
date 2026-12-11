@@ -1,5 +1,47 @@
 # Changelog
 
+## 1.11.0
+
+- **Nutzeraktionen haben Vorrang:** Eigene Seeks und Play/Pause-Aktionen werden
+  nicht mehr über breite Zeitfenster unterdrückt. Ein Nutzer-Seek während eines
+  Sprungs wird nicht überschrieben; ein Play oder Pause während des Füllens bleibt
+  erhalten. Erwartete eigene Aktionen werden am Zielwert erkannt.
+- **Playback-Timeouts werden wieder halbiert:** Ein fehlgeschlagener Sprung
+  während der Wiedergabe gilt nur noch dann als sichtbarkeitsbedingt, wenn der
+  Nutzer selbst Play gedrückt hat. Echte Timeouts halbieren die Sprungweite und
+  zählen wieder für den Browserlimit-Hinweis.
+- **Voller Puffer pausiert nicht mehr:** Das Tastenkürzel zum Füllen prüft das
+  Ziel vor dem Pausieren. Ein bereits voller Puffer löst keinen kurzen Stopp aus.
+- **Verwaiste Content-Scripts stoppen:** Nach Extension-Reload oder Deaktivieren
+  beendet der Content-Script seinen Ticker, sobald `chrome.runtime` nicht mehr
+  gültig ist. Er lädt nicht mit Standardwerten weiter vor.
+- **Engerer Host-Scope:** Die Erweiterung läuft nur noch auf `www.youtube.com`
+  und `youtube.com`, nicht auf YouTube Music oder mobilen Subdomains.
+- **Klarere Hinweise:** Datensparmodus und unsichtbares Video erklären im Popup,
+  warum gerade nicht vorgeladen wird. Der Fortschrittsbalken zeigt am Videoende
+  bei vollem Puffer 100 % statt 0 %.
+- **Optionsseite präziser:** Zielpuffer und Wartezeit werden mit drei
+  Nachkommastellen dargestellt, sodass krumme Altwerte beim Speichern nicht
+  verändert werden. Grenzen kommen nur noch aus `settings.js`; eine offene
+  Speicherung wird beim Schließen nachgeholt, externe Änderungen werden nach dem
+  Verlassen eines Feldes übernommen.
+- **Tab-Pause robuster:** Gleichzeitige Änderungen werden serialisiert; ein
+  fehlgeschlagenes Speichern wird nicht mehr als Erfolg gemeldet.
+- **i18n:** `$$` in Ersatzwerten bleibt erhalten; ein fehlgeschlagener
+  Locale-Fetch behält die zuletzt geladenen Texte statt die UI zu leeren.
+- **Tests und Release:** Neue Tests für Sprungklassifikation, erwartete Seeks,
+  Preset-Grenzen, Locale-Maps und englische UI; die Browser-Tests scheitern in
+  CI ohne Browser, statt still zu überspringen. Release-Prüfung prüft zusätzlich
+  das Promo-Tile und läuft in CI.
+- **Doku und Datenschutz:** README, About, Privacy, Listing und Checkliste an
+  das tatsächliche Verhalten angepasst; Host-Scope, Session-Pause und
+  Connection-API sind jetzt ausdrücklich dokumentiert.
+- **Store-Bilder und Füll-Test:** Alle zwölf Screenshots in DE/EN wurden aus
+  der echten 1.11.0-UI neu erzeugt (01/02/05/06 mit Version, 03/04 reine
+  Options-Ansicht); `npm run screenshots` reproduziert sie. Ein Unit-Test und
+  ein YouTube-E2E-Test prüfen, dass ein Nutzer-Seek während des Füllens den
+  Lauf beendet und die Position erhalten bleibt.
+
 ## 1.10.0
 
 - **Neue Store-Screenshots:** Zwei zusätzliche Motive in DE und EN zeigen den

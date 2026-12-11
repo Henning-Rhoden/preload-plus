@@ -24,9 +24,9 @@ Copy the blocks below into the Developer Dashboard.
 
 - `storage`: "Stores the extension's settings (buffer target, hop size, switches,
   language, preset) via chrome.storage, so they persist and can sync with the browser."
-- Host permission `*://*.youtube.com/*`: "The extension only works on YouTube
-  watch pages. The content script has to run there to observe the video buffer
-  and trigger the short preload seeks."
+- Host permissions `*://www.youtube.com/*` and `*://youtube.com/*`: "The
+  extension only works on YouTube watch pages. The content script has to run
+  there to observe the video buffer and trigger the short preload seeks."
 
 ### Remote code
 
@@ -57,7 +57,7 @@ returning to your position.
 
 WHAT IT DOES
 • Preloads while the video is paused, so you never see a jump
-• “Fill buffer” pauses briefly, preloads and resumes automatically
+• “Fill buffer” pauses for the fill (up to about 60 s), preloads and resumes automatically
 • Reports how much was added, whether the target was reached, and warns if
   playback did not resume
 • Caps the target at the remaining runtime and reports a complete buffer at the
@@ -80,7 +80,7 @@ WHAT IT DOES NOT DO
 • No downloads and no offline copies
 • No ad blocking, no tracking, no external servers
 • Skips ads, live streams, Shorts and videos under two minutes
-• Only works on real watch pages (youtube.com/watch)
+• Only works on desktop watch pages (www.youtube.com/watch or youtube.com/watch)
 
 GOOD TO KNOW
 • More buffer means more data traffic. The data saver option stops automatic
@@ -102,7 +102,7 @@ browser’s sync storage. Contact: rhodenhenning@gmail.com
 3. "Preloading without a visible jump"
 4. "Control over buffer and data"
 5. "Buffered to the end of the video"
-6. "A clear hint when the browser limit is reached"
+6. "More buffer is not always possible"
 
 ---
 
@@ -124,7 +124,7 @@ voraus, danach kehrt die Wiedergabe an deine Position zurück.
 
 WAS ES MACHT
 • Lädt bei pausiertem Video nach – ohne sichtbaren Sprung
-• „Puffer auffüllen“ pausiert kurz, lädt nach und spielt automatisch weiter
+• „Puffer auffüllen“ pausiert für den Fülllauf (bis zu etwa 60 s), lädt nach und spielt automatisch weiter
 • Meldet, wie viel hinzugekommen ist, ob das Ziel erreicht wurde, und warnt,
   falls die Wiedergabe pausiert bleibt
 • Begrenzt das Ziel auf die Restlaufzeit und meldet am Videoende einen
@@ -149,7 +149,7 @@ WAS ES NICHT MACHT
 • Keine Downloads, keine Offline-Kopien
 • Kein Adblocker, kein Tracking, keine externen Server
 • Überspringt Werbung, Livestreams, Shorts und Videos unter zwei Minuten
-• Funktioniert nur auf echten Watch-Seiten (youtube.com/watch)
+• Funktioniert nur auf Desktop-Watch-Seiten (www.youtube.com/watch oder youtube.com/watch)
 
 GUT ZU WISSEN
 • Mehr Puffer bedeutet mehr Datenverkehr. Der Datensparmodus stoppt das
@@ -171,4 +171,4 @@ Sync-Speicher des Browsers. Kontakt: rhodenhenning@gmail.com
 3. „Vorladen ohne sichtbaren Sprung“
 4. „Kontrolle über Puffer und Daten“
 5. „Bis zum Videoende durchgepuffert“
-6. „Klarer Hinweis beim Browser-Pufferlimit“
+6. „Mehr Puffer geht nicht immer“

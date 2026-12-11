@@ -1,4 +1,4 @@
-/* Preload+ – Einstellungen (v1.10.0)
+/* Preload+ – Einstellungen (v1.11.0)
  * Standardwerte, Grenzen und Validierung kommen aus settings.js.
  */
 
@@ -36,8 +36,32 @@ const TIMEOUT_SECONDS = {
   max: LIMITS.stepTimeoutMs.max / 1000
 };
 
+/** Grenzen nur aus settings.js in die Formularfelder übernehmen. */
+function applyLimitsToForm() {
+  const target = field('targetMinutes');
+  target.min = String(MINUTES.min);
+  target.max = String(MINUTES.max);
+  target.step = '0.001';
+
+  const step = field('stepSeconds');
+  step.min = String(LIMITS.stepSeconds.min);
+  step.max = String(LIMITS.stepSeconds.max);
+  step.step = '1';
+
+  const interval = field('intervalSeconds');
+  interval.min = String(LIMITS.intervalSeconds.min);
+  interval.max = String(LIMITS.intervalSeconds.max);
+  interval.step = '1';
+
+  const timeout = field('stepTimeoutSeconds');
+  timeout.min = String(TIMEOUT_SECONDS.min);
+  timeout.max = String(TIMEOUT_SECONDS.max);
+  timeout.step = '0.001';
+}
+
 let saveTimer = null;
 let statusTimer = null;
+let pendingExternal = false;
 
 function updateTargetWarning() {
   if (!targetWarning) return;
@@ -72,10 +96,12 @@ function toForm(settings) {
   // Immer aus den Werten ableiten: Ein gespeichertes "custom" kann sonst von
   // den tatsächlichen Werten abweichen und bei der nächsten Eingabe springen.
   if (field('preset')) field('preset').value = presetFor(settings);
-  field('targetMinutes').value = String(Math.round((settings.targetSeconds / 60) * 10) / 10);
+  // Drei Nachkommastellen erhalten auch krumme Altwerte, statt sie beim
+  // nächsten Speichern still zu verändern.
+  field('targetMinutes').value = String(Math.round((settings.targetSeconds / 60) * 1000) / 1000);
   field('stepSeconds').value = String(settings.stepSeconds);
   field('intervalSeconds').value = String(settings.intervalSeconds);
-  field('stepTimeoutSeconds').value = String(Math.round(settings.stepTimeoutMs / 1000));
+  field('stepTimeoutSeconds').value = String(Math.round(settings.stepTimeoutMs) / 1000);
   field('quiet').checked = Boolean(settings.quiet);
   field('freezeFrame').checked = Boolean(settings.freezeFrame);
   field('preloadMode').value = settings.preloadMode;
@@ -160,6 +186,8 @@ function scheduleSave() {
   }, 400);
 }
 
+applyLimitsToForm();
+
 // Ohne Standardwerte lesen, damit sanitize alte pauseOnly-Speicherstände
 // erkennen und in preloadMode übersetzen kann.
 chrome.storage.sync.get(null, (stored) => {
@@ -174,11 +202,20 @@ for (const element of document.querySelectorAll('input, select')) {
   });
   element.addEventListener('blur', () => {
     editing = false;
+    if (!pendingExternal) return;
+    pendingExternal = false;
+    chrome.storage.sync.get(null, (stored) => {
+      if (!editing) applyStoredSettings(stored);
+    });
   });
 }
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== 'sync' || editing) return;
+  if (area !== 'sync') return;
+  if (editing) {
+    pendingExternal = true;
+    return;
+  }
   chrome.storage.sync.get(null, (stored) => {
     if (!editing) applyStoredSettings(stored);
   });
@@ -262,5 +299,19 @@ field('copy-flags').addEventListener('click', async () => {
     showStatus(t('copied'));
   } catch {
     showStatus(t('copyFailed'), 0);
+  }
+});
+
+// Eine noch offene 400-ms-Speicherung darf beim Schließen der Seite nicht
+// verloren gehen. Der Storage-Aufruf ist best effort; der Change-Handler
+// schreibt normalerweise bereits vorher.
+window.addEventListener('pagehide', () => {
+  if (!saveTimer) return;
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  try {
+    persist(fromForm());
+  } catch {
+    // Beim Schließen ist kein Storage-Zugriff mehr garantiert.
   }
 });

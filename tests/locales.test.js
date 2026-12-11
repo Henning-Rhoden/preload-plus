@@ -54,6 +54,22 @@ test('im Manifest verwendete __MSG__-Schlüssel existieren', () => {
   }
 });
 
+test('Schlüssel in REASON_KEYS und JUMP_KEYS existieren', () => {
+  const code = read('popup.js');
+  for (const name of ['REASON_KEYS', 'JUMP_KEYS']) {
+    const block = code.match(new RegExp(`const ${name} = \\{([\\s\\S]*?)\\n\\};`));
+    assert.ok(block, `${name} nicht gefunden`);
+    const keys = [...block[1].matchAll(/^\s*(?:'[^']+'|[A-Za-z0-9_]+):\s*'([^']+)'/gm)].map(
+      (match) => match[1]
+    );
+    assert.ok(keys.length > 0, `${name} ohne Schlüssel`);
+    for (const key of keys) {
+      assert.ok(en[key], `${name}: ${key} fehlt in en`);
+      assert.ok(de[key], `${name}: ${key} fehlt in de`);
+    }
+  }
+});
+
 test('keine verwaisten UI-Schlüssel in den Skripten', () => {
   const scripts = ['popup.js', 'options.js', 'about.js']
     .map((file) => read(file))

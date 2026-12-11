@@ -115,3 +115,28 @@ test('jede Grenze ist sinnvoll (min < max)', () => {
     assert.ok(limit.min < limit.max, name);
   }
 });
+
+test('jedes Preset liegt innerhalb der harten Grenzen', () => {
+  for (const [name, preset] of Object.entries(YTP.PRESETS)) {
+    assert.ok(
+      preset.targetSeconds >= YTP.LIMITS.targetSeconds.min &&
+        preset.targetSeconds <= YTP.LIMITS.targetSeconds.max,
+      `${name}: targetSeconds`
+    );
+    assert.ok(
+      preset.stepSeconds >= YTP.LIMITS.stepSeconds.min &&
+        preset.stepSeconds <= YTP.LIMITS.stepSeconds.max,
+      `${name}: stepSeconds`
+    );
+    assert.ok(
+      preset.intervalSeconds >= YTP.LIMITS.intervalSeconds.min &&
+        preset.intervalSeconds <= YTP.LIMITS.intervalSeconds.max,
+      `${name}: intervalSeconds`
+    );
+    assert.ok(
+      preset.stepTimeoutMs >= YTP.LIMITS.stepTimeoutMs.min &&
+        preset.stepTimeoutMs <= YTP.LIMITS.stepTimeoutMs.max,
+      `${name}: stepTimeoutMs`
+    );
+  }
+});

@@ -61,6 +61,8 @@ test('t setzt Platzhalter aus der gewählten Locale ein', async () => {
   assert.equal(sandbox.I18N.t('literal'), 'Preis: 5$');
   // Ersetzungswerte dürfen nicht als $-Muster interpretiert werden.
   assert.equal(sandbox.I18N.t('greeting', ['A$&B']), 'Hallo A$&B!');
+  // Auch ein literales "$$" im Wert bleibt unangetastet.
+  assert.equal(sandbox.I18N.t('greeting', ['A$$B']), 'Hallo A$$B!');
 });
 
 test('ein langsamer älterer Sprachwechsel überschreibt den neueren nicht', async () => {
@@ -96,4 +98,22 @@ test('t fällt bei unbekannten Schlüsseln auf chrome.i18n zurück', async () =>
   await sandbox.I18N.ready;
 
   assert.equal(sandbox.I18N.t('missing'), 'fallback:missing');
+});
+
+test('ein fehlgeschlagener Locale-Fetch behält die bisherigen Texte', async () => {
+  let fail = false;
+  const sandbox = loadI18n({
+    language: 'de',
+    fetchImpl: async () => {
+      if (fail) return { ok: false, status: 503 };
+      return { ok: true, json: async () => locale };
+    }
+  });
+  await sandbox.I18N.ready;
+  assert.equal(sandbox.I18N.t('greeting', 'Buffy'), 'Hallo Buffy!');
+
+  fail = true;
+  await sandbox.I18N.setLanguage('en');
+  assert.equal(sandbox.I18N.locale, 'en');
+  assert.equal(sandbox.I18N.t('greeting', 'Buffy'), 'Hallo Buffy!');
 });

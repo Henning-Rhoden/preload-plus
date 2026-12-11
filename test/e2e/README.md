@@ -20,6 +20,8 @@ Der Browser wird über `BROWSER_PATH` gesetzt; sonst werden die üblichen Pfade
 ```bash
 npm run test:e2e           # Popup, Options und About (ohne Netzwerk)
 xvfb-run -a npm run test:e2e
+npm run screenshots        # Store-Bilder aus der echten UI
+xvfb-run -a npm run screenshots
 npm run test:e2e:youtube   # echte Watch-Seite, Netzwerk nötig
 YTP_E2E_URL=https://www.youtube.com/watch?v=... npm run test:e2e:youtube
 ```
@@ -28,13 +30,17 @@ YTP_E2E_URL=https://www.youtube.com/watch?v=... npm run test:e2e:youtube
 
 - „Puffer voll“, Teilfüll-Hinweis und „nicht vorladbar“ im Popup
 - Tab-Pause-Hinweis bei Livestream und vollem Puffer
+- Datensparmodus- und Unsichtbar-Hinweis sowie 100 % Fortschritt am Videoende
+- deutsche und englische UI
 - `role="status"` und Sichtbarkeit der Zielpuffer-Warnung
 - Laden der Icons und die Version aus `manifest.json` auf der About-Seite
 - Umschalten des Presets auf „Benutzerdefiniert“ nach einer manuellen Änderung
+- Erhalt krummer gespeicherter Werte beim Speichern der Optionsseite
 - keine Konsolenfehler auf den drei Seiten
 
 Der UI-Lauf läuft auch in der GitHub-Action (Node 22, Chrome, Xvfb), damit die
-Seiten nicht unbemerkt veralten. Der YouTube-Test bleibt wegen Netz und
+Seiten nicht unbemerkt veralten. Fehlt dort ein Browser, scheitert der Job statt
+die Tests still zu überspringen. Der YouTube-Test bleibt wegen Netz und
 Plattformabhängigkeit manuell.
 
 `test:e2e:youtube` prüft zusätzlich:
@@ -43,6 +49,7 @@ Plattformabhängigkeit manuell.
 - nach dem Füllen läuft die Wiedergabe automatisch weiter (Regression)
 - die Tab-Pause bleibt nach einem echten Reload erhalten
 - die Stall-Warnung erscheint nach einer Netzwerkunterbrechung
+- ein Nutzer-Seek während des Füllens beendet den Lauf und bleibt erhalten
 
 ## Manueller Leitfaden
 

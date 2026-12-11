@@ -1,4 +1,4 @@
-/* Preload+ – Hintergrund-Worker (v1.10.0)
+/* Preload+ – Hintergrund-Worker (v1.11.0)
  *
  * Kümmert sich um die Tastenkürzel und das Badge am Toolbar-Symbol.
  * Es werden keine Inhalte gelesen oder gespeichert; der Worker reicht nur
@@ -71,17 +71,30 @@ async function isTabPaused(tabId) {
   return Boolean(paused[tabId]);
 }
 
+// Read-Modify-Write auf demselben Storage-Objekt serialisieren, damit zwei
+// gleichzeitige Tab-Aktionen sich nicht gegenseitig überschreiben.
+let pauseWrites = Promise.resolve();
+
+function enqueuePauseWrite(task) {
+  const next = pauseWrites.then(task, task);
+  pauseWrites = next.catch(() => {});
+  return next;
+}
+
 async function setTabPaused(tabId, value) {
-  if (tabId === undefined || tabId === null) return false;
-  const paused = await readPausedTabs();
-  if (value) paused[tabId] = true;
-  else delete paused[tabId];
-  try {
-    await chrome.storage.session.set({ [PAUSED_TABS_KEY]: paused });
-  } catch {
-    return Boolean(value);
-  }
-  return Boolean(value);
+  if (tabId === undefined || tabId === null) return { ok: false, paused: false };
+  return enqueuePauseWrite(async () => {
+    const paused = await readPausedTabs();
+    if (value) paused[tabId] = true;
+    else delete paused[tabId];
+    try {
+      await chrome.storage.session.set({ [PAUSED_TABS_KEY]: paused });
+      return { ok: true, paused: Boolean(value) };
+    } catch {
+      // Nicht so tun, als wäre die Pause dauerhaft gespeichert worden.
+      return { ok: false, paused: Boolean(value) };
+    }
+  });
 }
 
 async function toggleEnabled() {
@@ -147,7 +160,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
 
   if (msg.type === 'tabPause') {
     setTabPaused(tabId, Boolean(msg.value))
-      .then((paused) => sendResponse && sendResponse({ ok: true, paused }))
+      .then((result) => sendResponse && sendResponse(result))
       .catch(() => sendResponse && sendResponse({ ok: false, paused: false }));
     return true;
   }

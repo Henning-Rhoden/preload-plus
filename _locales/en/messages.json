@@ -51,7 +51,13 @@
     "message": "Target buffer reached."
   },
   "hintNotFillable": {
-    "message": "Live streams, Shorts and ads can't be preloaded."
+    "message": "Live streams, Shorts, short videos and ads can't be preloaded."
+  },
+  "hintDataSaver": {
+    "message": "Data saver or a very slow connection is active – automatic preloading is paused. Manual filling still works."
+  },
+  "hintHidden": {
+    "message": "The video is not visible – automatic preloading is off. Enable “Preload while the video is not visible” in the settings."
   },
   "hintFillPartial": {
     "message": "Fill finished – only partially filled"
@@ -60,7 +66,7 @@
     "message": "Buffer filled, but playback did not resume – press play."
   },
   "hintPauseOnly": {
-    "message": "Preloading is skipped during playback. “Fill buffer” pauses briefly, buffers and continues."
+    "message": "Preloading is skipped during playback. “Fill buffer” pauses for the fill (up to about 60 s), buffers and continues."
   },
   "hintStalled": {
     "message": "Playback is stalling – the buffer is low. “Fill buffer” helps."
@@ -111,7 +117,7 @@
     "message": "waiting for the next hop"
   },
   "reasonNoVideo": {
-    "message": "no playable video"
+    "message": "no preloadable video"
   },
   "reasonAd": {
     "message": "ad is playing"
@@ -237,7 +243,7 @@
     "message": "When to preload"
   },
   "preloadModeDesc": {
-    "message": "While paused, the hop is invisible. During playback a short still frame may show."
+    "message": "While paused, the hop is invisible with the freeze frame. During playback a short still frame may show."
   },
   "preloadModePaused": {
     "message": "Only while paused"
@@ -372,7 +378,7 @@
     "message": "No telemetry, no external servers, no advertising"
   },
   "feature9": {
-    "message": "Fill buffer: pauses briefly, buffers, resumes – reports how much was added (e.g. +2:14 in 38 s) and warns if playback stays paused"
+    "message": "Fill buffer: pauses for the fill (up to about 60 s), buffers, resumes – reports how much was added (e.g. +2:14 in 38 s) and warns if playback stays paused"
   },
   "feature10": {
     "message": "Diagnostics in the popup: player, status, last hop and lock"
@@ -399,7 +405,7 @@
     "message": "Short and complete."
   },
   "privacyNote": {
-    "message": "The extension processes everything locally that is needed for preloading. Settings are stored through Brave's or Chrome's browser sync. No data is sent to the developer or to third parties; there is no analytics and no advertising."
+    "message": "The extension processes everything locally that is needed for preloading. Settings are stored through Brave's or Chrome's browser sync; the per-tab pause only in session storage. No data is sent to the developer or to third parties; there is no analytics and no advertising."
   },
   "toSettings": {
     "message": "Open settings"
@@ -439,5 +445,8 @@
   },
   "feature18": {
     "message": "End of video and browser limit: caps the target at the remaining runtime and reports when no more buffer is likely accepted"
+  },
+  "feature19": {
+    "message": "Explains in the popup why automatic preloading is paused – for example data saver or an invisible video"
   }
 }

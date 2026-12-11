@@ -7,7 +7,7 @@ dazu bringt, deutlich mehr als die üblichen 10–25 Sekunden vorzuladen. Sie nu
 kurze, vorsichtige Sprünge, eine adaptive Sprungweite und ein Freeze-Frame-Overlay
 – ohne Downloads, ohne externe Server, ohne Telemetrie.
 
-`Version 1.10.0` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
+`Version 1.11.0` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
 
 **Deutsch** · **[English](README.md)**
 
@@ -31,8 +31,9 @@ vorhandenen Player nur dazu, mehr von dem zu laden, was ohnehin gestreamt wird.
   anzustreben
 - **Hinweis auf das Browserlimit** – nach mehreren Sprüngen ohne Zugewinn
   weist das Popup vorsichtig auf die Puffergrenze von Chromium hin
-- **Puffer auffüllen mit einem Klick** – pausiert ein laufendes Video, lädt im
-  Pausenzustand nach und spielt automatisch weiter, ohne sichtbaren Sprung;
+- **Puffer auffüllen mit einem Klick** – pausiert ein laufendes Video (bis zu
+  etwa 60 s), lädt im Pausenzustand nach und spielt automatisch weiter, ohne
+  sichtbaren Sprung;
   das Popup meldet „Puffer voll“ oder einen teilweise gefüllten Puffer **und
   wie viel hinzugekommen ist** (z. B. `+2:14 in 38 s`)
 - **Stabile Anzeige beim Füllen** – das Popup zeigt den Puffer an der
@@ -66,6 +67,8 @@ vorhandenen Player nur dazu, mehr von dem zu laden, was ohnehin gestreamt wird.
   weggescrollt): längere Intervalle und kleinere Sprünge, wenn die Option aktiv ist
 - **Rücksicht auf Datensparmodus** und sehr langsame Verbindungen
 - **Diagnose im Popup** – Player erkannt, aktueller Status, letzter Sprung und Sperre
+- **Gründe im Popup** – Datensparmodus oder unsichtbares Video erklären, warum
+  das automatische Vorladen pausiert ist
 - **Tastenkürzel** – `Alt+Shift+S` schaltet um, `Alt+Shift+F` füllt den Puffer
 - **Validierte Einstellungen**, zentral über `chrome.storage.sync` gespeichert
 - **Zweisprachige Oberfläche** – Deutsch und Englisch, automatisch anhand der Browsersprache, mit manuellem Override in den Einstellungen
@@ -123,7 +126,7 @@ voll**; Livestreams, Shorts, Werbung und Videos unter zwei Minuten zeigen einen
 kurzen Hinweis. Erreicht ein Fülllauf in rund 60 Sekunden nur einen Teil des Ziels,
 meldet das Popup das – inklusive hinzugekommener Sekunden und Dauer. Setzt der
 Player die Wiedergabe danach nicht fort, sagt das Popup es und bittet um Play. Der Button
-ist nur auf echten Watch-Seiten aktiv. Darunter
+ist nur auf Desktop-Watch-Seiten auf `www.youtube.com` oder `youtube.com` aktiv. Darunter
 zeigt ein kleiner Diagnoseblock die aktuelle Sprungweite, ob der Player erkannt
 wurde, warum gerade nicht vorgeladen wird und das Ergebnis des letzten Sprungs.
 Die Fußzeile führt zu den Einstellungen und zur Über-Seite.
@@ -167,7 +170,7 @@ Erweiterungsseiten aktualisieren sich sofort.
 | Wartezeit pro Sprung | 12 s | Danach Abbruch und Halbierung der Sprungweite |
 | Stumm während des Sprungs | an | Verhindert Ton-Aussetzer |
 | Bild während des Sprungs einfrieren | an | Zeigt ein Standbild statt des Positionswechsels |
-| Wann vorladen | Nur bei pausiertem Video | Nur bei pausiertem Video (unsichtbar) oder auch während der Wiedergabe (kurzes Standbild) |
+| Wann vorladen | Nur bei pausiertem Video | Nur bei pausiertem Video (mit Freeze-Frame unsichtbar) oder auch während der Wiedergabe (kurzes Standbild) |
 | Auch bei unsichtbarem Video vorladen | aus | Hintergrund-Tab oder weggescrollt; bei Aktivierung längere Intervalle und kleinere Sprünge |
 | Datensparmodus beachten | an | Bei Datensparmodus oder sehr langsamer Verbindung nicht automatisch vorladen |
 
@@ -233,7 +236,7 @@ deutlich mehr wird vom Browser wieder verworfen.
 
 ## Messwerte
 
-Gemessen an „Big Buck Bunny 4K“ (10:34) mit Brave 158.1.100.62 (Chromium 158),
+Gemessen an „Big Buck Bunny 4K“ (10:34) mit Brave (Chromium 158),
 pausierter Player, Ziel 4 Minuten:
 
 | Konfiguration | Puffer voraus nach 80 s | Bereiche |
@@ -253,7 +256,7 @@ der der Puffer von 20 s auf 135 s wuchs.
 
 ### Ruckler-Messung (1.7.0)
 
-Gemessen an „Big Buck Bunny 4K“ in Brave 158.1.100.62 unter Xvfb (Software-
+Gemessen an „Big Buck Bunny 4K“ in Brave unter Xvfb (Software-
 Decode, die Absolutwerte weichen auf echter Hardware ab). Frame-Lücken wurden
 mit `requestVideoFrameCallback` erfasst: Zeit ohne neu dargestelltes Bild.
 
@@ -293,7 +296,7 @@ manifest.json        Manifest V3
 background.js        Service Worker: Tastenkürzel, Badge und Per-Tab-Pause
 settings.js          Gemeinsame Standardwerte, Grenzen und Validierung
 logic.js             Reine Puffer-/Timing-Berechnungen (DOM-frei, unit-getestet)
-content.js           Sprung- und Puffer-Logik auf *.youtube.com
+content.js           Sprung- und Puffer-Logik auf www.youtube.com / youtube.com
 popup.html/.js       Status, Puffer auffüllen, Tab-Pause, Diagnose
 options.html/.js     Einstellungen, Reset, Flags kopieren
 about.html/.js       Autor, Lizenz und Funktionsliste
@@ -303,7 +306,7 @@ _locales/            Deutsche und englische UI-Texte
 icons/               16 / 32 / 48 / 128 px Icons
 tests/               Node-Tests (ohne Abhängigkeiten)
 test/e2e/            Lokale Browsertests (Brave oder Chrome)
-scripts/             Release-Prüfungen (ohne Abhängigkeiten)
+scripts/             Release-Prüfungen und Screenshot-Generator (ohne Abhängigkeiten)
 store/               Store-Listing, Checkliste, Screenshots, Promo-Tile
 PRIVACY.md           Datenschutzerklärung für den Store
 package.json         Test- und Prüfskripte
@@ -319,25 +322,36 @@ README.de.md         Deutsche Dokumentation
 npm test             # Unit- und Konsistenztests, ohne Abhängigkeiten
 npm run check        # Syntaxprüfung aller Skripte
 npm run test:e2e     # Popup, Options und About im echten Browser
+npm run screenshots  # Store-Bilder aus der echten Popup-/Options-UI
 npm run check:release # Version, Doku, Screenshots und Store-Dateien prüfen
 ```
 
-Die Node-Tests prüfen Einstellungs-Validierung und Preset-Erkennung, Manifest,
-Locale-Parität und Platzhalter, HTML-IDs, Dateiverweise, das Badge pro Tab sowie
-die reinen Puffer- und Timing-Berechnungen in `logic.js`. Testdateien werden
-automatisch über `tests/*.test.js` gefunden. Die Browsertests rendern die drei
-Seiten, prüfen die Füllzustände und die Preset-Umschaltung; sie brauchen ein
-lokales Brave oder Chrome (Pfad über `BROWSER_PATH`, Standard `brave-browser`).
-Die UI-Tests laufen zusätzlich in CI auf Node 22 unter Xvfb.
+Die Node-Tests prüfen Einstellungs-Validierung, Preset-Grenzen und -Erkennung,
+Manifest, Locale-Parität, Platzhalter und Map-Schlüssel, HTML-IDs, Dateiverweise,
+das Badge pro Tab sowie die reinen Puffer-, Sprung- und Timing-Berechnungen in
+`logic.js`. Testdateien werden automatisch über `tests/*.test.js` gefunden. Die
+Browsertests rendern die drei Seiten auf Deutsch und Englisch, prüfen die
+Füllzustände, den Fortschritt am Videoende, Datensparmodus-/Unsichtbar-Hinweise
+und die Preset-Umschaltung; sie brauchen ein lokales Brave oder Chrome (Pfad über
+`BROWSER_PATH`, Standard `brave-browser`). Die UI-Tests laufen in CI auf Node 22
+unter Xvfb und scheitern ohne Browser, statt still zu überspringen.
 `npm run test:e2e:youtube` prüft eine echte Watch-Seite (Netz nötig) auf
-Pufferwachstum, Auto-Resume, die Tab-Pause nach Reload und die Stall-Warnung;
-der Test bleibt manuell. Ein Build-Schritt existiert nicht.
+Pufferwachstum, Auto-Resume, die Tab-Pause nach Reload, die Stall-Warnung und
+einen Nutzer-Seek während des Füllens; der Test bleibt manuell. Die
+Store-Screenshots entstehen aus der echten Popup-/Options-UI über
+`scripts/build-screenshots.js` (`xvfb-run -a npm run screenshots` ohne Display);
+die alten Dateien werden erst ersetzt, wenn alle zwölf Bilder erfolgreich waren.
+Ein Build-Schritt existiert nicht.
 
 ## Datenschutz
 
-Preload+ liest nur, was zur Steuerung des lokalen Video-Elements nötig ist. Die
-Einstellungen liegen in `chrome.storage.sync`. Es werden keine Daten an den Autor
-oder an Dritte gesendet; es gibt keine Analyse, kein Tracking und keine Werbung.
+Preload+ liest nur, was zur Steuerung des lokalen Video-Elements nötig ist:
+Abspielposition, Pufferbereiche, Video-Sichtbarkeit, Werbe-Marker und – wenn
+aktiviert – den Verbindungstyp des Browsers für die Datensparmodus-Prüfung. Die
+Einstellungen liegen in `chrome.storage.sync`; die Pause pro Tab im
+`chrome.storage.session` und endet mit dem Tab oder der Browser-Sitzung. Es werden
+keine Daten an den Autor oder an Dritte gesendet; es gibt keine Analyse, kein
+Tracking und keine Werbung.
 
 ## Lizenz
 

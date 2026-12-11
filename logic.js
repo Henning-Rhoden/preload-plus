@@ -1,4 +1,4 @@
-/* Preload+ – Puffer- und Timing-Berechnungen (v1.10.0)
+/* Preload+ – Puffer- und Timing-Berechnungen (v1.11.0)
  *
  * Wird als Content-Script VOR content.js geladen. Die Datei enthält bewusst
  * nur reine Funktionen ohne DOM-, Timer- oder chrome.*-Zugriff, damit die
@@ -133,7 +133,8 @@
    * bereits halbiert; weiterversucht wird nur, solange sie schrumpft oder
    * Puffer dazukommt – sonst würde der Lauf nur Zeit verbrennen.
    */
-  function fillAction({ result, shrank, grew, timeouts }) {
+  function fillAction({ result, shrank, grew, timeouts, userActed = false }) {
+    if (userActed) return 'stop';
     if (result === 'ok') return 'continue';
     if (result !== 'timeout') return 'stop';
     if (!shrank && !grew) return 'stop';
@@ -161,6 +162,33 @@
     const warning = Boolean(low) && !working;
     if (working !== Boolean(lastBusy) || warning !== Boolean(lastLow)) return true;
     return (working || warning) && now - lastSentAt >= BADGE_HEARTBEAT_MS;
+  }
+
+  /**
+   * Klassifiziert das Ergebnis eines Sprungs. Nur ein tatsächlicher Nutzer-Play
+   * ist ein sichtbarkeitsbedingter Abbruch; ein Timeout während der Wiedergabe
+   * wird wie jeder andere Timeout behandelt und halbiert die Sprungweite.
+   */
+  function jumpResult({ buffered = false, abortedByPlay = false } = {}) {
+    if (buffered) return 'ok';
+    return abortedByPlay ? 'capped' : 'timeout';
+  }
+
+  /**
+   * Prüft, ob ein Seek-Ereignis zu einem erwarteten eigenen Seek passt. So muss
+   * ein Nutzer-Seek nicht über ein breites Zeitfenster unterdrückt werden.
+   */
+  function isExpectedSeek({
+    expectedTime,
+    expectedUntil,
+    currentTime,
+    now,
+    tolerance = 0.75
+  } = {}) {
+    if (!Number.isFinite(expectedTime) || !Number.isFinite(expectedUntil)) return false;
+    if (!Number.isFinite(currentTime) || !Number.isFinite(now)) return false;
+    if (now > expectedUntil) return false;
+    return Math.abs(currentTime - expectedTime) <= tolerance;
   }
 
   /**
@@ -232,6 +260,8 @@
     shouldResume,
     fillAction,
     canStartFill,
+    jumpResult,
+    isExpectedSeek,
     shouldSendBadge,
     bufferWarning
   });

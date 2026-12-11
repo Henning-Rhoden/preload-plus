@@ -92,6 +92,9 @@ test('shouldResume entscheidet nur für eine vorher laufende Wiedergabe', () => 
 
 test('fillAction versucht nur mit schrumpfender Weite oder Zugewinn erneut', () => {
   const base = { result: 'timeout', shrank: true, grew: false, timeouts: 1 };
+  // Jede echte Nutzeraktion beendet den Lauf, auch wenn der Sprung erfolgreich war.
+  assert.equal(L.fillAction({ ...base, userActed: true }), 'stop');
+  assert.equal(L.fillAction({ ...base, result: 'ok', userActed: true }), 'stop');
   assert.equal(L.fillAction({ ...base, result: 'ok' }), 'continue');
   assert.equal(L.fillAction({ ...base, result: 'skipped' }), 'stop');
   assert.equal(L.fillAction({ ...base, result: 'capped' }), 'stop');
@@ -100,6 +103,16 @@ test('fillAction versucht nur mit schrumpfender Weite oder Zugewinn erneut', () 
   assert.equal(L.fillAction({ ...base, shrank: false, grew: false }), 'stop');
   assert.equal(L.fillAction({ ...base, timeouts: L.FILL_MAX_TIMEOUTS }), 'retry');
   assert.equal(L.fillAction({ ...base, timeouts: L.FILL_MAX_TIMEOUTS + 1 }), 'stop');
+});
+
+test('fillAction beendet den Lauf bei einer Nutzeraktion', () => {
+  const base = { result: 'ok', shrank: false, grew: true, timeouts: 0 };
+  assert.equal(L.fillAction({ ...base, userActed: true }), 'stop');
+  assert.equal(L.fillAction({ ...base, userActed: false }), 'continue');
+  assert.equal(
+    L.fillAction({ ...base, result: 'timeout', userActed: true }),
+    'stop'
+  );
 });
 
 test('canStartFill blockiert parallele Läufe und laufende Sprünge', () => {
@@ -245,4 +258,22 @@ test('intervalMs bildet alle adaptiven Faktoren ab', () => {
   assert.equal(L.intervalMs({ ...base, ahead: 120 }), 6900);
   assert.equal(L.intervalMs({ ...base, ahead: 60 }), 6000);
   assert.equal(L.intervalMs({ ...base, unseen: true, preloadUnseen: true }), 10800);
+});
+
+test('jumpResult halbiert nur echte Timeouts, nicht einen Nutzer-Play', () => {
+  assert.equal(L.jumpResult({ buffered: true }), 'ok');
+  assert.equal(L.jumpResult({ buffered: false, abortedByPlay: true }), 'capped');
+  // Auch während der Wiedergabe ist ein fehlender Puffer ein Timeout.
+  assert.equal(L.jumpResult({ buffered: false, abortedByPlay: false }), 'timeout');
+  assert.equal(L.jumpResult(), 'timeout');
+});
+
+test('isExpectedSeek erkennt nur den passenden eigenen Seek', () => {
+  const base = { expectedTime: 120, expectedUntil: 2000, currentTime: 120.2, now: 1500 };
+  assert.equal(L.isExpectedSeek(base), true);
+  assert.equal(L.isExpectedSeek({ ...base, currentTime: 121 }), false);
+  assert.equal(L.isExpectedSeek({ ...base, now: 2001 }), false);
+  assert.equal(L.isExpectedSeek({ ...base, expectedTime: null }), false);
+  assert.equal(L.isExpectedSeek({ ...base, currentTime: NaN }), false);
+  assert.equal(L.isExpectedSeek(), false);
 });

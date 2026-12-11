@@ -1,4 +1,4 @@
-/* Preload+ – i18n-Helfer (v1.10.0)
+/* Preload+ – i18n-Helfer (v1.11.0)
  *
  * Standard ist die automatische Erkennung über chrome.i18n.getUILanguage();
  * die Einstellung "language" (auto/de/en) kann sie überschreiben. Die Texte
@@ -10,6 +10,9 @@
   'use strict';
 
   const DEFAULT_LANGUAGE = 'auto';
+  // Schutzmarke für ein literales "$$", damit Ersatzwerte mit "$$" nicht
+  // nachträglich verändert werden.
+  const DOLLAR_MARK = '\u0000';
   const cache = new Map();
   let messages = {};
   let locale = 'en';
@@ -36,7 +39,7 @@
    * placeholders.name.content = "$1" verweist auf substitutions[0].
    */
   function formatEntry(entry, substitutions) {
-    let message = entry.message;
+    let message = entry.message.replace(/\$\$/g, DOLLAR_MARK);
     if (substitutions !== undefined && entry.placeholders) {
       const values = Array.isArray(substitutions) ? substitutions : [substitutions];
       for (const [name, definition] of Object.entries(entry.placeholders)) {
@@ -53,7 +56,7 @@
       }
     }
     // "$$" ist laut Chrome die Schreibweise für ein einzelnes Dollarzeichen.
-    return message.replace(/\$\$/g, '$');
+    return message.replace(new RegExp(DOLLAR_MARK, 'g'), '$');
   }
 
   function t(key, substitutions) {
@@ -113,7 +116,11 @@
     // Sprachvorrat wird erst hier gesetzt: Ein langsamer älterer Fetch darf
     // die bereits angezeigten Labels der neueren Sprache nicht überschreiben.
     if (token !== request) return locale;
-    messages = loaded;
+    // Bei einem fehlgeschlagenen Fetch die zuletzt geladenen Texte behalten,
+    // statt die Oberfläche auf den chrome.i18n-Fallback zurückzuwerfen.
+    if (Object.keys(loaded).length > 0 || Object.keys(messages).length === 0) {
+      messages = loaded;
+    }
     apply();
     return locale;
   }

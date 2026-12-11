@@ -12,7 +12,9 @@ const { version } = require('../../manifest.json');
 
 const binary = browserPath();
 const skip = !binary
-  ? 'Kein Brave/Chrome gefunden (BROWSER_PATH setzen)'
+  ? process.env.CI
+    ? false
+    : 'Kein Brave/Chrome gefunden (BROWSER_PATH setzen)'
   : typeof WebSocket === 'undefined'
     ? 'Node 22 oder neuer nötig (WebSocket)'
     : false;
@@ -52,7 +54,9 @@ const render = (status) =>
       hint: document.getElementById('hint').hidden ? '' : document.getElementById('hint').textContent,
       pauseHidden: document.getElementById('tab-pause').hidden,
       pauseLabel: document.getElementById('tab-pause-label').textContent,
-      pausePressed: document.getElementById('tab-pause').getAttribute('aria-pressed')
+      pausePressed: document.getElementById('tab-pause').getAttribute('aria-pressed'),
+      progress: document.getElementById('progress').style.width,
+      progressValue: document.getElementById('progress-track').getAttribute('aria-valuenow')
     };
   })()`;
 
@@ -160,6 +164,26 @@ test('Popup zeigt Puffer-voll-, Teilfüll- und Nicht-vorladbar-Zustand', { skip 
   assert.match(tabPausedFull.hint, /pausiert/);
   assert.match(tabPausedFull.hint, /Zielpuffer/);
   assert.doesNotMatch(tabPausedFull.hint, /Manuelles Füllen/);
+
+  // Datensparmodus und unsichtbares Video erklären, warum nicht vorgeladen wird.
+  const dataSaver = await popup.evaluate(render({ ...BASE, reason: 'data-saver' }));
+  assert.match(dataSaver.hint, /Datensparmodus/);
+  const hidden = await popup.evaluate(render({ ...BASE, reason: 'hidden' }));
+  assert.match(hidden.hint, /nicht sichtbar/);
+
+  // Am exakten Videoende ist das Ziel 0; ein voller Puffer ist trotzdem 100 %.
+  const end = await popup.evaluate(
+    render({
+      ...BASE,
+      targetSeconds: 0,
+      targetCapped: true,
+      currentTime: 634,
+      bufferedAhead: 0,
+      full: true
+    })
+  );
+  assert.equal(end.progress, '100%');
+  assert.equal(end.progressValue, '100');
 
   const noPage = await popup.evaluate(
     render({ ...BASE, hasVideo: false, onWatchPage: false })
@@ -290,4 +314,64 @@ test('Options übernimmt Änderungen aus einem anderen Tab', { skip }, async (t)
   assert.equal(value, '10');
   await first.close();
   await second.close();
+});
+
+test('Popup und About rendern Englisch', { skip }, async (t) => {
+  const ctx = await launch();
+  t.after(() => ctx.close());
+
+  const options = await ctx.newPage(`chrome-extension://${ctx.extId}/options.html`);
+  await options.evaluate("chrome.storage.sync.set({ language: 'en' })");
+  await options.close();
+
+  const popup = await ctx.newPage(`chrome-extension://${ctx.extId}/popup.html`);
+  const idle = await popup.evaluate(render(BASE));
+  assert.equal(idle.label, 'Fill buffer');
+
+  const full = await popup.evaluate(render({ ...BASE, bufferedAhead: 240, full: true }));
+  assert.equal(full.label, 'Buffer full');
+  assert.match(full.hint, /Target buffer reached/);
+  assert.deepEqual(popup.errors, []);
+  await popup.close();
+
+  const about = await ctx.newPage(`chrome-extension://${ctx.extId}/about.html`);
+  const lang = await about.evaluate('document.documentElement.lang');
+  assert.equal(lang, 'en');
+  assert.deepEqual(about.errors, []);
+  await about.close();
+});
+
+test('Options erhält krumme gespeicherte Werte beim Speichern', { skip }, async (t) => {
+  const ctx = await launch();
+  t.after(() => ctx.close());
+
+  const page = await ctx.newPage(`chrome-extension://${ctx.extId}/options.html`);
+  await page.evaluate(
+    "chrome.storage.sync.set({ language: 'de', targetSeconds: 255, stepTimeoutMs: 12500 })"
+  );
+
+  const shown = await waitFor(async () => {
+    const values = await page.evaluate(
+      "(() => ({ target: document.getElementById('targetMinutes').value, timeout: document.getElementById('stepTimeoutSeconds').value }))()"
+    );
+    if (values.target !== '4.25' || values.timeout !== '12.5') {
+      throw new Error(`noch ${JSON.stringify(values)}`);
+    }
+    return values;
+  }, 5000, 100);
+  assert.equal(shown.target, '4.25');
+  assert.equal(shown.timeout, '12.5');
+
+  const stored = await page.evaluate(`(async () => {
+    const input = document.getElementById('intervalSeconds');
+    input.value = '7';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    return chrome.storage.sync.get(null);
+  })()`);
+  assert.equal(stored.targetSeconds, 255);
+  assert.equal(stored.stepTimeoutMs, 12500);
+  assert.equal(stored.intervalSeconds, 7);
+  await page.close();
 });

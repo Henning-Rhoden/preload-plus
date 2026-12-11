@@ -165,6 +165,21 @@ test('Tab-Pause bleibt pro Tab gespeichert und endet mit dem Tab', async () => {
   assert.deepEqual({ ...(await ask({ type: 'tabPauseState' }, 8)) }, { paused: true });
 });
 
+test('gleichzeitige Tab-Pausen überschreiben sich nicht', async () => {
+  const { listeners, session } = loadWorker();
+  const ask = (message, tabId) =>
+    new Promise((resolve) => {
+      listeners.message(message, { tab: { id: tabId } }, resolve);
+    });
+
+  await Promise.all([
+    ask({ type: 'tabPause', value: true }, 11),
+    ask({ type: 'tabPause', value: true }, 12)
+  ]);
+  assert.equal(session.pausedTabs[11], true);
+  assert.equal(session.pausedTabs[12], true);
+});
+
 test('Nachricht ohne Tab-Kontext ändert kein Badge', async () => {
   const { calls, listeners } = loadWorker();
   listeners.message({ type: 'badge', busy: true }, {});

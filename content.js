@@ -1,5 +1,5 @@
 /*
- * Preload+ – Content Script (v1.10.0)
+ * Preload+ – Content Script (v1.11.0)
  *
  * Idee: Der YouTube-Player lädt über DASH nur einen kleinen Puffer vor. Ein
  * Content Script kann diese Zielgröße nicht direkt ändern, aber es kann den
@@ -25,6 +25,8 @@
     shouldResume,
     fillAction,
     canStartFill,
+    jumpResult,
+    isExpectedSeek,
     shouldSendBadge,
     bufferWarning,
     STALL_GRACE_MS,
@@ -37,7 +39,7 @@
   const MIN_VIDEO_SECONDS = 120;
   // Nach einer echten Nutzer-Interaktion (Seek/Play/Pause) kurz nichts machen
   const USER_COOLDOWN_MS = 4000;
-  // Zeitfenster, in dem eigene Seek-/Pause-Events als programmatisch gelten
+  // Kurzes Zeitfenster für die Zuordnung eines erwarteten eigenen Events.
   const SELF_ACTION_WINDOW_MS = 600;
   // Während der Wiedergabe ist der Sprung sichtbar. Das Standbild darf deshalb
   // nur kurz stehen bleiben, auch wenn der Puffer am fernen Punkt noch fehlt.
@@ -68,11 +70,18 @@
     // Bis zu diesem Zeitpunkt bleibt die Weite nach einem Fehlschlag klein.
     hopLockedUntil: 0,
     tickTimer: null,
+    fallbackTimer: null,
     settingsLoaded: false,
     // Letzter gemessener Pufferzuwachs (für adaptives Timing)
     lastGain: 0,
-    // Bis zu diesem Zeitpunkt gelten Seek-/Play-/Pause-Events als selbst erzeugt.
-    suppressUserMarksUntil: 0,
+    // Erwarteter eigener Seek: { time, until }. Ein Nutzer-Seek, der nicht zu
+    // diesem Ziel passt, wird sofort als Nutzeraktion erkannt.
+    expectedSeek: null,
+    // Erwartete eigene Play/Pause-Aktion: { paused, until }. Nur das passende
+    // Event wird ignoriert, nicht jedes Play/Pause im Zeitfenster.
+    expectedPlayPause: null,
+    // Programmatisches Stummschalten erzeugt ein volumechange-Event.
+    suppressVolumeUntil: 0,
     // Diagnose für das Popup.
     lastReason: 'init',
     lastJumpResult: 'none',
@@ -80,10 +89,9 @@
     // resumed: null = lief vorher nicht, true/false = Fortsetzen versucht.
     // { result: 'full'|'partial', at, gained, durationMs, resumed }
     lastFill: null,
-    // Letzter echter Nutzer-Seek und das Zeitfenster, in dem ein Seek von uns
-    // stammt (damit ein Nutzer-Seek während eines Sprungs nicht überschrieben wird).
+    // Letzter echter Nutzer-Seek (damit ein Nutzer-Seek während eines Sprungs
+    // nicht überschrieben wird).
     lastSeekAt: 0,
-    expectSeekUntil: 0,
     // Letzte echte Lautstärke-/Stumm-Änderung des Nutzers.
     lastVolumeActionAt: 0,
     // Ob das Video gerade im Viewport liegt (für unsichtbares Vorladen).
@@ -203,6 +211,8 @@
       // Ein Ergebnis vom vorherigen Video darf nicht in den neuen Zustand lecken.
       state.lastFill = null;
       state.jumpOrigin = null;
+      state.expectedSeek = null;
+      state.expectedPlayPause = null;
       state.stalled = false;
       state.noGainStreak = 0;
       state.bufferLimit = false;
@@ -220,15 +230,33 @@
     // nicht doppelt registriert werden.
     if (!v || state.wiredVideos.has(v)) return;
     state.wiredVideos.add(v);
-    // Merken, wann der Nutzer selbst seekt / play / pause drückt.
-    // Eigene programmatische Aktionen werden über das Zeitfenster ausgeblendet.
-    const mark = () => {
-      if (Date.now() < state.suppressUserMarksUntil) return;
+    // Merken, wann der Nutzer selbst seekt / play / pause drückt. Eigene
+    // Aktionen werden nur erkannt, wenn sie exakt zur erwarteten Aktion passen.
+    const markPlayPause = (event) => {
+      const expected = state.expectedPlayPause;
+      const paused = event.type === 'pause';
+      if (expected && expected.paused === paused && Date.now() <= expected.until) {
+        state.expectedPlayPause = null;
+        return;
+      }
+      state.expectedPlayPause = null;
       state.lastUserActionAt = Date.now();
     };
     const markSeek = () => {
-      // Eigene Seeks liegen im Unterdrückungs- bzw. Erwartungsfenster.
-      if (Date.now() < state.suppressUserMarksUntil || Date.now() < state.expectSeekUntil) return;
+      const expected = state.expectedSeek;
+      if (
+        expected &&
+        isExpectedSeek({
+          expectedTime: expected.time,
+          expectedUntil: expected.until,
+          currentTime: v.currentTime,
+          now: Date.now()
+        })
+      ) {
+        state.expectedSeek = null;
+        return;
+      }
+      state.expectedSeek = null;
       state.lastUserActionAt = Date.now();
       state.lastSeekAt = Date.now();
       // Ein Nutzer-Seek kann eine andere Pufferlage bedeuten; alte Fehlschläge
@@ -237,19 +265,18 @@
       state.bufferLimit = false;
     };
     const markVolume = () => {
-      if (Date.now() < state.suppressUserMarksUntil) return;
+      if (Date.now() < state.suppressVolumeUntil) return;
       state.lastVolumeActionAt = Date.now();
     };
     v.addEventListener('seeking', markSeek);
-    v.addEventListener('play', mark);
-    v.addEventListener('pause', mark);
+    v.addEventListener('play', markPlayPause);
+    v.addEventListener('pause', markPlayPause);
     v.addEventListener('volumechange', markVolume);
 
     // Ein kurzes Stocken beim Nachladen ist normal. Erst wenn es länger
     // anhält, wird daraus eine Warnung. Eigene Sprünge, Werbung und eine
     // pausierte Wiedergabe lösen bewusst keine Warnung aus.
     const scheduleStall = () => {
-      if (Date.now() < state.suppressUserMarksUntil || Date.now() < state.expectSeekUntil) return;
       if (state.jumpInProgress || state.tabPaused || adPlaying()) return;
       clearTimeout(state.stallTimer);
       state.stallTimer = setTimeout(() => {
@@ -303,8 +330,14 @@
     return connection.effectiveType === 'slow-2g' || connection.effectiveType === '2g';
   }
 
+  const YOUTUBE_HOSTS = new Set(['www.youtube.com', 'youtube.com']);
+
   function onWatchPage() {
-    return location.pathname === '/watch' && new URLSearchParams(location.search).has('v');
+    return (
+      YOUTUBE_HOSTS.has(location.hostname) &&
+      location.pathname === '/watch' &&
+      new URLSearchParams(location.search).has('v')
+    );
   }
 
   function adPlaying() {
@@ -346,11 +379,6 @@
     if (!state.freezeCanvas) return Promise.resolve();
     if (document.visibilityState !== 'visible') return Promise.resolve();
     if (typeof v.requestVideoFrameCallback !== 'function') return Promise.resolve();
-
-    // Das eigene seeked kann erst während dieser Wartezeit eintreffen. Ohne
-    // verlängertes Fenster würde es als Nutzereingabe gelten und den
-    // automatischen Wiedergabestart nach dem Füllen verhindern.
-    state.suppressUserMarksUntil = Date.now() + timeoutMs + SELF_ACTION_WINDOW_MS;
 
     return new Promise((resolve) => {
       let done = false;
@@ -513,10 +541,10 @@
       if (state.settings.freezeFrame) showFreezeFrame(v);
       if (state.settings.quiet && !v.muted) {
         mutedByUs = true;
+        state.suppressVolumeUntil = Date.now() + 300;
         v.muted = true;
       }
-      state.suppressUserMarksUntil = Date.now() + SELF_ACTION_WINDOW_MS;
-      state.expectSeekUntil = Date.now() + 1500;
+      state.expectedSeek = { time: target, until: Date.now() + 1500 };
       v.currentTime = target;
       const holdLimit = Number.isFinite(maxHoldMs)
         ? Math.max(0, maxHoldMs)
@@ -528,39 +556,43 @@
       abortedByPlay = wasPaused && !buffered && !v.paused;
       if (buffered && wasPaused) await sleep(200);
     } finally {
-      // Alles, was jetzt an Events folgt, ist von uns erzeugt.
-      state.suppressUserMarksUntil = Date.now() + SELF_ACTION_WINDOW_MS;
-
       const userSeeked = state.lastSeekAt > jumpStartedAt;
+      const userActed = state.lastUserActionAt > jumpStartedAt;
       if (v.isConnected) {
         // Hat der Nutzer während des Sprungs selbst gesprungen, seine Position nicht überschreiben.
         if (!userSeeked && Math.abs(v.currentTime - origin) > 0.35) {
-          state.expectSeekUntil = Date.now() + 1500;
+          state.expectedSeek = { time: origin, until: Date.now() + 1500 };
           v.currentTime = origin;
           // Erst das eingefrorene Bild entfernen, wenn die Rückspulung steht
           // und das neue Bild an der Ausgangsposition tatsächlich angezeigt wird.
           await waitForPosition(v, origin, 500);
           await waitForFrameAt(v, origin, FIRST_FRAME_TIMEOUT_MS);
         }
-        if (wasPaused && !userSeeked && !v.paused) v.pause();
+        // Ein Nutzer-Play während des Sprungs darf nicht wieder pausiert werden.
+        if (wasPaused && !userActed && !v.paused) {
+          state.expectedPlayPause = { paused: true, until: Date.now() + SELF_ACTION_WINDOW_MS };
+          v.pause();
+        }
       }
       // Nur zurücksetzen, wenn der Nutzer während des Sprungs nicht selbst stummgeschaltet hat.
-      if (mutedByUs && state.lastVolumeActionAt <= jumpStartedAt) v.muted = wasMuted;
+      if (mutedByUs && state.lastVolumeActionAt <= jumpStartedAt) {
+        state.suppressVolumeUntil = Date.now() + 300;
+        v.muted = wasMuted;
+      }
       removeFreezeFrame();
 
       const aheadAfter = v.isConnected ? bufferedAhead(v) : aheadBefore;
       state.lastGain = buffered && !userSeeked ? aheadAfter - aheadBefore : 0;
 
       const base = state.effectiveHop === null ? state.settings.stepSeconds : state.effectiveHop;
-      // Wurde nur wegen des sichtbaren Deckels oder eines Plays abgebrochen, ist
-      // das kein Fehlschlag: die Weite bleibt erhalten statt halbiert zu werden.
-      const cappedByVisibility =
-        abortedByPlay || (!wasPaused && !buffered && holdMs < state.settings.stepTimeoutMs);
+      // Nur ein Nutzer-Play ist ein sichtbarkeitsbedingter Abbruch. Ein echter
+      // Timeout während der Wiedergabe halbiert die Weite wie jeder andere.
+      const cappedByPlayback = abortedByPlay;
 
-      state.lastJumpResult = buffered ? 'ok' : cappedByVisibility ? 'capped' : 'timeout';
+      state.lastJumpResult = jumpResult({ buffered, abortedByPlay: cappedByPlayback });
       state.noGainStreak = nextNoGainStreak({
         buffered,
-        aborted: cappedByVisibility || userSeeked,
+        aborted: cappedByPlayback || userSeeked,
         streak: state.noGainStreak
       });
       state.bufferLimit = state.noGainStreak >= BUFFER_LIMIT_STREAK;
@@ -570,7 +602,7 @@
           state.effectiveHop = Math.min(state.settings.stepSeconds, base + HOP_GROWTH_STEP);
           state.hopLockedUntil = 0;
         }
-      } else if (!cappedByVisibility) {
+      } else if (!cappedByPlayback) {
         // Kein Zugewinn oder Timeout → halbieren, aber nach einer Weile erholen.
         state.effectiveHop = Math.max(1, Math.round((base / 2) * 10) / 10);
         state.hopLockedUntil = Date.now() + HOP_RECOVERY_MS;
@@ -671,7 +703,28 @@
     }
   }
 
+  /** Ein verwaistes Content-Script darf nach Reload/Deaktivieren nicht weiterlaufen. */
+  function extensionAlive() {
+    try {
+      return Boolean(chrome.runtime && chrome.runtime.id);
+    } catch {
+      return false;
+    }
+  }
+
+  function stopFallback() {
+    if (state.fallbackTimer) {
+      clearInterval(state.fallbackTimer);
+      state.fallbackTimer = null;
+    }
+  }
+
   function tick() {
+    if (!extensionAlive()) {
+      stopTicker();
+      stopFallback();
+      return;
+    }
     const reason = blockReason();
     state.lastReason = reason || 'running';
     reportBadge();
@@ -691,7 +744,7 @@
    */
   async function resumePlayback(v) {
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      state.suppressUserMarksUntil = Date.now() + SELF_ACTION_WINDOW_MS;
+      state.expectedPlayPause = { paused: false, until: Date.now() + SELF_ACTION_WINDOW_MS };
       try {
         const started = v.play();
         if (started && typeof started.then === 'function') {
@@ -726,6 +779,18 @@
     if (!v || adPlaying()) return;
     // Livestreams (duration = Infinity) und Kurzvideos lohnen sich nicht.
     if (!Number.isFinite(v.duration) || v.duration < MIN_VIDEO_SECONDS) return;
+    // Ein bereits voller Puffer darf durch das Tastenkürzel nicht kurz pausieren.
+    if (
+      isTargetReached({
+        targetSeconds: state.settings.targetSeconds,
+        duration: v.duration,
+        currentTime: v.currentTime,
+        bufferedAhead: bufferedAhead(v)
+      })
+    ) {
+      state.lastReason = 'target-reached';
+      return;
+    }
 
     state.manualRunning = true;
     // Ein altes Teilfüll-Ergebnis darf während des neuen Laufs nicht angezeigt werden.
@@ -738,7 +803,7 @@
       aheadBefore = bufferedAhead(v);
       if (wasPlaying) {
         // Unser eigenes Pause-Event soll nicht als Nutzeraktion gelten.
-        state.suppressUserMarksUntil = Date.now() + SELF_ACTION_WINDOW_MS;
+        state.expectedPlayPause = { paused: true, until: Date.now() + SELF_ACTION_WINDOW_MS };
         v.pause();
       }
 
@@ -749,6 +814,8 @@
       // dazukommt. Sonst endet der Lauf wie bisher.
       let timeouts = 0;
       for (let i = 0; i < 120; i++) {
+        // Zwischen zwei Sprüngen kann der Nutzer bereits eingegriffen haben.
+        if (state.lastUserActionAt > startedAt) break;
         if (
           isTargetReached({
             targetSeconds: state.settings.targetSeconds,
@@ -770,26 +837,32 @@
         const aheadBeforeJump = bufferedAhead(v);
         const result = await jumpOnce({ maxHoldMs: remaining });
 
-        if (result === 'ok') {
-          timeouts = 0;
-          await sleep(250);
-          continue;
-        }
-        // 'skipped' (Werbung, Videoende, kein Player) und 'capped' (Nutzer hat
-        // die Wiedergabe gestartet) beenden den Lauf wie bisher.
-        if (result !== 'timeout') break;
-        // Hat der Nutzer während des Timeouts selbst eingegriffen, nicht
-        // weiterkämpfen.
-        if (state.lastUserActionAt > startedAt) break;
-
         const shrank =
           state.effectiveHop !== null &&
           (hopBefore === null || state.effectiveHop < hopBefore);
         const grew = bufferedAhead(v) > aheadBeforeJump + 0.5;
         const nextTimeouts = timeouts + 1;
-        if (fillAction({ result, shrank, grew, timeouts: nextTimeouts }) === 'stop') break;
-        timeouts = nextTimeouts;
-        await sleep(250);
+        // Jede echte Nutzeraktion beendet den Fülllauf. Sonst könnte ein
+        // Nutzer-Seek oder ein Play während eines erfolgreichen Sprungs vom
+        // nächsten Sprung wieder überschrieben werden.
+        const action = fillAction({
+          result,
+          shrank,
+          grew,
+          timeouts: nextTimeouts,
+          userActed: state.lastUserActionAt > startedAt
+        });
+        if (action === 'continue') {
+          timeouts = 0;
+          await sleep(250);
+          continue;
+        }
+        if (action === 'retry') {
+          timeouts = nextTimeouts;
+          await sleep(250);
+          continue;
+        }
+        break;
       }
     } finally {
       try {
@@ -981,6 +1054,11 @@
   }
 
   function updateTicker() {
+    if (!extensionAlive()) {
+      stopTicker();
+      stopFallback();
+      return;
+    }
     if (onWatchPage()) {
       startTicker();
     } else {
@@ -1008,11 +1086,13 @@
     state.lastReason = 'init';
     state.lastJumpAt = Date.now();
     state.lastUserActionAt = Date.now();
+    state.expectedSeek = null;
+    state.expectedPlayPause = null;
     updateTicker();
   });
 
-  // Leichtgewichtiger Fallback
-  setInterval(updateTicker, 8000);
+  // Leichtgewichtiger Fallback; wird bei verwaistem Script gestoppt.
+  state.fallbackTimer = setInterval(updateTicker, 8000);
 
   updateTicker();
 })();

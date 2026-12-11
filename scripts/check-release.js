@@ -29,6 +29,15 @@ function check(condition, message) {
   if (!condition) fail(message);
 }
 
+/** Liest Breite und Höhe aus dem IHDR-Block eines PNG. */
+function pngSize(file) {
+  const data = fs.readFileSync(path.join(root, file));
+  if (data.length < 24) return null;
+  if (data.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') return null;
+  if (data.subarray(12, 16).toString('ascii') !== 'IHDR') return null;
+  return { width: data.readUInt32BE(16), height: data.readUInt32BE(20) };
+}
+
 /** Liest Breite und Höhe aus dem SOF-Marker eines JPEG. */
 function jpegSize(file) {
   const data = fs.readFileSync(path.join(root, file));
@@ -111,8 +120,15 @@ for (const file of screenshots) {
   }
 }
 
-if (!exists('store/assets/promo-440x280.png')) {
-  fail('Store-Promo-Tile fehlt: store/assets/promo-440x280.png');
+const promo = 'store/assets/promo-440x280.png';
+if (!exists(promo)) {
+  fail(`Store-Promo-Tile fehlt: ${promo}`);
+} else {
+  const size = pngSize(promo);
+  if (!size) fail(`${promo} ist kein lesbares PNG`);
+  else if (size.width !== 440 || size.height !== 280) {
+    fail(`${promo} ist ${size.width}×${size.height}, erwartet 440×280`);
+  }
 }
 
 const zip = `dist/preload-plus-${version}.zip`;

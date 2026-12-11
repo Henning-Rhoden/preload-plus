@@ -7,7 +7,7 @@ to buffer well beyond its usual 10–25 seconds. It uses short, careful seeks, a
 adaptive hop size and a freeze-frame overlay – no downloads, no external servers,
 no telemetry.
 
-`Version 1.10.0` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
+`Version 1.11.0` · `GPLv3` · `Manifest V3` · `Brave & Chrome`
 
 **[Deutsch](README.de.md)** · **English**
 
@@ -30,8 +30,8 @@ player to fetch more of what it is already streaming.
   a complete buffer at the end instead of chasing an unreachable target
 - **Browser-limit hint** – after several hops without any gain, the popup
   cautiously points to Chromium's buffer limit
-- **Fill buffer in one click** – pauses a playing video, preloads while paused
-  and resumes automatically, without the visible hop; the popup reports
+- **Fill buffer in one click** – pauses a playing video (for up to about 60 s),
+  preloads while paused and resumes automatically, without the visible hop; the popup reports
   "Buffer full" or a partial fill **and how much was added** (e.g. `+2:14 in 38 s`)
 - **Stable display while filling** – the popup keeps showing the buffer at your
   playback position, so the value no longer drops to 0:00 during each hop
@@ -64,6 +64,8 @@ player to fetch more of what it is already streaming.
 - **Respects data saver** and very slow connections
 - **Diagnostics in the popup** – player detected, current status, last hop and
   hop lock
+- **Idle reasons explained** – the popup says when data saver or an invisible
+  video is why automatic preloading is paused
 - **Keyboard shortcuts** – `Alt+Shift+S` toggles, `Alt+Shift+F` fills the buffer
 - **Validated settings** stored centrally through `chrome.storage.sync`
 - **Bilingual interface** – German and English, chosen automatically from the browser language, with a manual override in settings
@@ -115,7 +117,7 @@ above.
 The popup shows the forward buffer, the target, the total buffered amount and a
 progress bar. **Fill buffer** pauses a playing video, preloads while paused and
 resumes automatically – the buffer grows without a visible hop. It only works on
-real watch pages. When the target is already buffered the button reads **Buffer
+desktop watch pages on `www.youtube.com` or `youtube.com`. When the target is already buffered the button reads **Buffer
 full**; live streams, Shorts, ads and videos under two minutes show a short hint
 instead. A fill that reaches only part of the target within about 60 seconds reports
 that in the popup, including how many seconds were added and how long the run
@@ -161,7 +163,7 @@ extension pages update immediately.
 | Wait per hop | 12 s | Abort and halve the hop if the target is not buffered in time |
 | Mute during the jump | on | Prevents audio dropouts |
 | Freeze frame during the jump | on | Shows a still frame instead of the position change |
-| When to preload | Only while paused | Only while paused (invisible) or also during playback (a brief still frame) |
+| When to preload | Only while paused | Only while paused (invisible with the freeze frame) or also during playback (a brief still frame) |
 | Preload while the video is not visible | off | Background tab or scrolled-away video; when on, uses longer intervals and smaller hops |
 | Respect data saver | on | No automatic preloading when data saver is on or the connection is very slow |
 
@@ -224,7 +226,7 @@ more will be discarded by the browser.
 
 ## Measured results
 
-Measured on “Big Buck Bunny 4K” (10:34) with Brave 158.1.100.62 (Chromium 158),
+Measured on “Big Buck Bunny 4K” (10:34) with Brave (Chromium 158),
 paused player, target 4 minutes:
 
 | Configuration | Buffer ahead after 80 s | Ranges |
@@ -244,7 +246,7 @@ buffer grew from 20 s to 135 s.
 
 ### Stutter measurement (1.7.0)
 
-Measured on “Big Buck Bunny 4K” in Brave 158.1.100.62 under Xvfb (software
+Measured on “Big Buck Bunny 4K” in Brave under Xvfb (software
 decode, so absolute values differ from real hardware). Frame gaps were recorded
 with `requestVideoFrameCallback`: time without a newly presented frame.
 
@@ -283,7 +285,7 @@ manifest.json        Manifest V3
 background.js        Service worker: shortcuts, badge and per-tab pause
 settings.js          Shared defaults, limits and validation
 logic.js             Pure buffer and timing calculations (DOM-free, unit-tested)
-content.js           Seek and buffer logic on *.youtube.com
+content.js           Seek and buffer logic on www.youtube.com / youtube.com
 popup.html/.js       Status, fill buffer, per-tab pause, diagnostics
 options.html/.js     Settings, reset, flag copying
 about.html/.js       Author, license and feature list
@@ -293,7 +295,7 @@ _locales/            German and English UI strings
 icons/               16 / 32 / 48 / 128 px icons
 tests/               Node tests (no dependencies)
 test/e2e/            Local browser tests (Brave or Chrome)
-scripts/             Release checks (no dependencies)
+scripts/             Release checks and screenshot generator (no dependencies)
 store/               Store listing, checklist, screenshots, promo tile
 PRIVACY.md           Privacy policy for the store
 package.json         Test and check scripts
@@ -309,24 +311,34 @@ README.de.md         German documentation
 npm test             # unit and consistency tests, no dependencies
 npm run check        # syntax check of all scripts
 npm run test:e2e     # popup, options and About in a real browser
+npm run screenshots  # store images from the real popup/options UI
 npm run check:release # version, docs, screenshots and store assets
 ```
 
-The Node tests cover settings normalisation and preset detection, the manifest,
-locale parity and placeholder substitution, HTML ids, file references, the
-per-tab badge and the pure buffer and timing calculations in `logic.js`.
-Test files are discovered automatically from `tests/*.test.js`. The browser
-tests render the three pages, check the fill states and the preset/custom
+The Node tests cover settings normalisation, preset ranges and detection, the
+manifest, locale parity, placeholders and map keys, HTML ids, file references,
+the per-tab badge and the pure buffer, jump and timing calculations in
+`logic.js`. Test files are discovered automatically from `tests/*.test.js`. The
+browser tests render the three pages in German and English, check the fill
+states, end-of-video progress, data-saver/hidden hints and the preset/custom
 switch; they need a local Brave or Chrome (path in `BROWSER_PATH`, default
-`brave-browser`). The UI tests also run in CI on Node 22 under Xvfb.
+`brave-browser`). The UI tests run in CI on Node 22 under Xvfb and fail instead
+of skipping if no browser is available.
 `npm run test:e2e:youtube` additionally checks a real watch page (network
-required) for buffer growth, auto-resume, tab-pause persistence after a reload
-and the stall warning; it stays manual. There is no build step.
+required) for buffer growth, auto-resume, tab-pause persistence after a reload,
+the stall warning and a user seek during filling; it stays manual. The store
+screenshots are generated from the real popup/options pages by
+`scripts/build-screenshots.js` (`xvfb-run -a npm run screenshots` without a
+display); the old files are only replaced after all twelve images succeeded.
+There is no build step.
 
 ## Privacy
 
-Preload+ reads only what is needed to control the local video element. Settings
-are stored with `chrome.storage.sync`. No data is sent to the author or to third
+Preload+ reads only what is needed to control the local video element: playback
+position, buffer ranges, video visibility, ad markers and (when enabled) the
+browser's connection type for the data-saver check. Settings are stored with
+`chrome.storage.sync`; the per-tab pause is kept in `chrome.storage.session` and
+ends with the tab or browser session. No data is sent to the author or to third
 parties, and there is no analytics, tracking or advertising.
 
 ## License

@@ -53,6 +53,12 @@
   "hintNotFillable": {
     "message": "Livestreams, Kurzvideos und Werbung lassen sich nicht vorladen."
   },
+  "hintDataSaver": {
+    "message": "Datensparmodus oder sehr langsame Verbindung – automatisches Vorladen ist pausiert. Manuelles Füllen bleibt möglich."
+  },
+  "hintHidden": {
+    "message": "Das Video ist nicht sichtbar – automatisches Vorladen ist aus. In den Einstellungen „Auch vorladen, wenn das Video nicht sichtbar ist“ aktivieren."
+  },
   "hintFillPartial": {
     "message": "Füllen beendet – nur teilweise gefüllt"
   },
@@ -60,7 +66,7 @@
     "message": "Puffer gefüllt, aber die Wiedergabe läuft nicht weiter – bitte Play drücken."
   },
   "hintPauseOnly": {
-    "message": "Während der Wiedergabe wird nicht vorgepuffert. „Puffer auffüllen“ pausiert kurz, füllt nach und spielt weiter."
+    "message": "Während der Wiedergabe wird nicht vorgepuffert. „Puffer auffüllen“ pausiert für den Fülllauf (bis zu etwa 60 s), füllt nach und spielt weiter."
   },
   "hintStalled": {
     "message": "Die Wiedergabe stockt – der Puffer ist knapp. „Puffer auffüllen“ hilft."
@@ -111,7 +117,7 @@
     "message": "wartet auf den nächsten Sprung"
   },
   "reasonNoVideo": {
-    "message": "kein abspielbares Video"
+    "message": "kein vorladbares Video"
   },
   "reasonAd": {
     "message": "Werbung läuft"
@@ -237,7 +243,7 @@
     "message": "Wann vorladen"
   },
   "preloadModeDesc": {
-    "message": "Bei pausiertem Video ist der Sprung unsichtbar. Während der Wiedergabe kann ein kurzes Standbild erscheinen."
+    "message": "Bei pausiertem Video ist der Sprung mit Freeze-Frame unsichtbar. Während der Wiedergabe kann ein kurzes Standbild erscheinen."
   },
   "preloadModePaused": {
     "message": "Nur bei pausiertem Video"
@@ -372,7 +378,7 @@
     "message": "Keine Telemetrie, keine externen Server, keine Werbung"
   },
   "feature9": {
-    "message": "Puffer auffüllen: pausiert kurz, füllt nach, spielt weiter – inkl. Angabe, wie viel hinzukam (z. B. +2:14 in 38 s) und Hinweis, falls die Wiedergabe pausiert bleibt"
+    "message": "Puffer auffüllen: pausiert für den Fülllauf (bis zu etwa 60 s), füllt nach, spielt weiter – inkl. Angabe, wie viel hinzukam (z. B. +2:14 in 38 s) und Hinweis, falls die Wiedergabe pausiert bleibt"
   },
   "feature10": {
     "message": "Diagnose im Popup: Player, Status, letzter Sprung und Sperre"
@@ -399,7 +405,7 @@
     "message": "Kurz und vollständig."
   },
   "privacyNote": {
-    "message": "Die Erweiterung verarbeitet ausschließlich lokal, was für das Vorladen nötig ist. Einstellungen werden über die Browser-Synchronisierung von Brave oder Chrome gespeichert. Es werden keine Daten an den Entwickler oder an Dritte gesendet; es gibt keine Analyse und keine Werbung."
+    "message": "Die Erweiterung verarbeitet ausschließlich lokal, was für das Vorladen nötig ist. Einstellungen werden über die Browser-Synchronisierung von Brave oder Chrome gespeichert, die Pause pro Tab nur im Sitzungsspeicher. Es werden keine Daten an den Entwickler oder an Dritte gesendet; es gibt keine Analyse und keine Werbung."
   },
   "toSettings": {
     "message": "Zu den Einstellungen"
@@ -439,5 +445,8 @@
   },
   "feature18": {
     "message": "Videoende und Browserlimit: begrenzt das Ziel auf die Restlaufzeit und meldet, wenn vermutlich kein Puffer mehr angenommen wird"
+  },
+  "feature19": {
+    "message": "Erklärt im Popup, warum gerade nicht vorgeladen wird – etwa Datensparmodus oder ein unsichtbares Video"
   }
 }

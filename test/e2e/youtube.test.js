@@ -15,7 +15,9 @@ const { browserPath, launch, sleep, waitFor } = require('./helpers');
 
 const binary = browserPath();
 const skip = !binary
-  ? 'Kein Brave/Chrome gefunden (BROWSER_PATH setzen)'
+  ? process.env.CI
+    ? false
+    : 'Kein Brave/Chrome gefunden (BROWSER_PATH setzen)'
   : typeof WebSocket === 'undefined'
     ? 'Node 22 oder neuer nötig (WebSocket)'
     : false;
@@ -156,6 +158,97 @@ test('Füllen vergrößert den Puffer, setzt fort und stellt die Tab-Pause nach 
     if (!current || current.tabPaused) throw new Error('noch pausiert');
     return current;
   }, 5000, 100);
+});
+
+test('Nutzer-Seek während des Füllens beendet den Lauf und bleibt erhalten', { skip, timeout: 120000 }, async (t) => {
+  const ctx = await launch();
+  t.after(() => ctx.close());
+
+  const ext = await ctx.newPage(`chrome-extension://${ctx.extId}/about.html`);
+  // Großes Ziel, damit der Fülllauf beim Nutzer-Seek sicher noch läuft.
+  await ext.evaluate(
+    `chrome.storage.sync.set({ enabled: true, targetSeconds: 600, stepSeconds: 6, intervalSeconds: 2, stepTimeoutMs: 12000, preloadMode: 'paused' })`
+  );
+  await sleep(300);
+
+  const page = await ctx.newPage(VIDEO_URL);
+  const started = await waitFor(async () => {
+    const result = await page.evaluate(`(() => {
+      const v = document.querySelector('video.html5-main-video, video');
+      if (!v || !Number.isFinite(v.duration) || v.duration < 120) return null;
+      v.muted = true;
+      if (v.currentTime < 5) v.currentTime = 20;
+      v.pause();
+      return { duration: v.duration, currentTime: v.currentTime };
+    })()`);
+    if (!result) throw new Error('Video noch nicht bereit');
+    return result;
+  }, 45000, 800);
+  assert.ok(started.duration > 120, 'Video ist lang genug');
+
+  const tabId = await ext.evaluate(`(async () => {
+    const tabs = await chrome.tabs.query({});
+    const tab = tabs.find((entry) => entry.url && entry.url.includes('youtube.com/watch'));
+    return tab ? tab.id : null;
+  })()`);
+  assert.ok(tabId, 'YouTube-Tab gefunden');
+
+  const status = () =>
+    ext.evaluate(`(async () => {
+      try { return await chrome.tabs.sendMessage(${tabId}, { type: 'status' }); }
+      catch { return null; }
+    })()`);
+
+  await waitFor(async () => {
+    const current = await status();
+    if (!current || !current.hasVideo) throw new Error('Content-Script noch nicht bereit');
+    return current;
+  }, 30000, 500);
+
+  await ext.evaluate(`chrome.tabs.sendMessage(${tabId}, { type: 'fillBuffer' })`);
+  await waitFor(async () => {
+    const current = await status();
+    if (!current || !current.manualPreload) throw new Error('Füllen läuft noch nicht');
+    return current;
+  }, 15000, 200);
+
+  const userPosition = await page.evaluate(`(() => {
+    const v = document.querySelector('video.html5-main-video, video');
+    if (!v) return null;
+    v.currentTime = Math.max(2, v.currentTime - 8);
+    return v.currentTime;
+  })()`);
+  assert.ok(Number.isFinite(userPosition), 'Nutzerposition gesetzt');
+
+  const settled = await waitFor(async () => {
+    const current = await status();
+    if (!current) throw new Error('kein Status');
+    if (current.manualPreload) throw new Error('Füllen läuft noch');
+    return current;
+  }, 30000, 250);
+  assert.ok(settled.lastFill, 'Füllergebnis vorhanden');
+
+  // Der Lauf darf die Nutzerposition nicht wieder auf ein Sprungziel ziehen.
+  const afterStop = await page.evaluate(`(() => {
+    const v = document.querySelector('video.html5-main-video, video');
+    return v ? { currentTime: v.currentTime } : null;
+  })()`);
+  assert.ok(afterStop, 'Video noch vorhanden');
+  assert.ok(
+    Math.abs(afterStop.currentTime - userPosition) < 2,
+    `Nutzerposition nach dem Stopp: ${userPosition} → ${afterStop.currentTime}`
+  );
+
+  // Auch ein verzögerter Sprung darf die Position nicht mehr verändern.
+  await page.evaluate("document.querySelector('video.html5-main-video, video')?.pause()");
+  await sleep(900);
+  const later = await page.evaluate(
+    "document.querySelector('video.html5-main-video, video')?.currentTime"
+  );
+  assert.ok(
+    Math.abs(later - userPosition) < 2,
+    `Nutzerposition bleibt erhalten: ${userPosition} → ${later}`
+  );
 });
 
 test('Stall-Warnung erscheint bei unterbrochener Wiedergabe', { skip, timeout: 120000 }, async (t) => {

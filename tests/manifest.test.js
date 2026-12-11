@@ -14,7 +14,11 @@ test('Manifest ist MV3 mit minimalen Rechten', () => {
   assert.equal(manifest.manifest_version, 3);
   assert.equal(manifest.default_locale, 'en');
   assert.deepEqual(manifest.permissions, ['storage']);
-  assert.ok(manifest.host_permissions.includes('*://*.youtube.com/*'));
+  assert.deepEqual(manifest.host_permissions, [
+    '*://www.youtube.com/*',
+    '*://youtube.com/*'
+  ]);
+  assert.equal(manifest.minimum_chrome_version, '102');
   assert.ok(manifest.background && manifest.background.service_worker);
   assert.equal(manifest.version, readJson('package.json').version);
   assert.equal(manifest.background.scripts, undefined);
