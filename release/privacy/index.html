@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preload+ – Datenschutzerklärung / Privacy Policy</title>
+<meta name="description" content="Datenschutzerklärung der Browser-Erweiterung Preload+ / Privacy policy for the Preload+ browser extension.">
+<meta name="color-scheme" content="dark">
+<style>
+  :root {
+    --bg: #0b0e12;
+    --card: #141820;
+    --card-2: #1b212b;
+    --text: #eef1f5;
+    --muted: #a3adbb;
+    --line: #2a323d;
+    --accent: #ff4d5e;
+    --teal: #3ad6c1;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: radial-gradient(1100px 520px at 85% -10%, #123029 0%, transparent 60%),
+                radial-gradient(900px 480px at 10% 0%, #1a1f2b 0%, transparent 55%),
+                var(--bg);
+    color: var(--text);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 780px; margin: 0 auto; padding: 48px 20px 72px; }
+  header { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+  .logo {
+    width: 56px; height: 56px; border-radius: 14px;
+    background: linear-gradient(160deg, #1e2a4a, #0f1524);
+    border: 1px solid #2b3446;
+    display: grid; place-items: center; flex: none;
+  }
+  .logo svg { width: 30px; height: 30px; }
+  .brand { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .langs { display: flex; gap: 8px; flex-wrap: wrap; margin: 24px 0 8px; }
+  .langs a {
+    color: var(--text); text-decoration: none; font-size: 14px;
+    border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px;
+    background: rgba(255,255,255,0.02);
+  }
+  .langs a:hover { border-color: var(--teal); }
+  .card {
+    background: linear-gradient(180deg, rgba(255,255,255,0.025), transparent), var(--card);
+    border: 1px solid var(--line); border-radius: 16px;
+    padding: 26px 26px 10px; margin-top: 22px;
+  }
+  h2 { font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal); margin: 0 0 4px; }
+  h3 { font-size: 18px; margin: 26px 0 6px; }
+  p { margin: 0 0 14px; color: #dbe1e9; }
+  ul { margin: 0 0 16px; padding-left: 20px; color: #dbe1e9; }
+  li { margin-bottom: 8px; }
+  code { font-size: 14px; background: var(--card-2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+  a { color: var(--teal); }
+  .meta { color: var(--muted); font-size: 14px; margin: 18px 0 0; }
+  .note { border-left: 3px solid var(--accent); padding-left: 14px; color: var(--muted); }
+  footer { color: var(--muted); font-size: 13px; margin-top: 32px; text-align: center; line-height: 1.7; }
+  @media (max-width: 520px) {
+    .wrap { padding: 32px 16px 56px; }
+    .card { padding: 20px 18px 8px; }
+    .brand { font-size: 21px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" fill="none">
+        <path d="M7 24V8h9.2c4.1 0 6.7 2.4 6.7 6s-2.6 6-6.7 6H11v4H7z" fill="#eef1f5"/>
+        <path d="M23 20h3v3h3v3h-3v3h-3v-3h-3v-3h3v-3z" fill="#3ad6c1"/>
+      </svg>
+    </div>
+    <div>
+      <div class="brand">Preload+</div>
+      <div class="sub">Datenschutzerklärung · Privacy Policy</div>
+    </div>
+  </header>
+
+  <nav class="langs" aria-label="Sprache / Language">
+    <a href="#de" hreflang="de">Deutsch</a>
+    <a href="#en" hreflang="en">English</a>
+  </nav>
+
+  <main>
+    <section class="card" id="de" lang="de">
+      <h2>Deutsch</h2>
+      <p class="meta">Stand: 11. Dezember 2026</p>
+
+      <p>Preload+ ist eine Browser-Erweiterung, die auf YouTube-Watch-Seiten Videodaten
+      vorlädt. Diese Erklärung beschreibt, was mit Daten geschieht – bewusst sehr wenig.</p>
+
+      <h3>Welche Daten gespeichert werden</h3>
+      <p>Deine Einstellungen (Zielpuffer, Sprungweite, Schalter, Sprache, Voreinstellung)
+      werden mit <code>chrome.storage.sync</code> gespeichert. Ist die
+      Browsersynchronisierung aktiv, kann dein Browser sie zwischen deinen Geräten
+      abgleichen. Der Entwickler hat keinen Zugriff auf diese Daten.</p>
+      <p>Die Pause pro Tab wird lokal in <code>chrome.storage.session</code> unter der
+      Tab-ID gespeichert. Sie übersteht Navigation und Neuladen, endet mit dem Tab oder
+      der Browsersitzung und wird nie synchronisiert. Weitere Daten werden nicht
+      gespeichert.</p>
+
+      <h3>Welche Daten gelesen werden</h3>
+      <p>Die Erweiterung läuft nur auf <code>https://www.youtube.com/*</code> und
+      <code>https://youtube.com/*</code> und liest, was für ihre Aufgabe nötig ist:
+      Wiedergabeposition und Pufferbereiche des Videoelements, ob das Video sichtbar ist,
+      ob eine Anzeige läuft und – nur bei aktivierter Datensparoption – den
+      Verbindungstyp und das Spardaten-Flag des Browsers.</p>
+      <p>Zusätzlich erkennt sie lokal Zeiger-, Tastatur- und Berührungseingaben auf der
+      Seite, nur um ein Spulen durch dich von einem Spulen des Players zu unterscheiden.
+      Dabei werden keine Tasten, Zeigerpositionen oder andere Eingabeinhalte gelesen oder
+      gespeichert. Diese Informationen bleiben in der Seite und werden nirgendwohin
+      gesendet.</p>
+
+      <h3>Was gesendet wird</h3>
+      <p>Nichts. Die Erweiterung stellt keine externen Netzwerkanfragen, nutzt keine
+      Analyse, keinen Absturzbericht und keinen Remote-Code. Sie kommuniziert weder mit
+      dem Entwickler noch mit Dritten. Das Laden der mitgelieferten Oberflächentexte aus
+      dem Erweiterungsordner ist lokal und verlässt den Browser nie.</p>
+
+      <h3>Berechtigungen</h3>
+      <ul>
+        <li><code>storage</code> – Einstellungen speichern und synchronisieren.</li>
+        <li>Host-Berechtigung für <code>www.youtube.com</code> und <code>youtube.com</code>
+        – das Content-Script läuft ausschließlich auf diesen YouTube-Hosts.</li>
+      </ul>
+
+      <h3>Datenweitergabe</h3>
+      <p>Es werden keine Daten verkauft, geteilt oder an Dritte übertragen.</p>
+
+      <h3>Kontakt</h3>
+      <p>Fragen oder Anliegen: <a href="mailto:rhodenhenning@gmail.com">rhodenhenning@gmail.com</a></p>
+
+      <h3>Änderungen</h3>
+      <p>Ändert sich diese Erklärung, wird die Aktualisierung mit der Erweiterung
+      veröffentlicht und im Changelog vermerkt.</p>
+    </section>
+
+    <section class="card" id="en" lang="en">
+      <h2>English</h2>
+      <p class="meta">Last updated: 11 December 2026</p>
+
+      <p>Preload+ is a browser extension that preloads video data on YouTube watch pages.
+      This policy explains what it does with data – which is deliberately very little.</p>
+
+      <h3>What the extension stores</h3>
+      <p>Your settings (target buffer, hop size, switches, language, preset) are stored
+      with <code>chrome.storage.sync</code>. If browser sync is enabled, your browser may
+      sync them across your devices. The developer has no access to this data.</p>
+      <p>The per-tab pause is stored locally in <code>chrome.storage.session</code> under
+      the tab ID. It survives navigation and reloads, ends with the tab or browser
+      session, and is never synced. No other data is stored.</p>
+
+      <h3>What the extension reads</h3>
+      <p>The extension runs only on <code>https://www.youtube.com/*</code> and
+      <code>https://youtube.com/*</code> and reads what is needed for its job: the video
+      element's playback position and buffer ranges, whether the video is visible,
+      whether an ad is showing, and – only when the data-saver option is enabled – the
+      browser's connection type and save-data flag.</p>
+      <p>It also notices pointer, keyboard and touch input on the page locally, only to
+      tell a user seek apart from a seek the player triggers itself; no key, pointer
+      position or other input content is read or stored. This information stays in the
+      page and is never sent anywhere.</p>
+
+      <h3>What the extension sends</h3>
+      <p>Nothing. It makes no external network requests, uses no analytics, no crash
+      reporting and no remote code. It does not communicate with the developer or any
+      third party. Loading the packaged UI strings from the extension folder is local and
+      never leaves the browser.</p>
+
+      <h3>Permissions</h3>
+      <ul>
+        <li><code>storage</code> – save and sync your settings.</li>
+        <li>Host permission for <code>www.youtube.com</code> and <code>youtube.com</code>
+        – run the content script only on those YouTube hosts.</li>
+      </ul>
+
+      <h3>Data sharing</h3>
+      <p>No data is sold, shared or transferred to third parties.</p>
+
+      <h3>Contact</h3>
+      <p>Questions or requests: <a href="mailto:rhodenhenning@gmail.com">rhodenhenning@gmail.com</a></p>
+
+      <h3>Changes</h3>
+      <p>If this policy changes, the update will be published with the extension and
+      noted in the changelog.</p>
+    </section>
+  </main>
+
+  <footer>
+    Preload+ · Unabhängiges Projekt, nicht mit YouTube oder Google verbunden.<br>
+    Independent project, not affiliated with YouTube or Google.
+  </footer>
+</div>
+</body>
+</html>
