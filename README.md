@@ -1,16 +1,20 @@
 # Preload+
 
+> ### ⬇ [Download Preload+](https://github.com/rhodenhenning-commits/preload-plus/releases/latest) · [Step-by-step installation guide](INSTALLATION.de.md) (German)
+>
+> Not in the Chrome Web Store yet. Unpack the ZIP, open `chrome://extensions`,
+> enable **Developer mode**, click **Load unpacked** and select the folder that
+> contains `manifest.json`.
+>
+> Every file in this repository is source code – **you only need the ZIP from
+> the release.**
+
 **More buffer for YouTube in Brave and Chrome.**
 
 Preload+ is an independent browser extension that gets the YouTube player
 to buffer well beyond its usual 10–25 seconds. It uses short, careful seeks, an
 adaptive hop size and a freeze-frame overlay – no downloads, no external servers,
 no telemetry.
-
-> **Not in the Chrome Web Store yet.**
-> [Download v1.12.0](https://github.com/rhodenhenning-commits/preload-plus/releases/latest)
-> · [Step-by-step installation guide](INSTALLATION.de.md) (German)
-> · [Manual setup](#installation)
 
 [![tests](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml)
 [![Version 1.12.0](https://img.shields.io/badge/version-1.12.0-blue)](manifest.json)
