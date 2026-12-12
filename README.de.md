@@ -26,6 +26,14 @@ kurze, vorsichtige Sprünge, eine adaptive Sprungweite und ein Freeze-Frame-Over
 
 *Unabhängiges Projekt – nicht mit YouTube oder Google verbunden.*
 
+## Demo
+
+<p align="center"><img src="docs/demo/preload-plus-demo.gif" alt="Aufnahme: Puffer bei 0:24, ein Klick auf Puffer auffüllen, Puffer wächst auf 3:58" width="820"></p>
+
+Zehn Sekunden echte Aufnahme: Der Puffer steht bei 24 Sekunden, ein Klick auf
+**Puffer auffüllen** hebt ihn auf knapp vier Minuten — die Wiedergabe läuft
+weiter.
+
 ## Screenshots
 
 <p align="center"><img src="store/screenshots/de/01-buffer.jpg" alt="Popup mit 3:06 Puffer voraus bei einem Ziel von 4:00" width="820"></p>

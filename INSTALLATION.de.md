@@ -66,7 +66,7 @@ der Symbolleiste erscheint das Preload+-Symbol.
 ![Karte Preload+ 1.12.0 auf der Erweiterungsseite, Symbol oben rechts markiert](docs/installation/de/03-fertig.jpg)
 
 Öffne ein YouTube-Video und klicke auf das Symbol. Du siehst den Puffer und
-den Knopf **Puffer füllen**.
+den Knopf **Puffer auffüllen**.
 
 ![Popup von Preload+ mit Pufferanzeige](store/screenshots/de/01-buffer.jpg)
 
@@ -88,7 +88,7 @@ Erweiterungsseite entfernen und ab Schritt 5 neu laden.
 **„Player nicht erkannt"**
 YouTube-Seite neu laden (F5) und das Symbol erneut anklicken.
 
-**„Puffer füllen" ist ausgegraut**
+**„Puffer auffüllen" ist ausgegraut**
 Bei Werbung, Live-Streams, Shorts und Videos unter zwei Minuten passiert das
 absichtlich nichts.
 

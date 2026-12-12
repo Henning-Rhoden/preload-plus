@@ -26,6 +26,14 @@ no telemetry.
 
 *Independent project – not affiliated with YouTube or Google.*
 
+## Demo
+
+<p align="center"><img src="docs/demo/preload-plus-demo.gif" alt="Recording: 24 seconds buffered, one click on fill buffer, buffer grows to 3:58" width="820"></p>
+
+Ten seconds of real footage (German interface): 24 seconds of buffer, one click
+on **Puffer auffüllen** – *fill buffer* – and it grows to nearly four minutes
+while playback continues.
+
 ## Screenshots
 
 <p align="center"><img src="store/screenshots/en/01-buffer.jpg" alt="Popup showing 3:06 buffered ahead with a 4:00 target" width="820"></p>
