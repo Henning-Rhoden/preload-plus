@@ -10,6 +10,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { FILES, readZipEntries } = require('./build');
+const { guideFiles, rewrite } = require('./sync-docs-version');
 
 const root = path.resolve(__dirname, '..');
 const errors = [];
@@ -88,6 +89,18 @@ check(pkg.version === version, `package.json (${pkg.version}) und manifest.json 
 check(read('README.md').includes(`Version ${version}`), 'README.md nennt nicht die Manifest-Version');
 check(read('README.de.md').includes(`Version ${version}`), 'README.de.md nennt nicht die Manifest-Version');
 check(read('CHANGELOG.md').includes(`## ${version}`), 'CHANGELOG.md hat keinen Abschnitt für die aktuelle Version');
+
+for (const file of guideFiles()) {
+  const text = read(file);
+  const { text: synced, from } = rewrite(text, version);
+  if (from.length > 0) {
+    fail(
+      `${file} nennt noch die alte Version ${from.join(', ')} – \`npm run docs:version\` ausführen`
+    );
+  } else if (synced === text && !text.includes(`preload-plus-${version}`)) {
+    fail(`${file} nennt keine Version – bitte ${version} eintragen`);
+  }
+}
 
 const checklist = read('store/CHECKLIST.md');
 check(checklist.includes(`preload-plus-${version}.zip`), 'Store-Checkliste verwendet nicht den aktuellen ZIP-Namen');
