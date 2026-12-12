@@ -15,6 +15,11 @@ und klicke unter **Assets** auf **`preload-plus-1.12.0.zip`**.
 Die Datei landet in deinem Download-Ordner. Die vielen anderen Dateien auf
 GitHub brauchst du nicht — das ist nur der Quellcode.
 
+> **Achtung, zwei Dateien mit demselben Namen.** Unter **Assets** steht die
+> ZIP, die du brauchst — rechts daneben siehst du die Zahl der Downloads.
+> Darunter bietet GitHub noch **Source code (zip)** an. Das ist der komplette
+> Quellcode für Entwickler; nimm immer die Datei oben bei **Assets**.
+
 ## 2. Datei entpacken
 
 - **Windows:** Rechtsklick auf die ZIP → **Alle extrahieren** → **Extrahieren**
