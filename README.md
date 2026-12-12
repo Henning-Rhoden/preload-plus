@@ -7,6 +7,11 @@ to buffer well beyond its usual 10–25 seconds. It uses short, careful seeks, a
 adaptive hop size and a freeze-frame overlay – no downloads, no external servers,
 no telemetry.
 
+> **Not in the Chrome Web Store yet.**
+> [Download v1.12.0](https://github.com/rhodenhenning-commits/preload-plus/releases/latest)
+> · [Step-by-step installation guide](INSTALLATION.de.md) (German)
+> · [Manual setup](#installation)
+
 [![tests](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml)
 [![Version 1.12.0](https://img.shields.io/badge/version-1.12.0-blue)](manifest.json)
 [![license](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE.md)

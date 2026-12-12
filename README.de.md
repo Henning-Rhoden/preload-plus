@@ -7,6 +7,11 @@ dazu bringt, deutlich mehr als die üblichen 10–25 Sekunden vorzuladen. Sie nu
 kurze, vorsichtige Sprünge, eine adaptive Sprungweite und ein Freeze-Frame-Overlay
 – ohne Downloads, ohne externe Server, ohne Telemetrie.
 
+> **Noch nicht im Chrome Web Store.**
+> [Version 1.12.0 herunterladen](https://github.com/rhodenhenning-commits/preload-plus/releases/latest)
+> · [Schritt-für-Schritt-Anleitung](INSTALLATION.de.md)
+> · [Manuelle Installation](#installation)
+
 [![tests](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml)
 [![Version 1.12.0](https://img.shields.io/badge/version-1.12.0-blue)](manifest.json)
 [![license](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE.md)
