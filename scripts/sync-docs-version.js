@@ -35,9 +35,14 @@ function rewrite(text, version) {
     return match.replace(found, version);
   };
 
+  const wanted = `preload-plus-${version}-install`;
   const rewritten = text
-    // preload-plus-1.12.0.zip und der Ordner preload-plus-1.12.0
-    .replace(/preload-plus-(\d+\.\d+\.\d+)/g, (match, found) => keep(match, found))
+    // preload-plus-1.12.0-install.zip und der Ordner preload-plus-1.12.0-install
+    .replace(/preload-plus-(\d+\.\d+\.\d+)(-install)?/g, (match, found, suffix) => {
+      if (found === version && suffix === '-install') return match;
+      from.add(match);
+      return wanted;
+    })
     // Karte "Preload+ 1.12.0" auf der Erweiterungsseite
     .replace(/Preload\+ (\d+\.\d+\.\d+)/g, (match, found) => keep(match, found));
 
@@ -59,7 +64,7 @@ if (require.main === module) {
     const { text, from } = rewrite(before, version);
 
     if (from.length === 0) {
-      if (!before.includes(`preload-plus-${version}`)) {
+      if (!before.includes(`preload-plus-${version}-install`)) {
         problems.push(`${file} nennt keine Version – bitte ${version} eintragen.`);
       }
       continue;

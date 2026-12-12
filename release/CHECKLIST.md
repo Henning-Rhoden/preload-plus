@@ -6,7 +6,7 @@ Einmal von oben nach unten. Jede Zeile entspricht einem Schritt im Dashboard.
 
 - [x] Datenschutzerklärung gehostet: `https://rhodenhenning-commits.github.io/preload-plus-privacy/`
 - [ ] Diese URL im Dashboard als „Privacy policy URL“ eintragen.
-- [ ] Prüfen, dass `preload-plus-1.12.0.zip` aus `release/` stammt und nicht
+- [ ] Prüfen, dass `preload-plus-1.12.0-install.zip` aus `release/` stammt und nicht
       nachträglich verändert wurde (`sha256sum` notieren).
 - [ ] Screenshot-Reihenfolge aus `listing/de.md` bzw. `listing/en.md` bereitlegen.
 
@@ -20,7 +20,7 @@ Einmal von oben nach unten. Jede Zeile entspricht einem Schritt im Dashboard.
 ## 2. Paket hochladen
 
 - [ ] „Neues Element“ oder „Neue Version“ wählen.
-- [ ] `release/preload-plus-1.12.0.zip` hochladen.
+- [ ] `release/preload-plus-1.12.0-install.zip` hochladen.
 - [ ] Automatische Prüfung abwarten; Fehler beheben, statt erneut zu laden.
 
 Gegenprobe am Paket:

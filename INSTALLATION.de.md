@@ -10,15 +10,15 @@ Die Bilder unten stammen aus Chrome. In Brave sieht es genauso aus.
 ## 1. Datei herunterladen
 
 Öffne **https://github.com/rhodenhenning-commits/preload-plus/releases/latest**
-und klicke unter **Assets** auf **`preload-plus-1.12.0.zip`**.
+und klicke unter **Assets** auf **`preload-plus-1.12.0-install.zip`**.
 
 Die Datei landet in deinem Download-Ordner. Die vielen anderen Dateien auf
 GitHub brauchst du nicht — das ist nur der Quellcode.
 
-> **Achtung, zwei Dateien mit demselben Namen.** Unter **Assets** steht die
-> ZIP, die du brauchst — rechts daneben siehst du die Zahl der Downloads.
-> Darunter bietet GitHub noch **Source code (zip)** an. Das ist der komplette
-> Quellcode für Entwickler; nimm immer die Datei oben bei **Assets**.
+> **Nicht verwechseln:** Darunter bietet GitHub noch **Source code (zip)** an.
+> Das ist der komplette Quellcode für Entwickler. Die richtige Datei erkennst
+> du am Wort **install** im Namen und daran, dass sie oben bei **Assets**
+> steht — rechts daneben siehst du die Zahl der Downloads.
 
 ## 2. Datei entpacken
 
@@ -26,7 +26,7 @@ GitHub brauchst du nicht — das ist nur der Quellcode.
 - **macOS:** Doppelklick auf die ZIP
 - **Linux:** Rechtsklick → **Hier entpacken**
 
-Es entsteht ein Ordner **`preload-plus-1.12.0`**. Diesen Ordner darfst du
+Es entsteht ein Ordner **`preload-plus-1.12.0-install`**. Diesen Ordner darfst du
 danach **nicht verschieben oder löschen**, sonst ist die Erweiterung beim
 nächsten Browserstart weg.
 
@@ -51,7 +51,7 @@ Klicke oben links auf **Entpackte Erweiterung laden**.
 ![Knopf „Entpackte Erweiterung laden" oben links](docs/installation/de/02-erweiterung-laden.jpg)
 
 Es öffnet sich ein Fenster zur Ordnerauswahl. Wähle dort den Ordner
-**`preload-plus-1.12.0`** aus Schritt 2 — den Ordner, in dem die Datei
+**`preload-plus-1.12.0-install`** aus Schritt 2 — den Ordner, in dem die Datei
 **`manifest.json`** liegt.
 
 > **Das ist der Schritt, an dem es meistens hakt.** Nimm nicht den
@@ -104,7 +104,7 @@ Preload+ auf **Neu laden** ↻ klicken, YouTube-Tab neu laden.
 ## Deinstallieren
 
 Auf der Erweiterungsseite bei Preload+ auf **Entfernen** klicken, danach den
-Ordner `preload-plus-1.12.0` löschen.
+Ordner `preload-plus-1.12.0-install` löschen.
 
 ---
 

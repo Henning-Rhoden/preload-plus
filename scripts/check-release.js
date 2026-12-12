@@ -97,13 +97,13 @@ for (const file of guideFiles()) {
     fail(
       `${file} nennt noch die alte Version ${from.join(', ')} – \`npm run docs:version\` ausführen`
     );
-  } else if (synced === text && !text.includes(`preload-plus-${version}`)) {
+  } else if (synced === text && !text.includes(`preload-plus-${version}-install`)) {
     fail(`${file} nennt keine Version – bitte ${version} eintragen`);
   }
 }
 
 const checklist = read('store/CHECKLIST.md');
-check(checklist.includes(`preload-plus-${version}.zip`), 'Store-Checkliste verwendet nicht den aktuellen ZIP-Namen');
+check(checklist.includes(`preload-plus-${version}-install.zip`), 'Store-Checkliste verwendet nicht den aktuellen ZIP-Namen');
 check(checklist.includes(`\`${version}\``), 'Store-Checkliste prüft nicht die aktuelle Version');
 
 const screenshots = [
@@ -147,7 +147,7 @@ if (!exists(promo)) {
   }
 }
 
-const zip = `dist/preload-plus-${version}.zip`;
+const zip = `dist/preload-plus-${version}-install.zip`;
 if (!exists(zip)) {
   warn(`${zip} fehlt noch – mit \`npm run build\` erzeugen.`);
 } else {

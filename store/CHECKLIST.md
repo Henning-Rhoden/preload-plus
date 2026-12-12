@@ -29,8 +29,8 @@ root:
 npm run build
 ```
 
-The script writes `dist/preload-plus-1.12.0/` and
-`dist/preload-plus-1.12.0.zip`, re-reads the archive and checks every entry and
+The script writes `dist/preload-plus-1.12.0-install/` and
+`dist/preload-plus-1.12.0-install.zip`, re-reads the archive and checks every entry and
 its size. It fails instead of producing an incomplete package.
 
 Check before uploading:
@@ -44,7 +44,7 @@ Check before uploading:
 
 ## 3. Upload
 
-- [ ] Dashboard → **New item** oder bei bestehendem Listing **neue Version** → `dist/preload-plus-1.12.0.zip` hochladen.
+- [ ] Dashboard → **New item** oder bei bestehendem Listing **neue Version** → `dist/preload-plus-1.12.0-install.zip` hochladen.
 - [ ] Wait for the automatic package validation.
 
 ## 4. Store listing

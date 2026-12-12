@@ -10,7 +10,7 @@ sind Vorlagen zum Kopieren in das Developer Dashboard.
 
 | Datei | Wofür |
 | --- | --- |
-| `preload-plus-1.12.0.zip` | Upload-Paket (21 Dateien, `manifest.json` im ZIP-Stamm) |
+| `preload-plus-1.12.0-install.zip` | Upload-Paket (21 Dateien, `manifest.json` im ZIP-Stamm) |
 | `dashboard-felder.md` | Name, Kategorie, Sprachen, Sichtbarkeit, Kontakt, Preise |
 | `listing/de.md` | Kurz- und Langbeschreibung, Screenshot-Reihenfolge, „Was ist neu?“ (Deutsch) |
 | `listing/en.md` | dasselbe auf Englisch |
@@ -33,7 +33,7 @@ sind Vorlagen zum Kopieren in das Developer Dashboard.
 2. **Konto vorbereiten.** Developer-Konto, 5 USD Gebühr, E-Mail bestätigen,
    EU-Händlererklärung ausfüllen (`dashboard-felder.md`).
 3. **ZIP hochladen.** Im Dashboard „Neues Element“ bzw. „Neue Version“ wählen
-   und `preload-plus-1.12.0.zip` hochladen. Die automatische Prüfung abwarten.
+   und `preload-plus-1.12.0-install.zip` hochladen. Die automatische Prüfung abwarten.
 4. **Listing ausfüllen.** Texte aus `listing/de.md` und `listing/en.md`,
    Screenshots in der dort genannten Reihenfolge, Grafiken aus `graphics/`.
 5. **Datenschutzpraktiken ausfüllen.** Werte aus `privacy-practices.md`.

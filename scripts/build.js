@@ -169,8 +169,11 @@ function build() {
     );
   }
   const version = manifest.version;
-  const folder = path.join(DIST, `preload-plus-${version}`);
-  const zipFile = path.join(DIST, `preload-plus-${version}.zip`);
+  // Das Suffix -install hält den Namen vom Quellcode-Archiv auseinander, das
+  // GitHub zusätzlich anbietet und das genauso preload-plus-<version>.zip heißt.
+  const name = `preload-plus-${version}-install`;
+  const folder = path.join(DIST, name);
+  const zipFile = path.join(DIST, `${name}.zip`);
 
   const missing = FILES.filter((file) => !fs.existsSync(path.join(ROOT, file)));
   if (missing.length > 0) {
@@ -225,7 +228,9 @@ function build() {
 if (require.main === module) {
   try {
     const result = build();
-    console.log(`Paket bereit: dist/preload-plus-${result.version}/ (${result.files} Dateien)`);
+    console.log(
+      `Paket bereit: ${path.relative(ROOT, result.folder)}/ (${result.files} Dateien)`
+    );
     console.log(`ZIP: ${path.relative(ROOT, result.zipFile)} (${result.bytes} Bytes, geprüft)`);
   } catch (error) {
     console.error(`Build fehlgeschlagen: ${error.message}`);
