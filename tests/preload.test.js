@@ -71,6 +71,7 @@ function makeVideo({ duration = 600, start = 20, ranges = [[0, 40]], onSeek = nu
     muted: false,
     isConnected: true,
     readyState: 4,
+    networkState: 1,
     ended: false,
     play() {
       this.paused = false;
@@ -208,6 +209,21 @@ test('am Videoende gilt der Puffer als vollständig', () => {
   assert.equal(status.full, true);
   assert.equal(status.targetCapped, true);
   assert.equal(status.reason, 'init');
+});
+
+test('der Status meldet Sprungdauer, Netz und Ladezustand für die Diagnose', async () => {
+  const video = makeVideo({ onSeek: extendBuffer });
+  const state = makeState();
+  const engine = makeEngine(state, video);
+
+  await engine.jumpOnce();
+  const status = engine.status();
+
+  assert.equal(typeof status.hopMs, 'number');
+  assert.ok(status.hopMs >= 0, 'Sprungdauer wird gemessen');
+  assert.equal(status.ready, 4);
+  assert.equal(status.network, 1);
+  assert.equal(status.noGain, state.noGainStreak);
 });
 
 test('isFillable lehnt Livestreams und Kurzvideos ab', () => {

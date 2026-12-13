@@ -364,6 +364,7 @@
         }
 
         state.lastJumpAt = Date.now();
+        state.lastJumpMs = Date.now() - jumpStartedAt;
         state.jumpInProgress = false;
         state.jumpOrigin = null;
         reportBadge();
@@ -672,7 +673,10 @@
         // Nur ein Hinweis, keine Messung: Nach mehreren Sprüngen ohne Zuwachs
         // liegt vermutlich die Speichergrenze des Browsers vor.
         bufferLimit: Boolean(v && state.bufferLimit && !targetCapped && !full),
-        lastFill: state.lastFill
+        lastFill: state.lastFill,
+        // Diagnose im Popup: was der Browser mit dem Video macht.
+        hopMs: state.lastJumpMs,
+        noGain: state.noGainStreak
       };
       if (!v) return { ...base, hasVideo: false };
 
@@ -683,7 +687,9 @@
         currentTime: Math.round(probeTime === null ? v.currentTime : probeTime),
         duration: Number.isFinite(v.duration) ? Math.round(v.duration) : 0,
         bufferedAhead: Math.round(ahead),
-        bufferedTotal: Math.round(bufferedTotal(v))
+        bufferedTotal: Math.round(bufferedTotal(v)),
+        ready: v.readyState,
+        network: v.networkState
       };
     }
 

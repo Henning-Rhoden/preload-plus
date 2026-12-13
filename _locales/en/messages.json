@@ -454,5 +454,26 @@
   },
   "feature21": {
     "message": "No pointless hop at the end of a video; the remaining runtime counts as fully buffered"
+  },
+  "networkLabel": {
+    "message": "Network"
+  },
+  "hopTimeLabel": {
+    "message": "Hop time"
+  },
+  "noGainLabel": {
+    "message": "No gain"
+  },
+  "networkEmpty": {
+    "message": "empty"
+  },
+  "networkIdle": {
+    "message": "idle"
+  },
+  "networkLoading": {
+    "message": "loading"
+  },
+  "networkNoSource": {
+    "message": "no source"
   }
 }

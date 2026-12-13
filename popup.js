@@ -22,6 +22,10 @@ const els = {
   player: document.getElementById('player'),
   state: document.getElementById('state'),
   jump: document.getElementById('jump'),
+  network: document.getElementById('network'),
+  hopTime: document.getElementById('hop-time'),
+  noGainRow: document.getElementById('nogain-row'),
+  noGain: document.getElementById('nogain'),
   lockRow: document.getElementById('lock-row'),
   locked: document.getElementById('locked'),
   version: document.getElementById('version')
@@ -294,6 +298,21 @@ function render(status) {
     status.reason || 'bereit'
   );
   els.jump.textContent = label(JUMP_KEYS[status.lastJump] || 'jumpNone', '–');
+  // Netzwerkzustand und Ladezustand des Videos: zeigt, ob der Browser
+  // ueberhaupt noch Daten nachlaedt.
+  const NET_KEYS = {
+    0: 'networkEmpty',
+    1: 'networkIdle',
+    2: 'networkLoading',
+    3: 'networkNoSource'
+  };
+  els.network.textContent = status.hasVideo
+    ? `${label(NET_KEYS[status.network] || 'networkEmpty', '–')} · ${status.ready ?? '–'}`
+    : '–';
+  els.hopTime.textContent =
+    Number.isFinite(status.hopMs) ? `${(status.hopMs / 1000).toFixed(1)} s` : '–';
+  els.noGainRow.hidden = !(status.noGain > 0);
+  els.noGain.textContent = String(status.noGain ?? 0);
   els.lockRow.hidden = !status.hopLocked;
   els.locked.textContent = status.hopLocked ? label('adjusted', 'angepasst') : '';
 }

@@ -454,5 +454,26 @@
   },
   "feature21": {
     "message": "Am Videoende wird kein sinnloser Sprung mehr versucht; die Restlaufzeit gilt als vollständig gepuffert"
+  },
+  "networkLabel": {
+    "message": "Netz"
+  },
+  "hopTimeLabel": {
+    "message": "Sprungdauer"
+  },
+  "noGainLabel": {
+    "message": "Ohne Zuwachs"
+  },
+  "networkEmpty": {
+    "message": "leer"
+  },
+  "networkIdle": {
+    "message": "bereit"
+  },
+  "networkLoading": {
+    "message": "lädt"
+  },
+  "networkNoSource": {
+    "message": "keine Quelle"
   }
 }
