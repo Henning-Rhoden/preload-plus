@@ -12,7 +12,8 @@
     "test:e2e": "node --test test/e2e/ui.test.js",
     "test:e2e:youtube": "node --test test/e2e/youtube.test.js",
     "screenshots": "node scripts/build-screenshots.js",
-    "check": "node --check background.js && node --check settings.js && node --check logic.js && node --check preload.js && node --check content.js && node --check i18n.js && node --check popup.js && node --check options.js && node --check about.js && node --check scripts/check-release.js && node --check scripts/sync-docs-version.js && node --check scripts/build-screenshots.js && node --check scripts/build.js",
+    "social-preview": "node scripts/build-social-preview.js",
+    "check": "node --check background.js && node --check settings.js && node --check logic.js && node --check preload.js && node --check content.js && node --check i18n.js && node --check popup.js && node --check options.js && node --check about.js && node --check scripts/check-release.js && node --check scripts/sync-docs-version.js && node --check scripts/build-screenshots.js && node --check scripts/build-social-preview.js && node --check scripts/build.js",
     "check:release": "node scripts/check-release.js",
     "docs:version": "node scripts/sync-docs-version.js",
     "build": "node scripts/build.js"
