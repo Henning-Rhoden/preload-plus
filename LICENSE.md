@@ -1,21 +1,3 @@
-# GNU General Public License v3.0
-
-Copyright (C) 2026 Henning Rhoden (Henne)
-
-Dieses Programm ist freie Software: Du kannst es unter den Bedingungen der GNU
-General Public License, wie von der Free Software Foundation veröffentlicht,
-weitergeben und/oder modifizieren – entweder gemäß Version 3 der Lizenz oder
-(nach deiner Wahl) jeder späteren Version.
-
-Dieses Programm wird in der Hoffnung weitergegeben, dass es nützlich ist, aber
-OHNE JEDE GEWÄHRLEISTUNG – sogar ohne die implizite Gewährleistung der
-MARKTFÄHIGKEIT oder EIGNUNG FÜR EINEN BESTIMMTEN ZWECK. Details findest du in
-der GNU General Public License.
-
-Der vollständige Lizenztext folgt unverändert.
-
----
-
                     GNU GENERAL PUBLIC LICENSE
                        Version 3, 29 June 2007
 
