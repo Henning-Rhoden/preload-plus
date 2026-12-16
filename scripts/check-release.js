@@ -104,7 +104,10 @@ for (const file of guideFiles()) {
 
 for (const file of ['store/CHECKLIST.md', 'store/edge/CHECKLIST.md']) {
   const checklist = read(file);
-  check(checklist.includes(`preload-plus-${version}-install.zip`), `${file} verwendet nicht den aktuellen ZIP-Namen`);
+  const expectedZip = file.includes('edge')
+    ? `preload-plus-${version}-edge-install.zip`
+    : `preload-plus-${version}-install.zip`;
+  check(checklist.includes(expectedZip), `${file} verwendet nicht den aktuellen ZIP-Namen`);
   check(checklist.includes(`\`${version}\``), `${file} prüft nicht die aktuelle Version`);
 }
 
@@ -176,23 +179,33 @@ for (const file of storeDocs) {
 }
 check(!exists('release'), 'Veralteter release/-Ordner existiert noch');
 
-const zip = `dist/preload-plus-${version}-install.zip`;
-if (!exists(zip)) {
-  warn(`${zip} fehlt noch – mit \`npm run build\` erzeugen.`);
-} else {
-  try {
-    const entries = readZipEntries(fs.readFileSync(path.join(root, zip))).map(
-      (entry) => entry.name
-    );
-    const expected = [...FILES].sort();
-    const actual = [...entries].sort();
-    check(
-      JSON.stringify(actual) === JSON.stringify(expected),
-      'ZIP-Inhalt weicht vom Store-Paket ab (npm run build ausführen)'
-    );
-  } catch (error) {
-    fail(`${zip} ist nicht lesbar: ${error.message}`);
+const zips = [
+  `dist/preload-plus-${version}-install.zip`,
+  `dist/preload-plus-${version}-edge-install.zip`
+];
+const zipBuffers = new Map();
+for (const zip of zips) {
+  if (!exists(zip)) {
+    warn(`${zip} fehlt noch – mit \`npm run build\` erzeugen.`);
+  } else {
+    try {
+      const buffer = fs.readFileSync(path.join(root, zip));
+      zipBuffers.set(zip, buffer);
+      const entries = readZipEntries(buffer).map((entry) => entry.name);
+      const expected = [...FILES].sort();
+      const actual = [...entries].sort();
+      check(
+        JSON.stringify(actual) === JSON.stringify(expected),
+        `${zip}: ZIP-Inhalt weicht vom Store-Paket ab (npm run build ausführen)`
+      );
+    } catch (error) {
+      fail(`${zip} ist nicht lesbar: ${error.message}`);
+    }
   }
+}
+if (zipBuffers.size === zips.length) {
+  const [first, second] = zips.map((zip) => zipBuffers.get(zip));
+  if (!first.equals(second)) fail('Chrome- und Edge-ZIP haben unterschiedlichen Inhalt');
 }
 
 warn('Die Versionsanzeige in den Popup-Screenshots 01/02/05/06 kann dieser Check nicht lesen; bitte im Bild prüfen.');

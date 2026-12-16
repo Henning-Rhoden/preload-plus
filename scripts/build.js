@@ -1,9 +1,10 @@
 'use strict';
 
 /*
- * Baut das Store-Paket ohne externe Abhängigkeiten: Dateien prüfen, nach
- * dist/preload-plus-<version>/ kopieren, ein ZIP mit der Erweiterung an der
- * Wurzel erzeugen und das fertige Archiv wieder einlesen.
+ * Baut das Store-Paket ohne externe Abhängigkeiten: dist/ leeren, Dateien
+ * prüfen, nach dist/preload-plus-<version>-install/ kopieren, je ein ZIP für
+ * Chrome/Brave und Microsoft Edge mit der Erweiterung an der Wurzel erzeugen
+ * und beide Archive wieder einlesen.
  *
  * Bewusst kein Minifier und kein Bundler: Die Erweiterung hat keinen
  * Build-Schritt, das ZIP ist nur Verpackung.
@@ -173,7 +174,10 @@ function build() {
   // GitHub zusätzlich anbietet und das genauso preload-plus-<version>.zip heißt.
   const name = `preload-plus-${version}-install`;
   const folder = path.join(DIST, name);
-  const zipFile = path.join(DIST, `${name}.zip`);
+  const zipFiles = [
+    path.join(DIST, `${name}.zip`),
+    path.join(DIST, `preload-plus-${version}-edge-install.zip`)
+  ];
 
   const missing = FILES.filter((file) => !fs.existsSync(path.join(ROOT, file)));
   if (missing.length > 0) {
@@ -190,8 +194,9 @@ function build() {
   const keys = locales.map((entry) => Object.keys(entry.json).sort().join('\n'));
   if (keys[0] !== keys[1]) throw new Error('Deutsche und englische Locale haben unterschiedliche Schlüssel');
 
-  fs.mkdirSync(DIST, { recursive: true });
-  fs.rmSync(folder, { recursive: true, force: true });
+  // dist/ ist reines Build-Ausgabe-Verzeichnis: alte Versionen und Reste
+  // werden bei jedem Build entfernt, damit nur das aktuelle Paket bleibt.
+  fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(folder, { recursive: true });
 
   const entries = [];
@@ -204,25 +209,30 @@ function build() {
   }
 
   const zip = createZip(entries);
-  fs.writeFileSync(zipFile, zip);
 
-  // Das gerade geschriebene Archiv wieder einlesen: Namen, Anzahl und Größen.
-  const check = readZipEntries(zip);
-  if (check.length !== FILES.length) {
-    throw new Error(`ZIP enthält ${check.length} Einträge, erwartet ${FILES.length}`);
-  }
-  for (const file of FILES) {
-    const found = check.find((entry) => entry.name === file);
-    if (!found) throw new Error(`ZIP-Eintrag fehlt: ${file}`);
-    if (found.size !== fs.statSync(path.join(ROOT, file)).size) {
-      throw new Error(`ZIP-Eintrag hat falsche Größe: ${file}`);
+  // Beide Archive haben denselben Inhalt; nur der Dateiname unterscheidet
+  // Chrome/Brave und Microsoft Edge.
+  for (const zipFile of zipFiles) {
+    fs.writeFileSync(zipFile, zip);
+
+    // Das gerade geschriebene Archiv wieder einlesen: Namen, Anzahl und Größen.
+    const check = readZipEntries(fs.readFileSync(zipFile));
+    if (check.length !== FILES.length) {
+      throw new Error(`ZIP enthält ${check.length} Einträge, erwartet ${FILES.length}`);
+    }
+    for (const file of FILES) {
+      const found = check.find((entry) => entry.name === file);
+      if (!found) throw new Error(`ZIP-Eintrag fehlt: ${file}`);
+      if (found.size !== fs.statSync(path.join(ROOT, file)).size) {
+        throw new Error(`ZIP-Eintrag hat falsche Größe: ${file}`);
+      }
+    }
+    if (check.some((entry) => entry.name.startsWith('dist/') || entry.name.includes('..'))) {
+      throw new Error('ZIP enthält unerwartete Pfade');
     }
   }
-  if (check.some((entry) => entry.name.startsWith('dist/') || entry.name.includes('..'))) {
-    throw new Error('ZIP enthält unerwartete Pfade');
-  }
 
-  return { version, folder, zipFile, files: FILES.length, bytes: zip.length };
+  return { version, folder, zipFiles, files: FILES.length, bytes: zip.length };
 }
 
 if (require.main === module) {
@@ -231,7 +241,9 @@ if (require.main === module) {
     console.log(
       `Paket bereit: ${path.relative(ROOT, result.folder)}/ (${result.files} Dateien)`
     );
-    console.log(`ZIP: ${path.relative(ROOT, result.zipFile)} (${result.bytes} Bytes, geprüft)`);
+    for (const zipFile of result.zipFiles) {
+      console.log(`ZIP: ${path.relative(ROOT, zipFile)} (${result.bytes} Bytes, geprüft)`);
+    }
   } catch (error) {
     console.error(`Build fehlgeschlagen: ${error.message}`);
     process.exitCode = 1;

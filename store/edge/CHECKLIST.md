@@ -35,7 +35,7 @@ npm run check:release
 ```
 
 `npm run build` writes `dist/preload-plus-1.12.2-install/` and
-`dist/preload-plus-1.12.2-install.zip`, re-reads the archive and checks every
+`dist/preload-plus-1.12.2-edge-install.zip`, re-reads the archive and checks every
 entry and its size. The ZIP is a build output and is not committed to Git.
 
 Check before uploading:
@@ -50,7 +50,7 @@ Check before uploading:
 ## 3. Upload and properties
 
 - [ ] Partner Center → Microsoft Edge → **New extension** or **New submission**
-      → upload `dist/preload-plus-1.12.2-install.zip`.
+      → upload `dist/preload-plus-1.12.2-edge-install.zip`.
 - [ ] Wait for automatic package validation.
 - [ ] **Properties** tab:
   - [ ] Category: **Productivity**

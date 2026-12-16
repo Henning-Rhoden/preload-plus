@@ -160,9 +160,10 @@ den YouTube-Tab aktualisieren.
 Das Store-Paket für den Chrome Web Store (Listing, Checkliste,
 Dashboard-Felder, Privacy-Policy, Screenshots, Promo-Tile) liegt in `store/`.
 Das Edge-Paket mit Logo 300×300, Listing, Checkliste und
-Zertifizierungsangaben liegt in `store/edge/`. Das Upload-ZIP erzeugt
-`npm run build` in `dist/`; es wird nicht ins Git gelegt. Bis ein Listing live
-ist, die Erweiterung wie oben entpackt laden.
+Zertifizierungsangaben liegt in `store/edge/`. `npm run build` leert `dist/`
+und erzeugt zwei inhaltsgleiche Upload-ZIPs: `preload-plus-1.12.2-install.zip`
+und `preload-plus-1.12.2-edge-install.zip`; sie werden nicht ins Git gelegt.
+Bis ein Listing live ist, die Erweiterung wie oben entpackt laden.
 
 ## Bedienung
 

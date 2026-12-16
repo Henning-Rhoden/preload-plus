@@ -44,6 +44,6 @@ Werte zum direkten Übernehmen in das Microsoft Edge Add-ons Partner Center.
 
 ## Paket
 
-- Upload-Datei: `dist/preload-plus-1.12.2-install.zip` (mit `npm run build` erzeugen)
+- Upload-Datei: `dist/preload-plus-1.12.2-edge-install.zip` (mit `npm run build` erzeugen)
 - Gleiches Manifest-V3-Paket wie für Chrome/Brave; keine Edge-spezifischen Dateien nötig.
 - Das ZIP wird nicht ins Git gelegt.

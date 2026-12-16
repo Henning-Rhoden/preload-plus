@@ -153,9 +153,10 @@ the YouTube tab.
 The Chrome Web Store package (listing, checklist, dashboard fields, privacy
 policy, screenshots, promo tile) lives in `store/`. The Edge package with a
 300×300 logo, listing, checklist and certification notes lives in
-`store/edge/`. The upload ZIP is built by `npm run build` into `dist/` and is
-not committed. Until a listing is live, install the extension unpacked as
-described above.
+`store/edge/`. `npm run build` cleans `dist/` and writes two identical upload
+ZIPs: `preload-plus-1.12.2-install.zip` and
+`preload-plus-1.12.2-edge-install.zip`; they are not committed. Until a listing
+is live, install the extension unpacked as described above.
 
 ## Usage
 
