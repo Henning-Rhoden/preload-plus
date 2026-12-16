@@ -17,7 +17,7 @@ adaptive hop size and a freeze-frame overlay – no downloads, no external serve
 no telemetry.
 
 [![tests](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml)
-[![Version 1.12.0](https://img.shields.io/badge/version-1.12.0-blue)](manifest.json)
+[![Version 1.12.1](https://img.shields.io/badge/version-1.12.1-blue)](manifest.json)
 [![license](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE.md)
 [![Manifest V3](https://img.shields.io/badge/manifest-v3-8a2be2)](manifest.json)
 [![Chrome & Brave](https://img.shields.io/badge/browser-Chrome%20%7C%20Brave-f56a4a)](#installation)
@@ -86,7 +86,7 @@ player to fetch more of what it is already streaming.
   seek would leave a gap – and recovers after a timeout instead of staying
   locked for the whole video
 - **Freeze-frame overlay** so the jump to the buffer end is not visible as a
-  scene change
+  scene change; it follows the player when it is resized or the page scrolls
 - **Mute during the jump**; preloading runs while paused by default, optionally also during playback
 - **Real user input wins** – a seek or play/pause you perform during a hop is
   respected; seeks the player triggers itself (quality switch, stream restart)
@@ -148,9 +148,10 @@ the YouTube tab.
 
 ## Chrome Web Store
 
-The store package (listing, privacy policy, screenshots, promo tile) lives in
-`store/`. Until the listing is live, install the extension unpacked as described
-above.
+The store package (listing, checklist, dashboard fields, privacy policy,
+screenshots, promo tile) lives in `store/`. The upload ZIP is built by
+`npm run build` into `dist/` and is not committed. Until the listing is live,
+install the extension unpacked as described above.
 
 ## Usage
 
@@ -347,7 +348,7 @@ icons/               16 / 32 / 48 / 128 px icons
 tests/               Node tests (no dependencies)
 test/e2e/            Local browser tests (Brave or Chrome)
 scripts/             Release checks and screenshot generator (no dependencies)
-store/               Store listing, checklist, screenshots, promo tile
+store/               Store package: listing, checklist, dashboard fields, privacy page, screenshots, graphics
 PRIVACY.md           Privacy policy for the store
 package.json         Test and check scripts
 CHANGELOG.md         Release notes
@@ -370,9 +371,11 @@ npm run check:release # version, docs, screenshots and store assets
 The Node tests cover settings normalisation, preset ranges and detection, the
 manifest, locale parity, placeholders and map keys, HTML ids, file references,
 the per-tab badge, the pure buffer, jump and timing calculations in `logic.js`
-and the jump engine in `preload.js` against a simulated video. That engine test
-also covers a player-internal seek during a hop and a genuine user seek. Test
-files are discovered automatically from `tests/*.test.js`. The
+(watch-page detection, data saver, seek and play/pause classification), the
+jump engine in `preload.js` against a simulated video, and the allow-list
+markup rendering in `i18n.js`. The engine test also covers a player-internal
+seek during a hop and a genuine user seek. Test files are discovered
+automatically from `tests/*.test.js`. The
 browser tests render the three pages in German and English, check the fill
 states, end-of-video progress, data-saver/hidden hints and the preset/custom
 switch; they need a local Brave or Chrome (path in `BROWSER_PATH`, default

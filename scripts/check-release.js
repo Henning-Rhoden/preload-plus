@@ -84,7 +84,7 @@ const pkg = JSON.parse(read('package.json'));
 const version = manifest.version;
 
 check(pkg.version === version, `package.json (${pkg.version}) und manifest.json (${version}) unterscheiden sich`);
-// Die READMEs tragen die Version im Badge-Alt-Text ("Version 1.12.0"),
+// Die READMEs tragen die Version im Badge-Alt-Text ("Version x.y.z"),
 // nicht mehr als eigenständige Backtick-Zeile.
 check(read('README.md').includes(`Version ${version}`), 'README.md nennt nicht die Manifest-Version');
 check(read('README.de.md').includes(`Version ${version}`), 'README.de.md nennt nicht die Manifest-Version');
@@ -136,16 +136,36 @@ for (const file of screenshots) {
   }
 }
 
-const promo = 'store/assets/promo-440x280.png';
-if (!exists(promo)) {
-  fail(`Store-Promo-Tile fehlt: ${promo}`);
-} else {
-  const size = pngSize(promo);
-  if (!size) fail(`${promo} ist kein lesbares PNG`);
-  else if (size.width !== 440 || size.height !== 280) {
-    fail(`${promo} ist ${size.width}×${size.height}, erwartet 440×280`);
+const images = [
+  { file: 'store/assets/promo-440x280.png', width: 440, height: 280 },
+  { file: 'store/assets/icon128.png', width: 128, height: 128 },
+  { file: 'store/assets/marquee-1400x560.png', width: 1400, height: 560 }
+];
+for (const { file, width, height } of images) {
+  if (!exists(file)) {
+    fail(`Store-Grafik fehlt: ${file}`);
+    continue;
+  }
+  const size = pngSize(file);
+  if (!size) fail(`${file} ist kein lesbares PNG`);
+  else if (size.width !== width || size.height !== height) {
+    fail(`${file} ist ${size.width}×${size.height}, erwartet ${width}×${height}`);
   }
 }
+
+// Alle Store-Vorlagen liegen an einem Ort (store/); release/ wurde entfernt.
+const storeDocs = [
+  'store/README.md',
+  'store/dashboard-felder.md',
+  'store/listing.md',
+  'store/privacy-practices.md',
+  'store/privacy/index.html',
+  'store/privacy/privacy-policy.md'
+];
+for (const file of storeDocs) {
+  if (!exists(file)) fail(`Store-Vorlage fehlt: ${file}`);
+}
+check(!exists('release'), 'Veralteter release/-Ordner existiert noch');
 
 const zip = `dist/preload-plus-${version}-install.zip`;
 if (!exists(zip)) {

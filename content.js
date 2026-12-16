@@ -9,7 +9,19 @@
   'use strict';
 
   const { DEFAULTS } = globalThis.YTP;
-  const { isExpectedSeek, shouldSendBadge, STALL_GRACE_MS } = globalThis.YTPL;
+  const {
+    shouldSendBadge,
+    isWatchLocation,
+    isDataSaverActive,
+    classifyPlayPause,
+    classifySeek,
+    STALL_GRACE_MS
+  } = globalThis.YTPL;
+
+  // Von YouTube verwendete Selektoren an einer Stelle, damit Änderungen der
+  // Seite nur hier nachgezogen werden müssen.
+  const VIDEO_SELECTORS = ['video.html5-main-video', 'video'];
+  const AD_SELECTORS = ['.ad-showing', '.ytp-ad-player-overlay'];
 
   /** Zentraler Laufzeitzustand – von content.js und der Engine geteilt. */
   const state = {
@@ -21,6 +33,7 @@
     manualRunning: false,
     freezeCanvas: null,
     freezeTimer: null,
+    freezeUpdate: null,
     // Gemessene, sichere Sprungweite; null = noch nicht angepasst.
     effectiveHop: null,
     // Bis zu diesem Zeitpunkt bleibt die Weite nach einem Fehlschlag klein.
@@ -167,10 +180,12 @@
   /* ------------------------------------------------------------------- Video */
 
   function currentVideo() {
-    const found =
-      document.querySelector('video.html5-main-video') || document.querySelector('video');
-    if (found !== state.video) {
-      state.video = found;
+    const found = VIDEO_SELECTORS.map((selector) => document.querySelector(selector)).find(
+      Boolean
+    );
+    const video = found || null;
+    if (video !== state.video) {
+      state.video = video;
       state.effectiveHop = null;
       state.hopLockedUntil = 0;
       state.lastGain = 0;
@@ -199,13 +214,13 @@
     state.wiredVideos.add(v);
 
     const markPlayPause = (event) => {
-      const expected = state.expectedPlayPause;
-      const paused = event.type === 'pause';
-      if (expected && expected.paused === paused && Date.now() <= expected.until) {
-        state.expectedPlayPause = null;
-        return;
-      }
+      const kind = classifyPlayPause({
+        expectedPlayPause: state.expectedPlayPause,
+        paused: event.type === 'pause',
+        now: Date.now()
+      });
       state.expectedPlayPause = null;
+      if (kind === 'expected') return;
       state.lastUserActionAt = Date.now();
     };
 
@@ -216,27 +231,17 @@
      * weder den Rücksprung verhindern noch als Nutzeraktion zählen.
      */
     const markSeek = () => {
-      const expected = state.expectedSeek;
-      if (
-        expected &&
-        isExpectedSeek({
-          expectedTime: expected.time,
-          expectedUntil: expected.until,
-          currentTime: v.currentTime,
-          now: Date.now()
-        })
-      ) {
-        state.expectedSeek = null;
-        return;
-      }
+      const kind = classifySeek({
+        expectedSeek: state.expectedSeek,
+        currentTime: v.currentTime,
+        now: Date.now(),
+        jumpInProgress: state.jumpInProgress,
+        userInput: state.lastUserInputAt > state.jumpStartedAt,
+        origin: state.jumpOrigin
+      });
       state.expectedSeek = null;
-
-      const userInput = state.lastUserInputAt > state.jumpStartedAt;
-      // Ein Rückspulen vor die Ausgangsposition ist auch ohne erfasstes
-      // Eingabeereignis eine Nutzeraktion; ein interner Seek springt nach vorn.
-      const origin = state.jumpOrigin;
-      const rewound = Number.isFinite(origin) && v.currentTime < origin - 1;
-      if (state.jumpInProgress && !userInput && !rewound) return;
+      // Eigener oder Player-interner Seek: keine Nutzeraktion.
+      if (kind !== 'user') return;
 
       state.lastUserActionAt = Date.now();
       // Ein Nutzer-Seek kann eine andere Pufferlage bedeuten; alte Fehlschläge
@@ -314,29 +319,22 @@
 
   /** Datensparmodus oder sehr langsame Verbindung? */
   function dataSaverActive() {
-    if (!state.settings.respectDataSaver) return false;
     const connection = navigator.connection;
-    if (!connection) return false;
-    if (connection.saveData) return true;
-    return connection.effectiveType === 'slow-2g' || connection.effectiveType === '2g';
+    return isDataSaverActive({
+      respectDataSaver: state.settings.respectDataSaver,
+      saveData: Boolean(connection && connection.saveData),
+      effectiveType: connection && connection.effectiveType
+    });
   }
 
-  const YOUTUBE_HOSTS = new Set(['www.youtube.com', 'youtube.com']);
-
   function onWatchPage() {
-    return (
-      YOUTUBE_HOSTS.has(location.hostname) &&
-      location.pathname === '/watch' &&
-      new URLSearchParams(location.search).has('v')
-    );
+    return isWatchLocation(location);
   }
 
   function adPlaying() {
     // .ad-showing ist der zuverlässige Marker am Player-Container.
     // .ytp-ad-player-overlay existiert nur, während tatsächlich eine Werbung läuft.
-    return Boolean(
-      document.querySelector('.ad-showing') || document.querySelector('.ytp-ad-player-overlay')
-    );
+    return AD_SELECTORS.some((selector) => document.querySelector(selector));
   }
 
   /** Ist das Video gerade unsichtbar (Hintergrund oder weggescrollt)? */

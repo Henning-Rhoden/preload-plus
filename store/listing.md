@@ -2,9 +2,11 @@
 
 Copy the blocks below into the Developer Dashboard.
 
-> **Note:** There is currently no public repository. Use the contact email for
-> support. Host the privacy policy (PRIVACY.md) yourself (e.g. GitHub Gist or
-> personal page) and put the reachable URL into the Privacy policy field.
+> **Note:** The privacy policy is hosted at
+> <https://rhodenhenning-commits.github.io/preload-plus-privacy/>
+> (repository: <https://github.com/rhodenhenning-commits/preload-plus-privacy>).
+> Use that URL in the Privacy policy field. Support runs through the contact
+> email.
 
 ## Common fields
 
@@ -13,7 +15,7 @@ Copy the blocks below into the Developer Dashboard.
 - **Language:** German (add English as a second listing language)
 - **Website / support URL:** (optional – leave empty or add later)
 - **Contact:** rhodenhenning@gmail.com
-- **Privacy policy URL:** (host PRIVACY.md and paste the public URL here)
+- **Privacy policy URL:** https://rhodenhenning-commits.github.io/preload-plus-privacy/
 
 ### Single purpose (required)
 
@@ -36,6 +38,16 @@ Copy the blocks below into the Developer Dashboard.
 
 > The extension does not collect, transmit or sell any user data. Settings stay in
 > the browser's sync storage.
+
+### What's new (500 characters max)
+
+```
+What's new in 1.12.1
+
+• More reliable return to your position after a hop, including a still frame that follows player size or scroll changes.
+• Localized rich text is inserted through an allow-list instead of raw HTML.
+• Settings, page wiring and seek detection are more thoroughly tested.
+```
 
 ---
 
@@ -96,14 +108,16 @@ No telemetry, no analytics, no external servers. Settings are stored in the
 browser’s sync storage. Contact: rhodenhenning@gmail.com
 ```
 
-**Screenshot captions:**
+**Screenshot order and captions (upload five, in this order):**
 
-1. "More buffer for long videos"
-2. "Fill the buffer with one click"
-3. "Preloading without a visible jump"
-4. "Control over buffer and data"
-5. "Buffered to the end of the video"
-6. "More buffer is not always possible"
+1. `screenshots/en/01-buffer.jpg` – "More buffer for long videos"
+2. `screenshots/en/03-pause.jpg` – "Preloading without a visible jump"
+3. `screenshots/en/04-controls.jpg` – "Control over buffer and data"
+4. `screenshots/en/05-video-end.jpg` – "Buffered to the end of the video"
+5. `screenshots/en/06-buffer-limit.jpg` – "More buffer is not always possible"
+
+`screenshots/en/02-fill.jpg` ("Fill the buffer with one click") is kept for
+the README and demo; the store dashboard allows at most five screenshots.
 
 ---
 
@@ -166,11 +180,23 @@ Keine Telemetrie, keine Analyse, keine externen Server. Einstellungen liegen im
 Sync-Speicher des Browsers. Kontakt: rhodenhenning@gmail.com
 ```
 
-**Screenshot-Untertitel:**
+**Screenshot-Reihenfolge und -Untertitel (fünf hochladen, in dieser Reihenfolge):**
 
-1. „Mehr Puffer für lange Videos“
-2. „Puffer füllen mit einem Klick“
-3. „Vorladen ohne sichtbaren Sprung“
-4. „Kontrolle über Puffer und Daten“
-5. „Bis zum Videoende durchgepuffert“
-6. „Mehr Puffer geht nicht immer“
+1. `screenshots/de/01-buffer.jpg` – „Mehr Puffer für lange Videos“
+2. `screenshots/de/03-pause.jpg` – „Vorladen ohne sichtbaren Sprung“
+3. `screenshots/de/04-controls.jpg` – „Kontrolle über Puffer und Daten“
+4. `screenshots/de/05-video-end.jpg` – „Bis zum Videoende durchgepuffert“
+5. `screenshots/de/06-buffer-limit.jpg` – „Mehr Puffer geht nicht immer“
+
+`screenshots/de/02-fill.jpg` („Puffer füllen mit einem Klick“) bleibt für README
+und Demo im Ordner; der Store erlaubt höchstens fünf Screenshots.
+
+## „Was ist neu?“ (max. 500 Zeichen)
+
+```
+Neu in 1.12.1
+
+• Zuverlässigere Rückkehr an deine Position nach einem Sprung – das Standbild folgt jetzt auch Größen- und Scroll-Änderungen des Players.
+• Übersetzte Textbausteine werden nur noch über eine Positivliste statt als rohes HTML eingefügt.
+• Einstellungen, Seitenverdrahtung und Seek-Erkennung sind gründlicher getestet.
+```

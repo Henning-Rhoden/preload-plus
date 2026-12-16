@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.12.1
+
+- **Aufgeräumtes Store-Paket:** `store/` und `release/` waren doppelt vorhanden und
+  auseinandergelaufen. Jetzt gibt es nur noch `store/` mit Listing, Checkliste,
+  Dashboard-Feldern, Datenschutzseiten, Screenshots und Grafiken. Die veraltete,
+  im Git liegende Release-ZIP wurde entfernt; `npm run build` erzeugt das
+  Installationspaket frisch in `dist/`.
+- **Doku und Daten angeglichen:** Checkliste, Listing, Dashboard-Felder und
+  Store-README nennen einheitlich fünf Upload-Screenshots pro Sprache (plus den
+  sechsten Füll-Screenshot für README/Demo), die gehostete Datenschutz-URL und
+  den aktuellen ZIP-Namen. `store/CHECKLIST.md` behauptet nicht mehr, es gebe
+  kein öffentliches Repository.
+- **Sichere Übersetzungen:** `data-i18n-html` fügt nur noch erlaubte Auszeichnungen
+  (`strong`, `em`, `code`, `br`) über DOM-Knoten ein. Unbekannte Tags bleiben
+  Text; `innerHTML` wird nicht mehr verwendet.
+- **Freeze-Frame robuster:** Das Standbild folgt Größen- und Scroll-Änderungen des
+  Players während des Sprungs und räumt seine Listener danach wieder ab.
+- **Bessere Testbarkeit der Verdrahtung:** Watch-Seiten-Erkennung,
+  Datensparmodus sowie Seek- und Play/Pause-Zuordnung liegen als reine Funktionen
+  in `logic.js` und werden von `content.js` genutzt. Neue Tests prüfen diese
+  Funktionen und die Positivliste der Übersetzungen.
+- **Lesbarere Engine:** `jumpOnce()` ist in kleinere Schritte (`restoreOrigin`,
+  `recordHop`) aufgeteilt; das Verhalten bleibt gleich. Die YouTube-Selektoren in
+  `content.js` stehen zentral an einer Stelle.
+- **NOTICE gekürzt:** Statt des doppelten GPL-Texts nur noch der kurze Hinweis mit
+  Verweis auf `LICENSE.md`.
+- **Werkzeug-Reste entfernt:** Ein nicht versionierter Arbeitsordner des
+  Entwicklungswerkzeugs wurde aus dem Projekt gelöscht.
+- **Release-Prüfung erweitert:** Sie kontrolliert jetzt auch Icon, Promo-Tile,
+  Marquee, alle Store-Vorlagen und dass kein alter `release/`-Ordner mehr existiert.
+
 ## 1.12.0
 
 - **Rücksprung ist wieder garantiert:** Während eines Sprungs löst auch der

@@ -17,7 +17,7 @@ kurze, vorsichtige Sprünge, eine adaptive Sprungweite und ein Freeze-Frame-Over
 – ohne Downloads, ohne externe Server, ohne Telemetrie.
 
 [![tests](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml)
-[![Version 1.12.0](https://img.shields.io/badge/version-1.12.0-blue)](manifest.json)
+[![Version 1.12.1](https://img.shields.io/badge/version-1.12.1-blue)](manifest.json)
 [![license](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE.md)
 [![Manifest V3](https://img.shields.io/badge/manifest-v3-8a2be2)](manifest.json)
 [![Chrome & Brave](https://img.shields.io/badge/browser-Chrome%20%7C%20Brave-f56a4a)](#installation)
@@ -90,7 +90,7 @@ vorhandenen Player nur dazu, mehr von dem zu laden, was ohnehin gestreamt wird.
   verkleinert, wenn ein Sprung eine Lücke hinterlassen würde – und sich nach einem
   Timeout wieder erholt statt für das ganze Video gesperrt zu bleiben
 - **Freeze-Frame-Overlay**, damit der Sprung an das Puffer-Ende nicht als
-  Szenenwechsel sichtbar wird
+  Szenenwechsel sichtbar wird; es folgt dem Player bei Größenänderung und Scrollen
 - **Stummschaltung während des Sprungs**; standardmäßig wird nur bei Pause vorgeladen, optional auch während der Wiedergabe
 - **Echte Nutzereingaben haben Vorrang** – ein Seek oder Play/Pause während
   eines Sprungs wird respektiert; Seeks, die der Player selbst auslöst
@@ -154,8 +154,10 @@ den YouTube-Tab aktualisieren.
 
 ## Chrome Web Store
 
-Das Store-Paket (Listing, Privacy-Policy, Screenshots, Promo-Tile) liegt in
-`store/`. Bis das Listing live ist, die Erweiterung wie oben entpackt laden.
+Das Store-Paket (Listing, Checkliste, Dashboard-Felder, Privacy-Policy,
+Screenshots, Promo-Tile) liegt in `store/`. Das Upload-ZIP erzeugt `npm run build`
+in `dist/`; es wird nicht ins Git gelegt. Bis das Listing live ist, die
+Erweiterung wie oben entpackt laden.
 
 ## Bedienung
 
@@ -360,7 +362,7 @@ icons/               16 / 32 / 48 / 128 px Icons
 tests/               Node-Tests (ohne Abhängigkeiten)
 test/e2e/            Lokale Browsertests (Brave oder Chrome)
 scripts/             Release-Prüfungen und Screenshot-Generator (ohne Abhängigkeiten)
-store/               Store-Listing, Checkliste, Screenshots, Promo-Tile
+store/               Store-Paket: Listing, Checkliste, Dashboard-Felder, Datenschutzseite, Screenshots, Grafiken
 PRIVACY.md           Datenschutzerklärung für den Store
 package.json         Test- und Prüfskripte
 CHANGELOG.md         Versionshinweise
@@ -383,10 +385,11 @@ npm run check:release # Version, Doku, Screenshots und Store-Dateien prüfen
 Die Node-Tests prüfen Einstellungs-Validierung, Preset-Grenzen und -Erkennung,
 Manifest, Locale-Parität, Platzhalter und Map-Schlüssel, HTML-IDs, Dateiverweise,
 das Badge pro Tab, die reinen Puffer-, Sprung- und Timing-Berechnungen in
-`logic.js` sowie die Sprung-Engine in `preload.js` gegen ein nachgebautes Video.
-Dieser Engine-Test deckt auch einen Player-internen Seek während eines Sprungs
-und einen echten Nutzer-Seek ab. Testdateien werden automatisch über
-`tests/*.test.js` gefunden. Die
+`logic.js` (Watch-Seiten-Erkennung, Datensparmodus, Seek- und Play/Pause-Zuordnung),
+die Sprung-Engine in `preload.js` gegen ein nachgebautes Video sowie die
+Positivliste für übersetzte Auszeichnungen in `i18n.js`. Der Engine-Test deckt
+auch einen Player-internen Seek während eines Sprungs und einen echten
+Nutzer-Seek ab. Testdateien werden automatisch über `tests/*.test.js` gefunden. Die
 Browsertests rendern die drei Seiten auf Deutsch und Englisch, prüfen die
 Füllzustände, den Fortschritt am Videoende, Datensparmodus-/Unsichtbar-Hinweise
 und die Preset-Umschaltung; sie brauchen ein lokales Brave oder Chrome (Pfad über

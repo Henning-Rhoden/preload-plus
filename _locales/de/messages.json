@@ -360,7 +360,7 @@
     "message": "Adaptives Timing und selbstkorrigierende Sprungweite"
   },
   "feature3": {
-    "message": "Freeze-Frame gegen sichtbare Sprünge – hält bis zum neuen Bild (max. 700 ms)"
+    "message": "Freeze-Frame gegen sichtbare Sprünge – hält bis zum neuen Bild (max. 700 ms) und folgt Größen- oder Scroll-Änderungen des Players"
   },
   "feature4": {
     "message": "Stummschaltung während des Sprungs; nur bei Pause oder auch während der Wiedergabe vorladen"

@@ -2,12 +2,15 @@
 
 Work through this once, top to bottom.
 
-> **Note:** There is currently no public repository. Host PRIVACY.md yourself
-> (Gist, personal page, etc.) so the Privacy policy URL is reachable.
+> The privacy policy is hosted at
+> <https://rhodenhenning-commits.github.io/preload-plus-privacy/>
+> (repository: <https://github.com/rhodenhenning-commits/preload-plus-privacy>).
+> Check that it is reachable and use that URL in the “Privacy policy” field.
+> Everything for the store lives in `store/`; `release/` no longer exists.
 
 ## 0. Before anything else
 
-- [ ] Host `PRIVACY.md` publicly and copy the reachable URL.
+- [ ] Check the hosted privacy policy URL is reachable.
 - [ ] Paste that URL into the Chrome Web Store “Privacy policy” field.
 - [ ] Contact email is already set: rhodenhenning@gmail.com.
 
@@ -29,27 +32,28 @@ root:
 npm run build
 ```
 
-The script writes `dist/preload-plus-1.12.0-install/` and
-`dist/preload-plus-1.12.0-install.zip`, re-reads the archive and checks every entry and
-its size. It fails instead of producing an incomplete package.
+The script writes `dist/preload-plus-1.12.1-install/` and
+`dist/preload-plus-1.12.1-install.zip`, re-reads the archive and checks every entry and
+its size. It fails instead of producing an incomplete package. The ZIP is a
+build output and is not committed to Git.
 
 Check before uploading:
 
 - [ ] `manifest.json` is at the ZIP root (not inside a folder).
 - [ ] No `store/`, `tests/`, `.git/` or `node_modules/` in the ZIP.
-- [ ] The version in the ZIP matches the listing (`1.12.0`).
+- [ ] The version in the ZIP matches the listing (`1.12.1`).
 - [ ] `npm run check:release` besteht (Version, Doku, Screenshots, Store-Dateien).
 - [ ] Screenshots bei Bedarf mit `xvfb-run -a npm run screenshots` aus der
       aktuellen UI neu erzeugen (alte Bilder werden erst nach Erfolg ersetzt).
 
 ## 3. Upload
 
-- [ ] Dashboard → **New item** oder bei bestehendem Listing **neue Version** → `dist/preload-plus-1.12.0-install.zip` hochladen.
+- [ ] Dashboard → **New item** oder bei bestehendem Listing **neue Version** → `dist/preload-plus-1.12.1-install.zip` hochladen.
 - [ ] Wait for the automatic package validation.
 
 ## 4. Store listing
 
-Copy the texts from `store/listing.md`.
+Copy the texts from `store/listing.md`; field values are in `dashboard-felder.md`.
 
 - [ ] Name: **Preload+**
 - [ ] Short description (≤132 characters)
@@ -57,22 +61,24 @@ Copy the texts from `store/listing.md`.
 - [ ] Category: **Tools**
 - [ ] Language: German, add English as a second language
 - [ ] Graphics:
-  - [ ] Store icon 128×128 (comes from `manifest.json`)
-  - [ ] Screenshots 1280×800 (JPG): `store/screenshots/en/` and `store/screenshots/de/`
-        (01/02 mit aktueller Popup-UI inkl. Tab-Pause-Button und Versionsanzeige
-        1.12.0; 05/06 mit den Videoende-/Browserlimit-Hinweisen; 03/04 mit der
-        Options-UI ohne Versionsanzeige)
+  - [ ] Store icon 128×128: `store/assets/icon128.png`
+  - [ ] Screenshots 1280×800 (JPG): upload five per language from
+        `store/screenshots/en/` and `store/screenshots/de/` in this order:
+        `01-buffer`, `03-pause`, `04-controls`, `05-video-end`,
+        `06-buffer-limit`. `02-fill` stays in the repository for the README
+        and demo, but the store dashboard allows at most five screenshots.
   - [ ] Small promo tile 440×280: `store/assets/promo-440x280.png`
+  - [ ] Marquee 1400×560 (optional): `store/assets/marquee-1400x560.png`
 - [ ] Website / support URL: optional
-- [ ] Privacy policy URL: the publicly hosted PRIVACY.md
+- [ ] Privacy policy URL: <https://rhodenhenning-commits.github.io/preload-plus-privacy/>
 
 ## 5. Privacy practices tab
 
-- [ ] Single purpose: the sentence from `store/listing.md`.
+- [ ] Single purpose: the sentence from `store/privacy-practices.md` / `store/listing.md`.
 - [ ] Data usage: **no data collected** (nothing is transmitted; settings stay in
       `chrome.storage.sync`).
 - [ ] Permission justification: `storage` and the YouTube host permission, as
-      written in `store/listing.md`.
+      written in `store/privacy-practices.md`.
 - [ ] Remote code: **No**.
 - [ ] Confirm the three certification checkboxes truthfully (no data sale, no
       unrelated use, no creditworthiness use).

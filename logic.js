@@ -257,6 +257,72 @@
   }
 
   /**
+   * Prüft, ob die aktuelle Adresse eine Desktop-Watch-Seite ist. Reine
+   * Funktion, damit die Seitenerkennung ohne DOM getestet werden kann.
+   */
+  function isWatchLocation({ hostname, pathname, search } = {}) {
+    if (hostname !== 'www.youtube.com' && hostname !== 'youtube.com') return false;
+    if (pathname !== '/watch') return false;
+    const query = String(search || '').replace(/^\?/, '');
+    return query.split('&').some((part) => part === 'v' || part.startsWith('v='));
+  }
+
+  /**
+   * Datensparmodus oder sehr langsame Verbindung? "slow-2g" und "2g" gelten
+   * als gedrosselt; fehlende Verbindungsdaten bedeuten "nicht aktiv".
+   */
+  function isDataSaverActive({ respectDataSaver, saveData, effectiveType } = {}) {
+    if (!respectDataSaver) return false;
+    if (saveData) return true;
+    return effectiveType === 'slow-2g' || effectiveType === '2g';
+  }
+
+  /**
+   * Ordnet ein Play-/Pause-Ereignis zu: erwartete eigene Aktion oder echte
+   * Nutzereingabe. Nur dafür ist das Zeitfenster gedacht.
+   */
+  function classifyPlayPause({ expectedPlayPause, paused, now } = {}) {
+    if (
+      expectedPlayPause &&
+      expectedPlayPause.paused === Boolean(paused) &&
+      now <= expectedPlayPause.until
+    ) {
+      return 'expected';
+    }
+    return 'user';
+  }
+
+  /**
+   * Ordnet ein Seek-Ereignis zu: 'expected' (eigener Sprung), 'internal'
+   * (Player-interner Seek während eines Sprungs) oder 'user'. Nur ein
+   * bestätigter Nutzer-Seek oder ein Rückspulen vor die Ausgangsposition zählt
+   * als Nutzeraktion.
+   */
+  function classifySeek({
+    expectedSeek,
+    currentTime,
+    now,
+    jumpInProgress,
+    userInput,
+    origin
+  } = {}) {
+    if (
+      expectedSeek &&
+      isExpectedSeek({
+        expectedTime: expectedSeek.time,
+        expectedUntil: expectedSeek.until,
+        currentTime,
+        now
+      })
+    ) {
+      return 'expected';
+    }
+    const rewound = Number.isFinite(origin) && currentTime < origin - 1;
+    if (jumpInProgress && !userInput && !rewound) return 'internal';
+    return 'user';
+  }
+
+  /**
    * Eine Warnung ist nur sinnvoll, solange die Wiedergabe tatsächlich läuft.
    * Pausiert der Nutzer, ist ein kleiner Puffer gewollt; während eines eigenen
    * Sprungs wären knapper Puffer und Stocken falsche Alarme.
@@ -331,6 +397,10 @@
     jumpResult,
     isExpectedSeek,
     shouldSendBadge,
+    isWatchLocation,
+    isDataSaverActive,
+    classifyPlayPause,
+    classifySeek,
     bufferWarning
   });
 })();

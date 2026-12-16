@@ -213,6 +213,22 @@
         host.appendChild(canvas);
         state.freezeCanvas = canvas;
 
+        // Das Standbild folgt Größen- und Layoutänderungen, damit es während
+        // des kurzen Sprungs nicht neben dem Video steht.
+        const updatePosition = () => {
+          if (!canvas.isConnected) return;
+          const next = v.getBoundingClientRect();
+          canvas.style.left = `${next.left}px`;
+          canvas.style.top = `${next.top}px`;
+          canvas.style.width = `${next.width}px`;
+          canvas.style.height = `${next.height}px`;
+        };
+        state.freezeUpdate = updatePosition;
+        if (typeof window !== 'undefined') {
+          window.addEventListener('resize', updatePosition);
+          window.addEventListener('scroll', updatePosition, true);
+        }
+
         // Ein hängender Timeout darf das Bild nicht minutenlang einfrieren,
         // muss aber den regulären Puffer-Timeout überdauern.
         state.freezeTimer = setTimeout(
@@ -227,6 +243,13 @@
     function removeFreezeFrame() {
       clearTimeout(state.freezeTimer);
       state.freezeTimer = null;
+      if (state.freezeUpdate) {
+        if (typeof window !== 'undefined') {
+          window.removeEventListener('resize', state.freezeUpdate);
+          window.removeEventListener('scroll', state.freezeUpdate, true);
+        }
+        state.freezeUpdate = null;
+      }
       if (state.freezeCanvas) {
         state.freezeCanvas.remove();
         state.freezeCanvas = null;
@@ -234,6 +257,92 @@
     }
 
     /* ---------------------------------------------------------------- Sprung */
+
+    /**
+     * Springt an die Ausgangsposition zurück, sofern der Nutzer nicht selbst
+     * eine andere Position gewählt hat. Gibt true zurück, wenn zurückgesprungen
+     * wurde.
+     */
+    async function restoreOrigin(v, { origin, target, jumpStartedAt }) {
+      // Ein Player-interner Seek (Qualitätswechsel, Stream-Neustart) löst
+      // kein echtes Nutzer-Eingabeereignis aus. Nur eine bestätigte Eingabe
+      // an einer anderen Position darf den Rücksprung verhindern.
+      const restore =
+        v.isConnected &&
+        shouldRestoreAfterHop({
+          currentTime: v.currentTime,
+          origin,
+          target,
+          userInputAt: state.lastUserInputAt,
+          hopStartedAt: jumpStartedAt
+        });
+      if (!restore) return false;
+
+      state.expectedSeek = { time: origin, until: Date.now() + 1500 };
+      v.currentTime = origin;
+      await waitForPosition(v, origin, 500);
+      // Der Player kann einen Seek verwerfen (z. B. während eines
+      // Segmentwechsels). Ein zweiter Versuch verhindert, dass das Video
+      // am fernen Pufferpunkt stehen bleibt.
+      if (v.isConnected && Math.abs(v.currentTime - origin) > 0.35) {
+        v.currentTime = origin;
+        await waitForPosition(v, origin, 500);
+      }
+      // Erst das eingefrorene Bild entfernen, wenn die Rückspulung steht
+      // und das neue Bild an der Ausgangsposition tatsächlich angezeigt wird.
+      await waitForFrameAt(v, origin, FIRST_FRAME_TIMEOUT_MS);
+      return true;
+    }
+
+    /**
+     * Verbucht das Ergebnis eines Sprungs: Zugewinn, Zähler, Sprungweite und
+     * Diagnose. Erwartet, dass die Position bereits wiederhergestellt ist.
+     */
+    function recordHop({
+      v,
+      origin,
+      aheadBefore,
+      buffered,
+      abortedByPlay,
+      endClamped,
+      restore,
+      jumpStartedAt
+    }) {
+      const atOrigin = v.isConnected && Math.abs(v.currentTime - origin) <= 1;
+      const userMovedAway = v.isConnected && !restore;
+      const aheadAfter = atOrigin ? bufferedAhead(v) : aheadBefore;
+      state.lastGain = buffered && !userMovedAway && atOrigin ? aheadAfter - aheadBefore : 0;
+
+      const base = state.effectiveHop === null ? state.settings.stepSeconds : state.effectiveHop;
+      state.lastJumpResult = jumpResult({ buffered, abortedByPlay });
+      state.noGainStreak = nextNoGainStreak({
+        buffered,
+        aborted: abortedByPlay || userMovedAway,
+        streak: state.noGainStreak
+      });
+      state.bufferLimit = state.noGainStreak >= BUFFER_LIMIT_STREAK;
+
+      const adjustment = hopAdjustment({
+        buffered,
+        gained: state.lastGain,
+        endClamped,
+        abortedByPlay,
+        userMovedAway
+      });
+      if (adjustment === 'grow') {
+        if (Date.now() >= state.hopLockedUntil) {
+          state.effectiveHop = Math.min(state.settings.stepSeconds, base + HOP_GROWTH_STEP);
+          state.hopLockedUntil = 0;
+        }
+      } else if (adjustment === 'shrink') {
+        // Kein Zugewinn oder Timeout → halbieren, aber nach einer Weile erholen.
+        state.effectiveHop = Math.max(1, Math.round((base / 2) * 10) / 10);
+        state.hopLockedUntil = Date.now() + HOP_RECOVERY_MS;
+      }
+
+      state.lastJumpAt = Date.now();
+      state.lastJumpMs = Date.now() - jumpStartedAt;
+    }
 
     /**
      * Ein einzelner Sprung: knapp über das Ende des geladenen Bereichs springen,
@@ -289,33 +398,7 @@
         abortedByPlay = wasPaused && !buffered && !v.paused;
         if (buffered && wasPaused) await sleep(200);
       } finally {
-        // Ein Player-interner Seek (Qualitätswechsel, Stream-Neustart) löst
-        // kein echtes Nutzer-Eingabeereignis aus. Nur eine bestätigte Eingabe
-        // an einer anderen Position darf den Rücksprung verhindern.
-        const restore =
-          v.isConnected &&
-          shouldRestoreAfterHop({
-            currentTime: v.currentTime,
-            origin,
-            target,
-            userInputAt: state.lastUserInputAt,
-            hopStartedAt: jumpStartedAt
-          });
-        if (restore) {
-          state.expectedSeek = { time: origin, until: Date.now() + 1500 };
-          v.currentTime = origin;
-          await waitForPosition(v, origin, 500);
-          // Der Player kann einen Seek verwerfen (z. B. während eines
-          // Segmentwechsels). Ein zweiter Versuch verhindert, dass das Video
-          // am fernen Pufferpunkt stehen bleibt.
-          if (v.isConnected && Math.abs(v.currentTime - origin) > 0.35) {
-            v.currentTime = origin;
-            await waitForPosition(v, origin, 500);
-          }
-          // Erst das eingefrorene Bild entfernen, wenn die Rückspulung steht
-          // und das neue Bild an der Ausgangsposition tatsächlich angezeigt wird.
-          await waitForFrameAt(v, origin, FIRST_FRAME_TIMEOUT_MS);
-        }
+        const restore = await restoreOrigin(v, { origin, target, jumpStartedAt });
         // Ein Nutzer-Play während des Sprungs darf nicht wieder pausiert werden.
         const userActed = state.lastUserActionAt > jumpStartedAt;
         if (wasPaused && restore && !userActed && !v.paused) {
@@ -329,42 +412,16 @@
         }
         removeFreezeFrame();
 
-        const atOrigin = v.isConnected && Math.abs(v.currentTime - origin) <= 1;
-        const userMovedAway = v.isConnected && !restore;
-        const aheadAfter = atOrigin ? bufferedAhead(v) : aheadBefore;
-        state.lastGain = buffered && !userMovedAway && atOrigin ? aheadAfter - aheadBefore : 0;
-
-        const base = state.effectiveHop === null ? state.settings.stepSeconds : state.effectiveHop;
-        const cappedByPlayback = abortedByPlay;
-
-        state.lastJumpResult = jumpResult({ buffered, abortedByPlay: cappedByPlayback });
-        state.noGainStreak = nextNoGainStreak({
+        recordHop({
+          v,
+          origin,
+          aheadBefore,
           buffered,
-          aborted: cappedByPlayback || userMovedAway,
-          streak: state.noGainStreak
-        });
-        state.bufferLimit = state.noGainStreak >= BUFFER_LIMIT_STREAK;
-
-        const adjustment = hopAdjustment({
-          buffered,
-          gained: state.lastGain,
+          abortedByPlay,
           endClamped,
-          abortedByPlay: cappedByPlayback,
-          userMovedAway
+          restore,
+          jumpStartedAt
         });
-        if (adjustment === 'grow') {
-          if (Date.now() >= state.hopLockedUntil) {
-            state.effectiveHop = Math.min(state.settings.stepSeconds, base + HOP_GROWTH_STEP);
-            state.hopLockedUntil = 0;
-          }
-        } else if (adjustment === 'shrink') {
-          // Kein Zugewinn oder Timeout → halbieren, aber nach einer Weile erholen.
-          state.effectiveHop = Math.max(1, Math.round((base / 2) * 10) / 10);
-          state.hopLockedUntil = Date.now() + HOP_RECOVERY_MS;
-        }
-
-        state.lastJumpAt = Date.now();
-        state.lastJumpMs = Date.now() - jumpStartedAt;
         state.jumpInProgress = false;
         state.jumpOrigin = null;
         reportBadge();

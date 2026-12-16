@@ -337,3 +337,66 @@ test('hopAdjustment halbiert nur echte Fehlschläge', () => {
   // Kein Zuwachs, aber am Ende begrenzt: nicht halbieren.
   assert.equal(L.hopAdjustment({ buffered: true, gained: 0, endClamped: true }), 'keep');
 });
+
+test('isWatchLocation erkennt nur Desktop-Watch-Seiten mit Video-ID', () => {
+  assert.equal(L.isWatchLocation({ hostname: 'www.youtube.com', pathname: '/watch', search: '?v=abc' }), true);
+  assert.equal(L.isWatchLocation({ hostname: 'youtube.com', pathname: '/watch', search: '?v=abc' }), true);
+  assert.equal(L.isWatchLocation({ hostname: 'm.youtube.com', pathname: '/watch', search: '?v=abc' }), false);
+  assert.equal(L.isWatchLocation({ hostname: 'www.youtube.com', pathname: '/watch', search: '' }), false);
+  assert.equal(L.isWatchLocation({ hostname: 'www.youtube.com', pathname: '/shorts/abc', search: '?v=abc' }), false);
+  assert.equal(L.isWatchLocation({ hostname: 'www.youtube.com', pathname: '/watch?v=abc', search: '' }), false);
+  assert.equal(L.isWatchLocation(), false);
+});
+
+test('isDataSaverActive beachtet Schalter, saveData und langsame Verbindung', () => {
+  assert.equal(L.isDataSaverActive({ respectDataSaver: false, saveData: true }), false);
+  assert.equal(L.isDataSaverActive({ respectDataSaver: true, saveData: true }), true);
+  assert.equal(L.isDataSaverActive({ respectDataSaver: true, effectiveType: '2g' }), true);
+  assert.equal(L.isDataSaverActive({ respectDataSaver: true, effectiveType: 'slow-2g' }), true);
+  assert.equal(L.isDataSaverActive({ respectDataSaver: true, effectiveType: '3g' }), false);
+  assert.equal(L.isDataSaverActive({ respectDataSaver: true }), false);
+  assert.equal(L.isDataSaverActive(), false);
+});
+
+test('classifyPlayPause unterscheidet eigene Aktion von Nutzereingabe', () => {
+  const expected = { paused: true, until: 2000 };
+  assert.equal(L.classifyPlayPause({ expectedPlayPause: expected, paused: true, now: 1500 }), 'expected');
+  assert.equal(L.classifyPlayPause({ expectedPlayPause: expected, paused: false, now: 1500 }), 'user');
+  assert.equal(L.classifyPlayPause({ expectedPlayPause: expected, paused: true, now: 2001 }), 'user');
+  assert.equal(L.classifyPlayPause({ expectedPlayPause: null, paused: true, now: 1500 }), 'user');
+});
+
+test('classifySeek trennt erwartete, interne und echte Nutzer-Seek aus', () => {
+  const expectedSeek = { time: 120, until: 2000 };
+  const base = {
+    expectedSeek,
+    currentTime: 120.2,
+    now: 1500,
+    jumpInProgress: true,
+    userInput: false,
+    origin: 20
+  };
+  // Eigener Sprung.
+  assert.equal(L.classifySeek(base), 'expected');
+  // Zeitfenster abgelaufen, aber während des Sprungs ohne Eingabe und nicht
+  // vor die Ausgangsposition: Player-intern, keine Nutzeraktion.
+  assert.equal(
+    L.classifySeek({ ...base, expectedSeek: null, currentTime: 58, now: 2500 }),
+    'internal'
+  );
+  // Bestätigte Nutzereingabe an anderer Position.
+  assert.equal(
+    L.classifySeek({ ...base, expectedSeek: null, currentTime: 58, userInput: true }),
+    'user'
+  );
+  // Rückspulen vor die Ausgangsposition zählt auch ohne Eingabe.
+  assert.equal(
+    L.classifySeek({ ...base, expectedSeek: null, currentTime: 10, origin: 20 }),
+    'user'
+  );
+  // Außerhalb eines Sprungs ist jeder fremde Seek eine Nutzeraktion.
+  assert.equal(
+    L.classifySeek({ ...base, expectedSeek: null, currentTime: 58, jumpInProgress: false }),
+    'user'
+  );
+});

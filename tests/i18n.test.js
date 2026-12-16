@@ -18,10 +18,13 @@ const locale = {
     placeholders: { a: { content: '$1' }, b: { content: '$2' } }
   },
   plain: { message: 'Ohne Platzhalter' },
-  literal: { message: 'Preis: 5$$' }
+  literal: { message: 'Preis: 5$$' },
+  markup: {
+    message: 'A <strong>B</strong> <em>C</em> <code>D</code> <script>x</script> <br> E'
+  }
 };
 
-function loadI18n({ language = 'de', fetchImpl } = {}) {
+function loadI18n({ language = 'de', fetchImpl, documentImpl } = {}) {
   const listeners = [];
   const chrome = {
     i18n: {
@@ -34,7 +37,7 @@ function loadI18n({ language = 'de', fetchImpl } = {}) {
       onChanged: { addListener: (listener) => listeners.push(listener) }
     }
   };
-  const document = {
+  const document = documentImpl || {
     documentElement: { lang: '' },
     querySelectorAll: () => []
   };
@@ -116,4 +119,54 @@ test('ein fehlgeschlagener Locale-Fetch behält die bisherigen Texte', async () 
   await sandbox.I18N.setLanguage('en');
   assert.equal(sandbox.I18N.locale, 'en');
   assert.equal(sandbox.I18N.t('greeting', 'Buffy'), 'Hallo Buffy!');
+});
+
+test('data-i18n-html fügt nur erlaubte Auszeichnungen als HTML ein', async () => {
+  const htmlElement = {
+    dataset: { i18nHtml: 'markup' },
+    children: [],
+    setAttribute() {},
+    textContent: '',
+    replaceChildren(...nodes) {
+      this.children = nodes;
+    }
+  };
+  const makeNode = (tagName) => ({
+    tagName: tagName.toUpperCase(),
+    children: [],
+    appendChild(child) {
+      this.children.push(child);
+      return child;
+    }
+  });
+  const documentImpl = {
+    documentElement: { lang: '' },
+    createElement: (tag) => makeNode(tag),
+    createTextNode: (text) => ({ text }),
+    createDocumentFragment: () => makeNode('#fragment'),
+    querySelectorAll: (selector) => (selector === '[data-i18n-html]' ? [htmlElement] : [])
+  };
+  const sandbox = loadI18n({ documentImpl });
+  await sandbox.I18N.ready;
+
+  const fragment = htmlElement.children[0];
+  const flat = [];
+  const walk = (nodes) => {
+    for (const node of nodes) {
+      if (node.text !== undefined) flat.push(['text', node.text]);
+      else {
+        flat.push(['tag', node.tagName]);
+        walk(node.children);
+      }
+    }
+  };
+  walk(fragment.children);
+
+  const tags = flat.filter(([kind]) => kind === 'tag').map(([, name]) => name);
+  assert.deepEqual(tags, ['STRONG', 'EM', 'CODE', 'BR']);
+  assert.equal(tags.includes('SCRIPT'), false, 'unbekannte Tags bleiben Text');
+  const text = flat.filter(([kind]) => kind === 'text').map(([, value]) => value).join('');
+  assert.match(text, /<script>x<\/script>/);
+  assert.match(text, /^A /);
+  assert.match(text, / E$/);
 });

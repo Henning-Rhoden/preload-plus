@@ -1,4 +1,4 @@
-# Dashboard-Felder – Preload+ 1.12.0
+# Dashboard-Felder – Preload+ 1.12.1
 
 Werte zum direkten Übernehmen in das Chrome Web Store Developer Dashboard.
 
@@ -7,7 +7,7 @@ Werte zum direkten Übernehmen in das Chrome Web Store Developer Dashboard.
 | Feld | Wert |
 | --- | --- |
 | Name | `Preload+` |
-| Version | `1.12.0` |
+| Version | `1.12.1` |
 | Kategorie | `Tools` |
 | Primärsprache | `Deutsch` |
 | Zweite Sprache | `Englisch` |
@@ -30,15 +30,16 @@ Werte zum direkten Übernehmen in das Chrome Web Store Developer Dashboard.
 
 | Feld | Datei | Maße |
 | --- | --- | --- |
-| Store-Icon | `graphics/icon128.png` | 128×128 |
-| Screenshot 1–5 (Deutsch) | `graphics/screenshots/de/` | 1280×800 |
-| Screenshot 1–5 (Englisch) | `graphics/screenshots/en/` | 1280×800 |
-| Small Promo Tile | `graphics/promo-440x280.png` | 440×280 |
-| Marquee | `graphics/marquee-1400x560.png` | 1400×560 |
+| Store-Icon | `assets/icon128.png` | 128×128 |
+| Screenshot 1–5 (Deutsch) | `screenshots/de/` | 1280×800 |
+| Screenshot 1–5 (Englisch) | `screenshots/en/` | 1280×800 |
+| Small Promo Tile | `assets/promo-440x280.png` | 440×280 |
+| Marquee | `assets/marquee-1400x560.png` | 1400×560 |
 
 Screenshot-Reihenfolge: `01-buffer`, `03-pause`, `04-controls`, `05-video-end`,
-`06-buffer-limit`. Der frühere Füll-Screenshot (`02-fill`) entfällt, weil der
-Store höchstens fünf Bilder pro Sprache erlaubt.
+`06-buffer-limit`. Der Füll-Screenshot (`02-fill`) bleibt für README und Demo im
+Ordner, wird aber nicht hochgeladen, weil der Store höchstens fünf Bilder pro
+Sprache erlaubt.
 
 ## Weitere Angaben
 

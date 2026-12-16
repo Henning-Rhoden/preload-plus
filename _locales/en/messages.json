@@ -360,7 +360,7 @@
     "message": "Adaptive timing and self-correcting hop size"
   },
   "feature3": {
-    "message": "Freeze frame against visible jumps – held until the new frame arrives (max. 700 ms)"
+    "message": "Freeze frame against visible jumps – held until the new frame arrives (max. 700 ms) and follows player resize or scroll changes"
   },
   "feature4": {
     "message": "Mute during the hop; preload only while paused or also during playback"

@@ -69,6 +69,64 @@
     }
   }
 
+  // Nur diese Auszeichnungen dürfen aus Sprachdateien als HTML erscheinen.
+  // Alles andere wird als Text eingefügt – ein inneres <script> bleibt Text.
+  const ALLOWED_TAGS = new Set(['strong', 'em', 'code', 'br']);
+
+  /** Zerlegt einen Text mit einfachen Auszeichnungen in sichere Bausteine. */
+  function parseSafeMarkup(message) {
+    const tokens = [];
+    const pattern = /<\/?\s*([a-zA-Z0-9]+)\s*\/?>/g;
+    let lastIndex = 0;
+    let match;
+    while ((match = pattern.exec(message))) {
+      const tag = match[1].toLowerCase();
+      if (!ALLOWED_TAGS.has(tag)) continue;
+      const closing = match[0].startsWith('</');
+      const selfClosing = match[0].endsWith('/>') || tag === 'br';
+      if (closing && tag === 'br') continue;
+      if (match.index > lastIndex) {
+        tokens.push({ type: 'text', value: message.slice(lastIndex, match.index) });
+      }
+      tokens.push({
+        type: closing ? 'close' : selfClosing ? 'void' : 'open',
+        tag
+      });
+      lastIndex = match.index + match[0].length;
+    }
+    if (lastIndex < message.length) {
+      tokens.push({ type: 'text', value: message.slice(lastIndex) });
+    }
+    return tokens;
+  }
+
+  /** Baut die erlaubten Knoten mit DOM-Methoden statt mit innerHTML. */
+  function renderSafeMarkup(message) {
+    const root = document.createDocumentFragment();
+    const stack = [root];
+    for (const token of parseSafeMarkup(message)) {
+      const parent = stack[stack.length - 1];
+      if (token.type === 'text') {
+        parent.appendChild(document.createTextNode(token.value));
+      } else if (token.type === 'open') {
+        const element = document.createElement(token.tag);
+        parent.appendChild(element);
+        stack.push(element);
+      } else if (token.type === 'void') {
+        parent.appendChild(document.createElement(token.tag));
+      } else {
+        // Passendes offenes Element suchen; nicht passende Schluss-Tags ignorieren.
+        for (let i = stack.length - 1; i > 0; i -= 1) {
+          if (stack[i].tagName === token.tag.toUpperCase()) {
+            stack.length = i;
+            break;
+          }
+        }
+      }
+    }
+    return root;
+  }
+
   function apply() {
     document.documentElement.lang = locale;
 
@@ -79,7 +137,13 @@
 
     for (const element of document.querySelectorAll('[data-i18n-html]')) {
       const message = t(element.dataset.i18nHtml);
-      if (message) element.innerHTML = message;
+      if (!message) continue;
+      // Ohne DOM-Unterstützung (z. B. Testkontext) bleibt der Text schlicht.
+      if (typeof document.createDocumentFragment === 'function') {
+        element.replaceChildren(renderSafeMarkup(message));
+      } else {
+        element.textContent = message;
+      }
     }
 
     for (const element of document.querySelectorAll('[data-i18n-aria-label]')) {
