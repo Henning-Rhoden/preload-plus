@@ -44,6 +44,9 @@
   // Laufzeit übrig ist. Sonst versucht der Ticker jede Sekunde einen Sprung,
   // der sofort als "skipped" zurückkommt.
   const END_TOLERANCE_SECONDS = 1.5;
+  // Ab diesem Verlust des Puffers an der Abspielposition gilt der Puffer als
+  // vom Browser verdrängt (Speichergrenze).
+  const EVICTION_TOLERANCE_SECONDS = 1;
 
   const roundTenth = (value) => Math.round(value * 10) / 10;
 
@@ -86,6 +89,23 @@
   function nextNoGainStreak({ buffered = false, aborted = false, streak = 0 }) {
     if (buffered || aborted) return 0;
     return Math.max(0, Number(streak) || 0) + 1;
+  }
+
+  /**
+   * Der Browser hat den Puffer an der Abspielposition verdrängt? Ein Sprung
+   * kann trotzdem als "gebuffert" enden, wenn das Ziel geladen wurde, während
+   * der alte Bereich um die Abspielposition herum verschwindet. Das ist ein
+   * klares Zeichen für die Speichergrenze und darf nicht als Erfolg zählen.
+   */
+  function bufferEvicted({
+    buffered = false,
+    atOrigin = false,
+    aheadBefore = 0,
+    aheadAfter = 0,
+    tolerance = EVICTION_TOLERANCE_SECONDS
+  } = {}) {
+    if (!buffered || !atOrigin) return false;
+    return Math.max(0, Number(aheadBefore) || 0) - Math.max(0, Number(aheadAfter) || 0) > tolerance;
   }
 
   /** Puffer voraus an einer beliebigen Position (nicht nur currentTime). */
@@ -380,7 +400,9 @@
     BUFFER_LIMIT_STREAK,
     TARGET_TOLERANCE_SECONDS,
     END_TOLERANCE_SECONDS,
+    EVICTION_TOLERANCE_SECONDS,
     effectiveTargetSeconds,
+    bufferEvicted,
     isTargetReached,
     shouldRestoreAfterHop,
     hopAdjustment,

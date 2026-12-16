@@ -54,6 +54,8 @@ function makeState(overrides = {}) {
     stallTimer: null,
     noGainStreak: 0,
     bufferLimit: false,
+    evictionSeen: false,
+    evictionAttempts: 0,
     jumpOrigin: null,
     ...rest
   };
@@ -253,4 +255,74 @@ test('ein Rückspulen vor die Ausgangsposition bleibt ohne Eingabe erhalten', as
   await engine.jumpOnce();
 
   assert.equal(video.currentTime, 10, 'Rückspulen wird respektiert');
+});
+
+
+test('eine Puffer-Verdrängung wird repariert und beendet das Vorladen sauber', async () => {
+  const ranges = [[0, 60]];
+  let evicted = false;
+  let targetSeeks = 0;
+  const video = makeVideo({
+    duration: 3600,
+    start: 7,
+    ranges,
+    onSeek: (_v, value) => {
+      if (value > 30 && !evicted) {
+        // Sprung ans ferne Ziel verdrängt den Puffer an der Abspielposition.
+        evicted = true;
+        targetSeeks += 1;
+        ranges.length = 0;
+        ranges.push([4, 6.4], [13.2, value + 30]);
+      } else if (value > 7.5 && value < 30) {
+        // Reparatur-Sprung schließt die Lücke an der Abspielposition wieder.
+        targetSeeks += 1;
+        ranges.length = 0;
+        ranges.push([4.2, 60.5]);
+      }
+    }
+  });
+  const state = makeState();
+  const engine = makeEngine(state, video);
+
+  const first = await engine.jumpOnce();
+  assert.equal(first, 'ok');
+  assert.equal(state.evictionSeen, true, 'Verdrängung erkannt');
+  assert.equal(state.bufferLimit, false, 'noch nicht endgültig gestoppt');
+  assert.equal(targetSeeks, 1);
+  // An der Abspielposition fehlen jetzt Daten (readyState 1); die Reparatur
+  // muss trotzdem erlaubt sein.
+  video.readyState = 1;
+  assert.equal(engine.blockReason(), null);
+
+  const repaired = await engine.jumpOnce();
+  assert.equal(repaired, 'ok');
+  assert.equal(video.currentTime, 7, 'bleibt an der Abspielposition');
+  assert.ok(video.buffered.end(0) - video.currentTime >= 50, 'Puffer an der Abspielposition steht wieder');
+  assert.equal(state.bufferLimit, true, 'Vorladen endet an der Speichergrenze');
+  assert.equal(state.evictionSeen, false);
+  assert.equal(targetSeeks, 2);
+
+  assert.equal(engine.blockReason(), 'buffer-limit');
+  engine.tick();
+  assert.equal(targetSeeks, 2, 'kein weiterer Sprung nach der Grenze');
+  assert.equal(state.lastReason, 'buffer-limit');
+  assert.equal(engine.status().bufferLimit, true);
+});
+
+test('an der Speichergrenze wird kein weiterer Sprung gestartet', async () => {
+  let seeks = 0;
+  const video = makeVideo({
+    duration: 3600,
+    start: 20,
+    ranges: [[0, 60]],
+    onSeek: () => {
+      seeks += 1;
+    }
+  });
+  const state = makeState({ bufferLimit: true });
+  const engine = makeEngine(state, video);
+
+  assert.equal(await engine.jumpOnce(), 'skipped');
+  assert.equal(seeks, 0);
+  assert.equal(engine.blockReason(), 'buffer-limit');
 });

@@ -1,8 +1,9 @@
-# Preload+ 1.12.1 – Chrome Web Store package
+# Preload+ 1.12.2 – Chrome Web Store package
 
 Everything needed for the store listing and the upload lives in this folder.
 The upload ZIP is built by `npm run build` into `dist/` and is not committed;
-the old duplicate `release/` folder was removed.
+the old duplicate `release/` folder was removed. The Microsoft Edge Add-ons
+package lives in `store/edge/`.
 
 ## Contents
 
@@ -29,7 +30,7 @@ the old duplicate `release/` folder was removed.
 2. **Prepare the account.** Developer account, 5 USD fee, verify the email,
    complete the EU trader declaration (`dashboard-felder.md`).
 3. **Build the ZIP.** Run `npm run build`; upload
-   `dist/preload-plus-1.12.1-install.zip` in the dashboard (“New item” or “New
+   `dist/preload-plus-1.12.2-install.zip` in the dashboard (“New item” or “New
    version”). Wait for the automatic validation.
 4. **Fill in the listing.** Texts from `listing.md`, screenshots in the order
    `01-buffer`, `03-pause`, `04-controls`, `05-video-end`, `06-buffer-limit`
@@ -41,8 +42,8 @@ the old duplicate `release/` folder was removed.
 ## Check before uploading
 
 - Rebuild the ZIP after any code change: `npm run build`. It is not stored in
-  Git; only `dist/preload-plus-1.12.1-install.zip` is uploaded.
-- Screenshots show 1.12.1; the options page is captured without the version
+  Git; only `dist/preload-plus-1.12.2-install.zip` is uploaded.
+- Screenshots show 1.12.2; the options page is captured without the version
   pill.
 - The privacy URL is really reachable (not only entered).
 - The contact address `rhodenhenning@gmail.com` is verified in the account.

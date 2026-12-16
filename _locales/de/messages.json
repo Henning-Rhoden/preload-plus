@@ -1,6 +1,6 @@
 {
   "extDescription": {
-    "message": "Lädt YouTube-Videos über den Standard-Puffer hinaus – für Brave und Chrome."
+    "message": "Lädt YouTube-Videos über den Standard-Puffer hinaus – für Chrome, Brave und Edge."
   },
   "commandToggle": {
     "message": "Erweiterung ein- oder ausschalten"
@@ -78,7 +78,7 @@
     "message": "Videoende – der Puffer reicht bis zum Schluss."
   },
   "hintBufferLimit": {
-    "message": "Der Browser nimmt vermutlich keinen weiteren Puffer an (Speicherlimit, oft ca. 150 MB)."
+    "message": "Der Browser nimmt vermutlich keinen weiteren Puffer an (Speicherlimit, oft ca. 150 MB). Automatisches Vorladen ist gestoppt – Play oder ein Seek setzt es zurück."
   },
   "hintTabPaused": {
     "message": "Automatisches Vorladen ist für diesen Tab pausiert. Manuelles Füllen bleibt möglich."
@@ -133,6 +133,9 @@
   },
   "reasonPausedOnly": {
     "message": "Wiedergabe läuft (nur bei Pause)"
+  },
+  "reasonBufferLimit": {
+    "message": "Browser-Puffergrenze erreicht"
   },
   "reasonTabPaused": {
     "message": "für diesen Tab pausiert"
@@ -276,7 +279,7 @@
     "message": "Warum mehr als etwa fünf Minuten nicht dauerhaft funktioniert."
   },
   "limitNote": {
-    "message": "Chromium begrenzt den MediaSource-Puffer hart auf <strong>150 MB Video</strong> und <strong>12 MB Audio</strong> (bei 1080p ungefähr 5 Minuten). Die Erweiterung kann diese Grenze nicht überschreiten. Für mehr Puffer startest du Brave oder Chrome mit angehobenen Grenzen:"
+    "message": "Chromium begrenzt den MediaSource-Puffer hart auf <strong>150 MB Video</strong> und <strong>12 MB Audio</strong> (bei 1080p ungefähr 5 Minuten). Die Erweiterung kann diese Grenze nicht überschreiten. Für mehr Puffer startest du Chrome, Brave oder Edge mit angehobenen Grenzen:"
   },
   "copyFlags": {
     "message": "Flags kopieren"
@@ -291,16 +294,16 @@
     "message": "Was die Erweiterung bewusst nicht tut."
   },
   "knowForeground": {
-    "message": "<strong>Nur im Vordergrund (Standard):</strong> Brave und Chrome drosseln Timer in Hintergrund-Tabs. Das Vorladen pausiert, sobald der YouTube-Tab nicht sichtbar ist – außer du aktivierst „Auch vorladen, wenn das Video nicht sichtbar ist“."
+    "message": "<strong>Nur im Vordergrund (Standard):</strong> Chrome, Brave und Edge drosseln Timer in Hintergrund-Tabs. Das Vorladen pausiert, sobald der YouTube-Tab nicht sichtbar ist – außer du aktivierst „Auch vorladen, wenn das Video nicht sichtbar ist“."
   },
   "knowShortcuts": {
-    "message": "<strong>Tastenkürzel:</strong> <code>Alt+Shift+S</code> schaltet die Erweiterung um, <code>Alt+Shift+F</code> füllt den Puffer. Änderbar unter <code>brave://extensions/shortcuts</code> bzw. <code>chrome://extensions/shortcuts</code>."
+    "message": "<strong>Tastenkürzel:</strong> <code>Alt+Shift+S</code> schaltet die Erweiterung um, <code>Alt+Shift+F</code> füllt den Puffer. Änderbar unter <code>chrome://extensions/shortcuts</code>, <code>brave://extensions/shortcuts</code> oder <code>edge://extensions/shortcuts</code>."
   },
   "knowOffline": {
     "message": "<strong>Kein Offline-Speicher:</strong> Es wird nichts dauerhaft gespeichert; nach einem Neuladen des Tabs ist der Puffer weg."
   },
   "knowTelemetry": {
-    "message": "<strong>Keine Telemetrie:</strong> Keine externen Server, keine Analyse – nur die Speicherung der Einstellungen über die Browser-Synchronisierung von Brave oder Chrome."
+    "message": "<strong>Keine Telemetrie:</strong> Keine externen Server, keine Analyse – nur die Speicherung der Einstellungen über die Browser-Synchronisierung von Chrome, Brave oder Edge."
   },
   "saveOk": {
     "message": "Gespeichert. Gilt sofort für offene YouTube-Tabs."
@@ -333,7 +336,7 @@
     "message": "Autor & Entwickler"
   },
   "authorNote": {
-    "message": "Entwickelt als unabhängiges Ein-Mann-Projekt für Brave und Chrome – ohne Tracking, ohne externe Dienste und ohne Abhängigkeiten von Drittanbietern."
+    "message": "Entwickelt als unabhängiges Ein-Mann-Projekt für Chrome, Brave und Edge – ohne Tracking, ohne externe Dienste und ohne Abhängigkeiten von Drittanbietern."
   },
   "licenseHeading": {
     "message": "Lizenz"
@@ -396,7 +399,7 @@
     "message": "Kontakt"
   },
   "disclaimer": {
-    "message": "Unabhängiges Projekt – nicht mit YouTube oder Google verbunden."
+    "message": "Unabhängiges Projekt – nicht mit YouTube, Google oder Microsoft verbunden."
   },
   "privacyHeading": {
     "message": "Datenschutz"
@@ -405,7 +408,7 @@
     "message": "Kurz und vollständig."
   },
   "privacyNote": {
-    "message": "Die Erweiterung verarbeitet ausschließlich lokal, was für das Vorladen nötig ist. Einstellungen werden über die Browser-Synchronisierung von Brave oder Chrome gespeichert, die Pause pro Tab nur im Sitzungsspeicher. Es werden keine Daten an den Entwickler oder an Dritte gesendet; es gibt keine Analyse und keine Werbung."
+    "message": "Die Erweiterung verarbeitet ausschließlich lokal, was für das Vorladen nötig ist. Einstellungen werden über die Browser-Synchronisierung von Chrome, Brave oder Edge gespeichert, die Pause pro Tab nur im Sitzungsspeicher. Es werden keine Daten an den Entwickler oder an Dritte gesendet; es gibt keine Analyse und keine Werbung."
   },
   "toSettings": {
     "message": "Zu den Einstellungen"
@@ -444,7 +447,7 @@
     "message": "Tab-Pause: automatisches Vorladen für einen Tab ausschalten – bis zum Aufheben, Schließen des Tabs oder Browser-Neustart"
   },
   "feature18": {
-    "message": "Videoende und Browserlimit: begrenzt das Ziel auf die Restlaufzeit und meldet, wenn vermutlich kein Puffer mehr angenommen wird"
+    "message": "Videoende und Browserlimit: begrenzt das Ziel auf die Restlaufzeit, stellt den Puffer an der Abspielposition wieder her und stoppt bei Erreichen der Speichergrenze"
   },
   "feature19": {
     "message": "Erklärt im Popup, warum gerade nicht vorgeladen wird – etwa Datensparmodus oder ein unsichtbares Video"

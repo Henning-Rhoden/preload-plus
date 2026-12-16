@@ -32,8 +32,8 @@ root:
 npm run build
 ```
 
-The script writes `dist/preload-plus-1.12.1-install/` and
-`dist/preload-plus-1.12.1-install.zip`, re-reads the archive and checks every entry and
+The script writes `dist/preload-plus-1.12.2-install/` and
+`dist/preload-plus-1.12.2-install.zip`, re-reads the archive and checks every entry and
 its size. It fails instead of producing an incomplete package. The ZIP is a
 build output and is not committed to Git.
 
@@ -41,14 +41,14 @@ Check before uploading:
 
 - [ ] `manifest.json` is at the ZIP root (not inside a folder).
 - [ ] No `store/`, `tests/`, `.git/` or `node_modules/` in the ZIP.
-- [ ] The version in the ZIP matches the listing (`1.12.1`).
+- [ ] The version in the ZIP matches the listing (`1.12.2`).
 - [ ] `npm run check:release` besteht (Version, Doku, Screenshots, Store-Dateien).
 - [ ] Screenshots bei Bedarf mit `xvfb-run -a npm run screenshots` aus der
       aktuellen UI neu erzeugen (alte Bilder werden erst nach Erfolg ersetzt).
 
 ## 3. Upload
 
-- [ ] Dashboard → **New item** oder bei bestehendem Listing **neue Version** → `dist/preload-plus-1.12.1-install.zip` hochladen.
+- [ ] Dashboard → **New item** oder bei bestehendem Listing **neue Version** → `dist/preload-plus-1.12.2-install.zip` hochladen.
 - [ ] Wait for the automatic package validation.
 
 ## 4. Store listing

@@ -321,6 +321,29 @@ test('shouldRestoreAfterHop schützt nur echte Nutzereingaben', () => {
   assert.equal(L.shouldRestoreAfterHop({}), false);
 });
 
+test('bufferEvicted erkennt verlorenen Puffer an der Abspielposition', () => {
+  assert.equal(
+    L.bufferEvicted({ buffered: true, atOrigin: true, aheadBefore: 50, aheadAfter: 0 }),
+    true
+  );
+  assert.equal(
+    L.bufferEvicted({ buffered: true, atOrigin: true, aheadBefore: 50, aheadAfter: 44 }),
+    true
+  );
+  assert.equal(
+    L.bufferEvicted({ buffered: true, atOrigin: true, aheadBefore: 50, aheadAfter: 49.5 }),
+    false
+  );
+  assert.equal(
+    L.bufferEvicted({ buffered: false, atOrigin: true, aheadBefore: 50, aheadAfter: 0 }),
+    false
+  );
+  assert.equal(
+    L.bufferEvicted({ buffered: true, atOrigin: false, aheadBefore: 50, aheadAfter: 0 }),
+    false
+  );
+});
+
 test('hopAdjustment halbiert nur echte Fehlschläge', () => {
   const ok = { buffered: true, gained: 25, endClamped: false };
   assert.equal(L.hopAdjustment(ok), 'grow');

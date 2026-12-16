@@ -2,14 +2,15 @@
 
 > ### ⬇ [Preload+ herunterladen](https://github.com/rhodenhenning-commits/preload-plus/releases/latest) · [Schritt-für-Schritt-Anleitung](INSTALLATION.de.md)
 >
-> Noch nicht im Chrome Web Store. ZIP entpacken, `chrome://extensions`
-> öffnen, **Entwicklermodus** einschalten, **Entpackte Erweiterung laden**
-> und den Ordner mit `manifest.json` auswählen.
+> Noch nicht im Chrome Web Store oder in den Microsoft Edge Add-ons. ZIP
+> entpacken, `chrome://extensions`, `brave://extensions` oder
+> `edge://extensions` öffnen, **Entwicklermodus** einschalten,
+> **Entpackte Erweiterung laden** und den Ordner mit `manifest.json` auswählen.
 >
 > Alle Dateien hier im Ordner sind der Quellcode – **du brauchst nur die ZIP
 > aus dem Release.**
 
-**Mehr Puffer für YouTube in Brave und Chrome.**
+**Mehr Puffer für YouTube in Chrome, Brave und Microsoft Edge.**
 
 Preload+ ist eine unabhängige Browser-Erweiterung, die den YouTube-Player
 dazu bringt, deutlich mehr als die üblichen 10–25 Sekunden vorzuladen. Sie nutzt
@@ -17,14 +18,14 @@ kurze, vorsichtige Sprünge, eine adaptive Sprungweite und ein Freeze-Frame-Over
 – ohne Downloads, ohne externe Server, ohne Telemetrie.
 
 [![tests](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml)
-[![Version 1.12.1](https://img.shields.io/badge/version-1.12.1-blue)](manifest.json)
+[![Version 1.12.2](https://img.shields.io/badge/version-1.12.2-blue)](manifest.json)
 [![license](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE.md)
 [![Manifest V3](https://img.shields.io/badge/manifest-v3-8a2be2)](manifest.json)
-[![Chrome & Brave](https://img.shields.io/badge/browser-Chrome%20%7C%20Brave-f56a4a)](#installation)
+[![Chrome, Brave & Edge](https://img.shields.io/badge/browser-Chrome%20%7C%20Brave%20%7C%20Edge-f56a4a)](#installation)
 
 **Deutsch** · **[English](README.md)**
 
-*Unabhängiges Projekt – nicht mit YouTube oder Google verbunden.*
+*Unabhängiges Projekt – nicht mit YouTube, Google oder Microsoft verbunden.*
 
 ## Demo
 
@@ -60,8 +61,10 @@ vorhandenen Player nur dazu, mehr von dem zu laden, was ohnehin gestreamt wird.
   anzustreben
 - **Kein sinnloser Sprung am Ende** – die Restlaufzeit gilt als vollständig
   gepuffert; die Erweiterung hört sauber auf, statt jede Sekunde neu zu versuchen
-- **Hinweis auf das Browserlimit** – nach mehreren Sprüngen ohne Zugewinn
-  weist das Popup vorsichtig auf die Puffergrenze von Chromium hin
+- **Stopp an der Puffergrenze** – verdrängt der Browser den Puffer an der
+  Abspielposition oder bleibt der Zugewinn aus, stellt Preload+ den Puffer dort
+  wieder her und beendet weitere Sprünge; das Popup weist auf das Speicherlimit
+  von Chromium hin
 - **Puffer auffüllen mit einem Klick** – pausiert ein laufendes Video (bis zu
   etwa 60 s), lädt im Pausenzustand nach und spielt automatisch weiter, ohne
   sichtbaren Sprung;
@@ -143,7 +146,7 @@ blitzt die ferne Pufferposition nicht auf.
 
 ## Installation
 
-1. `brave://extensions` oder `chrome://extensions` öffnen.
+1. `chrome://extensions`, `brave://extensions` oder `edge://extensions` öffnen.
 2. **Entwicklermodus** oben rechts einschalten.
 3. **Entpackte Erweiterung laden** und den Ordner mit der `manifest.json` wählen
    (die ZIP vorher entpacken).
@@ -152,12 +155,14 @@ blitzt die ferne Pufferposition nicht auf.
 Nach Änderungen am Quellcode: Erweiterung auf der Erweiterungsseite neu laden und
 den YouTube-Tab aktualisieren.
 
-## Chrome Web Store
+## Chrome Web Store und Microsoft Edge Add-ons
 
-Das Store-Paket (Listing, Checkliste, Dashboard-Felder, Privacy-Policy,
-Screenshots, Promo-Tile) liegt in `store/`. Das Upload-ZIP erzeugt `npm run build`
-in `dist/`; es wird nicht ins Git gelegt. Bis das Listing live ist, die
-Erweiterung wie oben entpackt laden.
+Das Store-Paket für den Chrome Web Store (Listing, Checkliste,
+Dashboard-Felder, Privacy-Policy, Screenshots, Promo-Tile) liegt in `store/`.
+Das Edge-Paket mit Logo 300×300, Listing, Checkliste und
+Zertifizierungsangaben liegt in `store/edge/`. Das Upload-ZIP erzeugt
+`npm run build` in `dist/`; es wird nicht ins Git gelegt. Bis ein Listing live
+ist, die Erweiterung wie oben entpackt laden.
 
 ## Bedienung
 
@@ -226,6 +231,7 @@ anheben. Mehr Puffer gibt es nur mit angehobenen Grenzen beim Browser-Start:
 
 ```bash
 brave-browser --mse-video-buffer-size-limit-mb=512 --mse-audio-buffer-size-limit-mb=32
+msedge --mse-video-buffer-size-limit-mb=512 --mse-audio-buffer-size-limit-mb=32
 ```
 
 Unter Linux die Flags hinter `Exec=` in der `.desktop`-Datei ergänzen (am besten
@@ -246,7 +252,7 @@ deutlich mehr wird vom Browser wieder verworfen.
 - **Datenverkehr:** Es wird mehr geladen als beim normalen Ansehen. Mit
   *Datensparmodus beachten* stoppt das Vorladen automatisch, wenn der Browser
   Datensparmodus oder eine sehr langsame Verbindung meldet.
-- **Standardmäßig nur im Vordergrund:** Brave und Chrome drosseln Timer in
+- **Standardmäßig nur im Vordergrund:** Chrome, Brave und Edge drosseln Timer in
   Hintergrund-Tabs. Das Vorladen pausiert praktisch, sobald der YouTube-Tab nicht
   sichtbar ist. Die Option *Auch bei unsichtbarem Video vorladen* hebt das auf,
   dann können Sprünge aber verspätet kommen oder hängen bleiben.
@@ -263,10 +269,14 @@ deutlich mehr wird vom Browser wieder verworfen.
 - **Videoende:** Das Ziel kann nicht länger als die Restlaufzeit sein. Reicht
   der Puffer bis zum Schluss, sagt das Popup es – das ist kein verfehltes
   Zielpuffer-Ziel.
-- **Der Browserlimit-Hinweis ist eine Heuristik:** Drei Sprünge ohne Zugewinn
-  deuten auf die Grenze von Chromium hin, können aber auch an einem langsamen
-  Netz oder einem fehlgeschlagenen Segment liegen. Der Hinweis ist nur eine
-  Information und schaltet das Füllen nicht ab.
+- **Stopp an der Speichergrenze:** Drei Sprünge ohne Zugewinn oder eine
+  Verdrängung des Puffers an der Abspielposition deuten auf die Grenze von
+  Chromium hin, können aber auch an einem langsamen Netz oder einem
+  fehlgeschlagenen Segment liegen. Nach einer Verdrängung bekommt der Player
+  bis zu drei kleine Reparatur-Sprünge, damit der Puffer an der Abspielposition
+  wieder steht. Danach endet das automatische Vorladen, statt endlos vor- und
+  zurückzuspringen. Play, ein Nutzer-Seek oder eine Änderung des Zielpuffers
+  setzen den Zustand zurück.
 - **Per-Tab-Pause ist lokal:** Sie liegt in `chrome.storage.session`, überlebt
   Navigation und Reload, endet mit dem Tab oder der Browser-Sitzung und wird
   nicht synchronisiert. Manuelles Füllen und der globale Schalter bleiben aktiv.
@@ -363,6 +373,7 @@ tests/               Node-Tests (ohne Abhängigkeiten)
 test/e2e/            Lokale Browsertests (Brave oder Chrome)
 scripts/             Release-Prüfungen und Screenshot-Generator (ohne Abhängigkeiten)
 store/               Store-Paket: Listing, Checkliste, Dashboard-Felder, Datenschutzseite, Screenshots, Grafiken
+store/edge/          Microsoft-Edge-Add-ons-Paket: Logo 300×300, Listing, Checkliste, Zertifizierungsangaben
 PRIVACY.md           Datenschutzerklärung für den Store
 package.json         Test- und Prüfskripte
 CHANGELOG.md         Versionshinweise
@@ -427,4 +438,4 @@ bereitgestellt. Der vollständige Lizenztext liegt in [LICENSE.md](LICENSE.md).
 
 **Henning Rhoden (Henne)** — Autor und Entwickler.
 
-Entwickelt als unabhängiges Ein-Mann-Projekt für Brave und Chrome.
+Entwickelt als unabhängiges Ein-Mann-Projekt für Chrome, Brave und Microsoft Edge.

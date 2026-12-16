@@ -85,6 +85,9 @@
     // Popup einen vorsichtigen Hinweis auf die Browser-Speichergrenze.
     noGainStreak: 0,
     bufferLimit: false,
+    // Nach einer Puffer-Verdrängung: Reparaturversuche an der Abspielposition.
+    evictionSeen: false,
+    evictionAttempts: 0,
     // Startposition eines laufenden Sprungs. Statusanzeigen messen dort, damit
     // der Puffer während des Sprungs nicht auf 0 fällt.
     jumpOrigin: null,
@@ -168,6 +171,8 @@
     if ('targetSeconds' in changes) {
       state.noGainStreak = 0;
       state.bufferLimit = false;
+      state.evictionSeen = false;
+      state.evictionAttempts = 0;
     }
   }
 
@@ -198,6 +203,8 @@
       state.stalled = false;
       state.noGainStreak = 0;
       state.bufferLimit = false;
+      state.evictionSeen = false;
+      state.evictionAttempts = 0;
       clearTimeout(state.stallTimer);
       state.stallTimer = null;
       engine.removeFreezeFrame();
@@ -220,6 +227,14 @@
         now: Date.now()
       });
       state.expectedPlayPause = null;
+      if (event.type === 'play') {
+        // Beim Abspielen wird der Puffer wieder verbraucht; die Speichergrenze
+        // kann danach erneut versucht werden.
+        state.noGainStreak = 0;
+        state.bufferLimit = false;
+        state.evictionSeen = false;
+        state.evictionAttempts = 0;
+      }
       if (kind === 'expected') return;
       state.lastUserActionAt = Date.now();
     };
@@ -248,6 +263,8 @@
       // sind dann kein belastbarer Hinweis auf das Browserlimit mehr.
       state.noGainStreak = 0;
       state.bufferLimit = false;
+      state.evictionSeen = false;
+      state.evictionAttempts = 0;
     };
 
     const markVolume = () => {
@@ -512,6 +529,8 @@
     state.lastFill = null;
     state.noGainStreak = 0;
     state.bufferLimit = false;
+    state.evictionSeen = false;
+    state.evictionAttempts = 0;
     state.lastReason = 'init';
     state.lastJumpAt = Date.now();
     state.lastUserActionAt = Date.now();

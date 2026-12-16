@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.12.2
+
+- **Microsoft-Edge-Unterstützung:** Die Erweiterung nennt Edge in Manifest, Oberfläche und Anleitungen; das Store-Paket für die Microsoft Edge Add-ons liegt unter `store/edge/`.
+- **Kein Endlos-Springen an der Puffergrenze:** Verdrängt der Browser den Puffer
+  an der Abspielposition (Speicherlimit, z. B. bei langen Videos in hoher
+  Auflösung), erkennen die Sprünge das jetzt als Grenze statt als Erfolg.
+  Preload+ stellt den Puffer an der Abspielposition mit bis zu drei kleinen
+  Reparatur-Sprüngen wieder her und beendet danach das automatische Vorladen.
+  Das Popup meldet die Grenze; Play, ein Nutzer-Seek oder eine Änderung des
+  Zielpuffers setzen den Zustand zurück.
+
 ## 1.12.1
 
 - **Aufgeräumtes Store-Paket:** `store/` und `release/` waren doppelt vorhanden und

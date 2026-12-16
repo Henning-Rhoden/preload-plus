@@ -1,13 +1,13 @@
-# Dashboard-Felder – Preload+ 1.12.1
+# Dashboard-Felder – Preload+ 1.12.2
 
-Werte zum direkten Übernehmen in das Chrome Web Store Developer Dashboard.
+Werte zum direkten Übernehmen in das Chrome Web Store Developer Dashboard. Das Edge-Paket liegt unter `store/edge/`.
 
 ## Produkt
 
 | Feld | Wert |
 | --- | --- |
 | Name | `Preload+` |
-| Version | `1.12.1` |
+| Version | `1.12.2` |
 | Kategorie | `Tools` |
 | Primärsprache | `Deutsch` |
 | Zweite Sprache | `Englisch` |
@@ -50,4 +50,4 @@ Sprache erlaubt.
 | Datennutzung | keine Erhebung, keine Übertragung |
 | Remote-Code | nein |
 | Zertifizierungen | alle drei wahrheitsgemäß bestätigen (kein Verkauf, keine fremde Nutzung, keine Bonitätsprüfung) |
-| „Was ist neu?“ | siehe `listing/de.md` bzw. `listing/en.md` |
+| „Was ist neu?“ | siehe Abschnitt „Was ist neu?“ in `listing.md` |

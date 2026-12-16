@@ -42,11 +42,11 @@ Copy the blocks below into the Developer Dashboard.
 ### What's new (500 characters max)
 
 ```
-What's new in 1.12.1
+What's new in 1.12.2
 
+• Stops cleanly at Chromium's buffer limit instead of jumping back and forth: restores the buffer at the playback position, then stops automatic preloading and explains the limit.
+• Works in Chrome, Brave and Microsoft Edge; Edge store package added.
 • More reliable return to your position after a hop, including a still frame that follows player size or scroll changes.
-• Localized rich text is inserted through an allow-list instead of raw HTML.
-• Settings, page wiring and seek detection are more thoroughly tested.
 ```
 
 ---
@@ -75,8 +75,8 @@ WHAT IT DOES
   playback did not resume
 • Caps the target at the remaining runtime and reports a complete buffer at the
   end of a video
-• After several hops without a gain, points out that Chromium's buffer limit
-  may have been reached
+• Stops cleanly at Chromium's buffer limit: restores the buffer at the playback
+  position, then stops automatic preloading and explains the limit in the popup
 • Warns with an orange toolbar dot when the buffer drops below 15 seconds or
   playback stalls for more than 1.2 seconds (only while the extension is enabled)
 • “Pause this tab” stops automatic preloading for one tab until you resume it,
@@ -101,7 +101,8 @@ GOOD TO KNOW
 • Chromium caps the media buffer at roughly 150 MB (about 5 minutes at 1080p).
 • Preloading during playback is optional and off by default; it can show a short
   still frame.
-• Independent project, not affiliated with YouTube or Google.
+• Independent project, not affiliated with YouTube, Google or Microsoft.
+• Works in Chrome, Brave and Microsoft Edge.
 
 PRIVACY
 No telemetry, no analytics, no external servers. Settings are stored in the
@@ -145,8 +146,9 @@ WAS ES MACHT
   falls die Wiedergabe pausiert bleibt
 • Begrenzt das Ziel auf die Restlaufzeit und meldet am Videoende einen
   vollständigen Puffer
-• Weist nach mehreren Sprüngen ohne Zugewinn darauf hin, dass das Pufferlimit
-  von Chromium erreicht sein könnte
+• Stoppt an der Puffergrenze von Chromium sauber: stellt den Puffer an der
+  Abspielposition wieder her, beendet dann das automatische Vorladen und
+  erklärt die Grenze im Popup
 • Warnt mit einem orangen Toolbar-Punkt, wenn weniger als 15 Sekunden Puffer
   voraus sind oder die Wiedergabe länger als 1,2 Sekunden stockt (nur bei
   aktiver Erweiterung)
@@ -173,7 +175,8 @@ GUT ZU WISSEN
 • Chromium begrenzt den Medienpuffer auf etwa 150 MB (rund 5 Minuten bei 1080p).
 • Vorladen während der Wiedergabe ist optional und standardmäßig aus; es kann ein
   kurzes Standbild zeigen.
-• Unabhängiges Projekt, nicht mit YouTube oder Google verbunden.
+• Unabhängiges Projekt, nicht mit YouTube, Google oder Microsoft verbunden.
+• Funktioniert in Chrome, Brave und Microsoft Edge.
 
 DATENSCHUTZ
 Keine Telemetrie, keine Analyse, keine externen Server. Einstellungen liegen im
@@ -194,9 +197,9 @@ und Demo im Ordner; der Store erlaubt höchstens fünf Screenshots.
 ## „Was ist neu?“ (max. 500 Zeichen)
 
 ```
-Neu in 1.12.1
+Neu in 1.12.2
 
+• Stoppt an der Puffergrenze sauber, statt hin und her zu springen: stellt den Puffer an der Abspielposition wieder her, beendet dann das automatische Vorladen und erklärt die Grenze.
+• Funktioniert in Chrome, Brave und Microsoft Edge; Edge-Store-Paket ergänzt.
 • Zuverlässigere Rückkehr an deine Position nach einem Sprung – das Standbild folgt jetzt auch Größen- und Scroll-Änderungen des Players.
-• Übersetzte Textbausteine werden nur noch über eine Positivliste statt als rohes HTML eingefügt.
-• Einstellungen, Seitenverdrahtung und Seek-Erkennung sind gründlicher getestet.
 ```

@@ -13,6 +13,7 @@
     bufferedAheadAt,
     bufferedTotal,
     isBuffered,
+    bufferEvicted,
     hopSeconds,
     intervalMs,
     shouldResume,
@@ -46,6 +47,11 @@
   const HOP_RECOVERY_MS = 90000;
   // Obergrenze für einen Füll-Lauf über den Popup-Button.
   const FILL_TIMEOUT_MS = 60000;
+  // Nach einer Verdrängung an der Abspielposition bekommt der Player bis zu
+  // drei kleine Reparatur-Sprünge, um den Puffer dort wieder herzustellen.
+  // Klappt das, wird das Vorladen an der Speichergrenze sauber beendet.
+  const EVICTION_REPAIR_LIMIT = 3;
+  const BUFFER_RECOVERY_MIN_SECONDS = 5;
   // Begrenzt den Canvas-Speicher auch auf 4K-Displays mit DPR 2.
   const MAX_FREEZE_PIXELS = 4_000_000;
 
@@ -311,19 +317,55 @@
       const atOrigin = v.isConnected && Math.abs(v.currentTime - origin) <= 1;
       const userMovedAway = v.isConnected && !restore;
       const aheadAfter = atOrigin ? bufferedAhead(v) : aheadBefore;
-      state.lastGain = buffered && !userMovedAway && atOrigin ? aheadAfter - aheadBefore : 0;
+      const evicted = bufferEvicted({ buffered, atOrigin, aheadBefore, aheadAfter });
+      const normalSuccess = buffered && !evicted;
+      state.lastGain =
+        normalSuccess && !userMovedAway && atOrigin ? Math.max(0, aheadAfter - aheadBefore) : 0;
 
       const base = state.effectiveHop === null ? state.settings.stepSeconds : state.effectiveHop;
       state.lastJumpResult = jumpResult({ buffered, abortedByPlay });
+
+      // Bei einer Verdrängung zuerst den Puffer an der Abspielposition
+      // wiederherstellen, bevor das Vorladen endgültig an der Speichergrenze
+      // endet. Sonst bliebe das Video an dieser Stelle unbuffert.
+      let stopAtLimit = false;
+      if (abortedByPlay || userMovedAway) {
+        state.evictionSeen = false;
+        state.evictionAttempts = 0;
+      } else if (evicted) {
+        state.evictionSeen = true;
+        state.evictionAttempts = (state.evictionAttempts || 0) + 1;
+        if (
+          aheadAfter >= BUFFER_RECOVERY_MIN_SECONDS ||
+          state.evictionAttempts >= EVICTION_REPAIR_LIMIT
+        ) {
+          stopAtLimit = true;
+        }
+      } else if (state.evictionSeen) {
+        if (atOrigin && aheadAfter >= BUFFER_RECOVERY_MIN_SECONDS) {
+          stopAtLimit = true;
+        } else if (!buffered || aheadAfter < BUFFER_RECOVERY_MIN_SECONDS) {
+          state.evictionAttempts = (state.evictionAttempts || 0) + 1;
+          if (state.evictionAttempts >= EVICTION_REPAIR_LIMIT) stopAtLimit = true;
+        }
+      }
+      if (stopAtLimit) {
+        state.bufferLimit = true;
+        state.evictionSeen = false;
+        state.evictionAttempts = 0;
+      }
+
       state.noGainStreak = nextNoGainStreak({
-        buffered,
+        buffered: normalSuccess,
         aborted: abortedByPlay || userMovedAway,
         streak: state.noGainStreak
       });
-      state.bufferLimit = state.noGainStreak >= BUFFER_LIMIT_STREAK;
+      if (!state.bufferLimit) {
+        state.bufferLimit = state.noGainStreak >= BUFFER_LIMIT_STREAK;
+      }
 
       const adjustment = hopAdjustment({
-        buffered,
+        buffered: normalSuccess,
         gained: state.lastGain,
         endClamped,
         abortedByPlay,
@@ -356,6 +398,9 @@
       if (!Number.isFinite(v.duration) || v.duration < MIN_VIDEO_SECONDS) return 'skipped';
       if (maxHoldMs <= 0) return 'skipped';
       if (adPlaying()) return 'skipped';
+      // An der Speichergrenze nicht weiter anspringen: Das verursachte sonst
+      // ein endloses Vor- und Zurückspringen des Ladebalkens.
+      if (state.bufferLimit) return 'skipped';
 
       const origin = v.currentTime;
       const aheadBefore = bufferedAhead(v);
@@ -446,7 +491,10 @@
       // Im Hintergrund-Tab oder bei weggescrolltem Video sieht niemand hin.
       const unseen = isUnseen();
       if (unseen && !state.settings.preloadUnseen) return 'hidden';
-      if (v.readyState < 2) return 'not-ready';
+      // Nach einer Verdrängung darf die Reparatur auch anspringen, wenn der
+      // Player an der Abspielposition gerade keine Daten mehr hat. An der
+      // Speichergrenze bleibt der Grund sichtbar, auch bei readyState < 2.
+      if (v.readyState < 2 && !state.evictionSeen && !state.bufferLimit) return 'not-ready';
       if (
         isTargetReached({
           targetSeconds: state.settings.targetSeconds,
@@ -457,6 +505,7 @@
       ) {
         return 'target-reached';
       }
+      if (state.bufferLimit) return 'buffer-limit';
       if (dataSaverActive()) return 'data-saver';
       // Kurz nach echter Nutzer-Aktion nichts machen (weniger störend).
       if (Date.now() - state.lastUserActionAt < USER_COOLDOWN_MS) return 'cooldown';
@@ -464,7 +513,11 @@
       // "always" hebt das auf; bei pausiertem Video wird immer vorgeladen, damit
       // kein Zustand mehr existiert, in dem automatisch gar nichts passiert.
       if (!v.paused && state.settings.preloadMode === 'paused' && !unseen) return 'paused-only';
-      if (Date.now() - state.lastJumpAt < currentIntervalMs(v)) return 'interval';
+      // Eine Reparatur nach einer Verdrängung darf sofort im nächsten Tick
+      // laufen, damit der Puffer an der Abspielposition schnell wieder steht.
+      if (!state.evictionSeen && Date.now() - state.lastJumpAt < currentIntervalMs(v)) {
+        return 'interval';
+      }
       return null;
     }
 

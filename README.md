@@ -2,14 +2,15 @@
 
 > ### ⬇ [Download Preload+](https://github.com/rhodenhenning-commits/preload-plus/releases/latest) · [Step-by-step installation guide](INSTALLATION.de.md) (German)
 >
-> Not in the Chrome Web Store yet. Unpack the ZIP, open `chrome://extensions`,
-> enable **Developer mode**, click **Load unpacked** and select the folder that
-> contains `manifest.json`.
+> Not in the Chrome Web Store or the Microsoft Edge Add-ons yet. Unpack the
+> ZIP, open `chrome://extensions`, `brave://extensions` or
+> `edge://extensions`, enable **Developer mode**, click **Load unpacked** and
+> select the folder that contains `manifest.json`.
 >
 > Every file in this repository is source code – **you only need the ZIP from
 > the release.**
 
-**More buffer for YouTube in Brave and Chrome.**
+**More buffer for YouTube in Chrome, Brave and Microsoft Edge.**
 
 Preload+ is an independent browser extension that gets the YouTube player
 to buffer well beyond its usual 10–25 seconds. It uses short, careful seeks, an
@@ -17,14 +18,14 @@ adaptive hop size and a freeze-frame overlay – no downloads, no external serve
 no telemetry.
 
 [![tests](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml)
-[![Version 1.12.1](https://img.shields.io/badge/version-1.12.1-blue)](manifest.json)
+[![Version 1.12.2](https://img.shields.io/badge/version-1.12.2-blue)](manifest.json)
 [![license](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE.md)
 [![Manifest V3](https://img.shields.io/badge/manifest-v3-8a2be2)](manifest.json)
-[![Chrome & Brave](https://img.shields.io/badge/browser-Chrome%20%7C%20Brave-f56a4a)](#installation)
+[![Chrome, Brave & Edge](https://img.shields.io/badge/browser-Chrome%20%7C%20Brave%20%7C%20Edge-f56a4a)](#installation)
 
 **[Deutsch](README.de.md)** · **English**
 
-*Independent project – not affiliated with YouTube or Google.*
+*Independent project – not affiliated with YouTube, Google or Microsoft.*
 
 ## Demo
 
@@ -59,8 +60,9 @@ player to fetch more of what it is already streaming.
   a complete buffer at the end instead of chasing an unreachable target
 - **No pointless hops at the end** – the remaining runtime counts as fully
   buffered, so the extension stops cleanly instead of retrying every second
-- **Browser-limit hint** – after several hops without any gain, the popup
-  cautiously points to Chromium's buffer limit
+- **Stop at the buffer limit** – if the browser evicts the buffer at the
+  playback position or no gain occurs, Preload+ restores the buffer there and
+  stops further hops; the popup points to Chromium's memory limit
 - **Fill buffer in one click** – pauses a playing video (for up to about 60 s),
   preloads while paused and resumes automatically, without the visible hop; the popup reports
   "Buffer full" or a partial fill **and how much was added** (e.g. `+2:14 in 38 s`)
@@ -137,7 +139,7 @@ the distant buffer position from flashing up.
 
 ## Installation
 
-1. Open `brave://extensions` or `chrome://extensions`.
+1. Open `chrome://extensions`, `brave://extensions` or `edge://extensions`.
 2. Enable **Developer mode**.
 3. Click **Load unpacked** and select the folder containing `manifest.json`
    (or unpack the release zip first).
@@ -146,12 +148,14 @@ the distant buffer position from flashing up.
 After changing the source, reload the extension on the extensions page and reload
 the YouTube tab.
 
-## Chrome Web Store
+## Chrome Web Store and Microsoft Edge Add-ons
 
-The store package (listing, checklist, dashboard fields, privacy policy,
-screenshots, promo tile) lives in `store/`. The upload ZIP is built by
-`npm run build` into `dist/` and is not committed. Until the listing is live,
-install the extension unpacked as described above.
+The Chrome Web Store package (listing, checklist, dashboard fields, privacy
+policy, screenshots, promo tile) lives in `store/`. The Edge package with a
+300×300 logo, listing, checklist and certification notes lives in
+`store/edge/`. The upload ZIP is built by `npm run build` into `dist/` and is
+not committed. Until a listing is live, install the extension unpacked as
+described above.
 
 ## Usage
 
@@ -217,6 +221,7 @@ requires launching the browser with higher limits:
 
 ```bash
 brave-browser --mse-video-buffer-size-limit-mb=512 --mse-audio-buffer-size-limit-mb=32
+msedge --mse-video-buffer-size-limit-mb=512 --mse-audio-buffer-size-limit-mb=32
 ```
 
 On Linux, add the flags after `Exec=` in the `.desktop` file (preferably a copy
@@ -235,7 +240,7 @@ more will be discarded by the browser.
 - **Traffic:** more data is fetched than during normal viewing. With *Respect
   data saver* enabled, it stops automatically when the browser reports data
   saver or a very slow connection.
-- **Foreground by default:** Brave and Chrome throttle timers in background
+- **Foreground by default:** Chrome, Brave and Edge throttle timers in background
   tabs, so preloading effectively pauses when the YouTube tab is not visible.
   The optional *Preload while the video is not visible* setting lifts that, but
   hops may run late or stall.
@@ -349,6 +354,7 @@ tests/               Node tests (no dependencies)
 test/e2e/            Local browser tests (Brave or Chrome)
 scripts/             Release checks and screenshot generator (no dependencies)
 store/               Store package: listing, checklist, dashboard fields, privacy page, screenshots, graphics
+store/edge/          Microsoft Edge Add-ons package: 300×300 logo, listing, checklist, certification notes
 PRIVACY.md           Privacy policy for the store
 package.json         Test and check scripts
 CHANGELOG.md         Release notes
@@ -412,4 +418,4 @@ text is in [LICENSE.md](LICENSE.md).
 
 **Henning Rhoden (Henne)** — author and developer.
 
-Developed as an independent one-person project for Brave and Chrome.
+Developed as an independent one-person project for Chrome, Brave and Microsoft Edge.

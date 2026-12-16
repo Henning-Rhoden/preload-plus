@@ -1,6 +1,6 @@
 {
   "name": "preload-plus",
-  "version": "1.12.1",
+  "version": "1.12.2",
   "private": true,
   "description": "Development tooling for the Preload+ browser extension.",
   "license": "GPL-3.0-only",

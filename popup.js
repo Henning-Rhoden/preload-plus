@@ -50,6 +50,7 @@ const REASON_KEYS = {
   'target-reached': 'reasonTargetReached',
   'data-saver': 'reasonDataSaver',
   'paused-only': 'reasonPausedOnly',
+  'buffer-limit': 'reasonBufferLimit',
   'tab-paused': 'reasonTabPaused'
 };
 
@@ -198,6 +199,14 @@ function render(status) {
     showHint(
       label('hintFillFull', 'Puffer voll') + formatGain(status.lastFill)
     );
+  } else if (status.bufferLimit && !busy) {
+    // Bewusst als Hinweis formuliert: Die Erkennung ist eine Heuristik.
+    showHint(
+      label(
+        'hintBufferLimit',
+        'Der Browser nimmt vermutlich keinen weiteren Puffer an (Speicherlimit, oft ca. 150 MB).'
+      )
+    );
   } else if (recentFill && status.lastFill.result === 'partial') {
     showHint(
       label('hintFillPartial', 'Füllen beendet – nur teilweise gefüllt') +
@@ -228,14 +237,6 @@ function render(status) {
     );
   } else if (full && !busy) {
     showHint(label('hintFull', 'Zielpuffer erreicht.'));
-  } else if (status.bufferLimit && !busy) {
-    // Bewusst als Hinweis formuliert: Die Erkennung ist eine Heuristik.
-    showHint(
-      label(
-        'hintBufferLimit',
-        'Der Browser nimmt vermutlich keinen weiteren Puffer an (Speicherlimit, oft ca. 150 MB).'
-      )
-    );
   } else if (status.reason === 'data-saver') {
     showHint(
       label(

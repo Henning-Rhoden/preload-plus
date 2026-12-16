@@ -102,9 +102,11 @@ for (const file of guideFiles()) {
   }
 }
 
-const checklist = read('store/CHECKLIST.md');
-check(checklist.includes(`preload-plus-${version}-install.zip`), 'Store-Checkliste verwendet nicht den aktuellen ZIP-Namen');
-check(checklist.includes(`\`${version}\``), 'Store-Checkliste prüft nicht die aktuelle Version');
+for (const file of ['store/CHECKLIST.md', 'store/edge/CHECKLIST.md']) {
+  const checklist = read(file);
+  check(checklist.includes(`preload-plus-${version}-install.zip`), `${file} verwendet nicht den aktuellen ZIP-Namen`);
+  check(checklist.includes(`\`${version}\``), `${file} prüft nicht die aktuelle Version`);
+}
 
 const screenshots = [
   'store/screenshots/de/01-buffer.jpg',
@@ -139,7 +141,8 @@ for (const file of screenshots) {
 const images = [
   { file: 'store/assets/promo-440x280.png', width: 440, height: 280 },
   { file: 'store/assets/icon128.png', width: 128, height: 128 },
-  { file: 'store/assets/marquee-1400x560.png', width: 1400, height: 560 }
+  { file: 'store/assets/marquee-1400x560.png', width: 1400, height: 560 },
+  { file: 'store/edge/assets/logo-300x300.png', width: 300, height: 300 }
 ];
 for (const { file, width, height } of images) {
   if (!exists(file)) {
@@ -156,11 +159,17 @@ for (const { file, width, height } of images) {
 // Alle Store-Vorlagen liegen an einem Ort (store/); release/ wurde entfernt.
 const storeDocs = [
   'store/README.md',
+  'store/CHECKLIST.md',
   'store/dashboard-felder.md',
   'store/listing.md',
   'store/privacy-practices.md',
   'store/privacy/index.html',
-  'store/privacy/privacy-policy.md'
+  'store/privacy/privacy-policy.md',
+  'store/edge/README.md',
+  'store/edge/CHECKLIST.md',
+  'store/edge/dashboard-felder.md',
+  'store/edge/listing.md',
+  'store/edge/privacy-practices.md'
 ];
 for (const file of storeDocs) {
   if (!exists(file)) fail(`Store-Vorlage fehlt: ${file}`);
