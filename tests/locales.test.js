@@ -31,7 +31,7 @@ test('Platzhalter sind definiert', () => {
 });
 
 test('alle data-i18n-Schlüssel der Seiten existieren', () => {
-  for (const file of ['popup.html', 'options.html', 'about.html']) {
+  for (const file of ['popup/popup.html', 'options/options.html', 'options/about.html']) {
     const html = read(file);
     const keys = [
       ...html.matchAll(/data-i18n(?:-html|-aria-label|-title)?="([^"]+)"/g)
@@ -55,7 +55,7 @@ test('im Manifest verwendete __MSG__-Schlüssel existieren', () => {
 });
 
 test('Schlüssel in REASON_KEYS und JUMP_KEYS existieren', () => {
-  const code = read('popup.js');
+  const code = read('popup/popup.js');
   for (const name of ['REASON_KEYS', 'JUMP_KEYS']) {
     const block = code.match(new RegExp(`const ${name} = \\{([\\s\\S]*?)\\n\\};`));
     assert.ok(block, `${name} nicht gefunden`);
@@ -71,7 +71,7 @@ test('Schlüssel in REASON_KEYS und JUMP_KEYS existieren', () => {
 });
 
 test('keine verwaisten UI-Schlüssel in den Skripten', () => {
-  const scripts = ['popup.js', 'options.js', 'about.js']
+  const scripts = ['popup/popup.js', 'options/options.js', 'options/about.js']
     .map((file) => read(file))
     .join('\n');
   const scriptKeys = new Set(

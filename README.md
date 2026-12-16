@@ -338,19 +338,23 @@ added 234 s in 7.7 s (19 hops).
 ## Project structure
 
 ```
-manifest.json        Manifest V3
-background.js        Service worker: shortcuts, badge and per-tab pause
-settings.js          Shared defaults, limits and validation
-logic.js             Pure buffer and timing calculations (DOM-free, unit-tested)
-preload.js           Jump, fill, status and warning engine (DOM-free via helpers)
-content.js           Page wiring: video, user input, settings, messaging, ticker
-popup.html/.js       Status, fill buffer, per-tab pause, diagnostics
-options.html/.js     Settings, reset, flag copying
-about.html/.js       Author, license and feature list
-ui.css               Shared design system (light and dark)
-i18n.js              Automatic language handling
-_locales/            German and English UI strings
-icons/               16 / 32 / 48 / 128 px icons
+manifest.json              Manifest V3 (extension root)
+background/
+  service-worker.js        Service worker: shortcuts, badge and per-tab pause
+content/
+  settings.js              Shared defaults, limits and validation
+  logic.js                 Pure buffer and timing calculations (DOM-free, unit-tested)
+  preload.js               Jump, fill, status and warning engine (DOM-free via helpers)
+  content.js               Page wiring: video, user input, settings, messaging, ticker
+popup/
+  popup.html / popup.js    Status, fill buffer, per-tab pause, diagnostics
+  popup.css                Shared design system (light and dark)
+  i18n.js                  Automatic language handling
+options/
+  options.html / options.js  Settings, reset, flag copying
+  about.html / about.js      Author, license and feature list
+_locales/                  German and English UI strings
+icons/                     16 / 32 / 48 / 128 px icons
 tests/               Node tests (no dependencies)
 test/e2e/            Local browser tests (Brave or Chrome)
 scripts/             Release checks and screenshot generator (no dependencies)

@@ -357,19 +357,23 @@ zurück. Ein manuelles Füllen bei pausiertem Player brachte 234 s in 7,7 s
 ## Projektstruktur
 
 ```
-manifest.json        Manifest V3
-background.js        Service Worker: Tastenkürzel, Badge und Per-Tab-Pause
-settings.js          Gemeinsame Standardwerte, Grenzen und Validierung
-logic.js             Reine Puffer-/Timing-Berechnungen (DOM-frei, unit-getestet)
-preload.js           Sprung-, Füll-, Status- und Warn-Engine (DOM-frei über Helfer)
-content.js           Verdrahtung: Video, Nutzereingaben, Einstellungen, Nachrichten, Ticker
-popup.html/.js       Status, Puffer auffüllen, Tab-Pause, Diagnose
-options.html/.js     Einstellungen, Reset, Flags kopieren
-about.html/.js       Autor, Lizenz und Funktionsliste
-ui.css               Gemeinsames Design-System (hell und dunkel)
-i18n.js              Automatische Spracherkennung
-_locales/            Deutsche und englische UI-Texte
-icons/               16 / 32 / 48 / 128 px Icons
+manifest.json              Manifest V3 (Erweiterungs-Wurzel)
+background/
+  service-worker.js        Service Worker: Tastenkürzel, Badge und Per-Tab-Pause
+content/
+  settings.js              Gemeinsame Standardwerte, Grenzen und Validierung
+  logic.js                 Reine Puffer-/Timing-Berechnungen (DOM-frei, unit-getestet)
+  preload.js               Sprung-, Füll-, Status- und Warn-Engine (DOM-frei über Helfer)
+  content.js               Verdrahtung: Video, Nutzereingaben, Einstellungen, Nachrichten, Ticker
+popup/
+  popup.html / popup.js    Status, Puffer auffüllen, Tab-Pause, Diagnose
+  popup.css                Gemeinsames Design-System (hell und dunkel)
+  i18n.js                  Automatische Spracherkennung
+options/
+  options.html / options.js  Einstellungen, Reset, Flags kopieren
+  about.html / about.js      Autor, Lizenz und Funktionsliste
+_locales/                  Deutsche und englische UI-Texte
+icons/                     16 / 32 / 48 / 128 px Icons
 tests/               Node-Tests (ohne Abhängigkeiten)
 test/e2e/            Lokale Browsertests (Brave oder Chrome)
 scripts/             Release-Prüfungen und Screenshot-Generator (ohne Abhängigkeiten)

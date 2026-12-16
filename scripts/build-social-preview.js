@@ -79,7 +79,7 @@ function escapeHtml(value) {
 }
 
 async function setSettings(ctx) {
-  const page = await ctx.newPage(`chrome-extension://${ctx.extId}/about.html`);
+  const page = await ctx.newPage(`chrome-extension://${ctx.extId}/options/about.html`);
   await page.evaluate(`chrome.storage.sync.set(${JSON.stringify(SETTINGS)})`);
   await page.close();
 }
@@ -112,7 +112,7 @@ async function capturePng(page, clip) {
 async function capturePopup(ctx) {
   const page = await preparePage(
     ctx,
-    `chrome-extension://${ctx.extId}/popup.html`,
+    `chrome-extension://${ctx.extId}/popup/popup.html`,
     400,
     900,
     2

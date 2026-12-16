@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { root, read } = require('./helpers');
 
-const pages = ['popup.html', 'options.html', 'about.html'];
+const pages = ['popup/popup.html', 'options/options.html', 'options/about.html'];
 
 test('keine doppelten IDs', () => {
   for (const file of pages) {
@@ -23,15 +23,15 @@ test('lokale src-/href-Verweise existieren', () => {
     const refs = [...html.matchAll(/\b(?:src|href)="([^"]+)"/g)].map((match) => match[1]);
     for (const ref of refs) {
       if (/^(https?:|mailto:|data:|#)/.test(ref)) continue;
-      assert.ok(fs.existsSync(path.join(root, ref)), `${file}: ${ref} fehlt`);
+      assert.ok(fs.existsSync(path.join(path.dirname(path.join(root, file)), ref)), `${file}: ${ref} fehlt`);
     }
   }
 });
 
 test('alle im JS angesprochenen IDs existieren im HTML', () => {
   const pairs = [
-    ['popup.js', 'popup.html', /getElementById\('([^']+)'\)/g],
-    ['options.js', 'options.html', /(?:field|getElementById)\('([^']+)'\)/g]
+    ['popup/popup.js', 'popup/popup.html', /getElementById\('([^']+)'\)/g],
+    ['options/options.js', 'options/options.html', /(?:field|getElementById)\('([^']+)'\)/g]
   ];
   for (const [script, page, pattern] of pairs) {
     const code = read(script);
@@ -45,16 +45,16 @@ test('alle im JS angesprochenen IDs existieren im HTML', () => {
 });
 
 test('about.js und Versionselemente sind vorhanden', () => {
-  const html = read('about.html');
+  const html = read('options/about.html');
   for (const id of ['open-options', 'open-options-2', 'version', 'version-badge']) {
     assert.ok(html.includes(`id="${id}"`), `#${id} fehlt`);
   }
 });
 
 test('jede Seite lädt settings.js oder braucht es nicht', () => {
-  const popup = read('popup.html');
-  const options = read('options.html');
-  const about = read('about.html');
+  const popup = read('popup/popup.html');
+  const options = read('options/options.html');
+  const about = read('options/about.html');
   assert.ok(popup.includes('settings.js'));
   assert.ok(options.includes('settings.js'));
   assert.ok(about.includes('i18n.js'));

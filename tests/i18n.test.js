@@ -47,7 +47,7 @@ function loadI18n({ language = 'de', fetchImpl, documentImpl } = {}) {
     fetch: fetchImpl || (async () => ({ ok: true, json: async () => locale })),
     console
   };
-  vm.runInNewContext(fs.readFileSync(path.join(root, 'i18n.js'), 'utf8'), sandbox, {
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'popup', 'i18n.js'), 'utf8'), sandbox, {
     filename: 'i18n.js'
   });
   return sandbox;

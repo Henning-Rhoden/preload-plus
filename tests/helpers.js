@@ -17,7 +17,7 @@ function readJson(file) {
 /** Lädt settings.js in einer isolierten VM und liefert globalThis.YTP. */
 function loadSettings() {
   const sandbox = {};
-  vm.runInNewContext(read('settings.js'), sandbox, { filename: 'settings.js' });
+  vm.runInNewContext(read('content/settings.js'), sandbox, { filename: 'settings.js' });
   return sandbox.YTP;
 }
 

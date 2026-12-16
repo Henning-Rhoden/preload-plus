@@ -65,11 +65,11 @@ test('Popup zeigt Puffer-voll-, Teilfüll- und Nicht-vorladbar-Zustand', { skip 
   const ctx = await launch();
   t.after(() => ctx.close());
 
-  const options = await ctx.newPage(`chrome-extension://${ctx.extId}/options.html`);
+  const options = await ctx.newPage(`chrome-extension://${ctx.extId}/options/options.html`);
   await options.evaluate("chrome.storage.sync.set({ language: 'de' })");
   await options.close();
 
-  const popup = await ctx.newPage(`chrome-extension://${ctx.extId}/popup.html`);
+  const popup = await ctx.newPage(`chrome-extension://${ctx.extId}/popup/popup.html`);
 
   const idle = await popup.evaluate(render(BASE));
   assert.equal(idle.label, 'Puffer auffüllen');
@@ -219,7 +219,7 @@ test('Options-Warnung ist Live-Region und erscheint bei großem Ziel', { skip },
   const ctx = await launch();
   t.after(() => ctx.close());
 
-  const page = await ctx.newPage(`chrome-extension://${ctx.extId}/options.html`);
+  const page = await ctx.newPage(`chrome-extension://${ctx.extId}/options/options.html`);
   const attrs = await page.evaluate(
     "(() => { const w = document.getElementById('target-warning'); const i = document.getElementById('targetMinutes'); i.value = '6'; i.dispatchEvent(new Event('input', { bubbles: true })); return { role: w.getAttribute('role'), hidden: w.hidden, version: document.getElementById('version').textContent, foot: document.getElementById('version-foot').textContent }; })()"
   );
@@ -235,11 +235,11 @@ test('About-Seite lädt Icons und zeigt die Manifest-Version', { skip }, async (
   const ctx = await launch();
   t.after(() => ctx.close());
 
-  const options = await ctx.newPage(`chrome-extension://${ctx.extId}/options.html`);
+  const options = await ctx.newPage(`chrome-extension://${ctx.extId}/options/options.html`);
   await options.evaluate("chrome.storage.sync.set({ language: 'de' })");
   await options.close();
 
-  const page = await ctx.newPage(`chrome-extension://${ctx.extId}/about.html`);
+  const page = await ctx.newPage(`chrome-extension://${ctx.extId}/options/about.html`);
   const info = await page.evaluate(
     "(() => ({ lang: document.documentElement.lang, badge: document.getElementById('version-badge').textContent, images: [...document.images].map((i) => i.naturalWidth > 0) }))()"
   );
@@ -255,7 +255,7 @@ test('manuelle Änderung schaltet das Preset auf Benutzerdefiniert', { skip }, a
   const ctx = await launch();
   t.after(() => ctx.close());
 
-  const page = await ctx.newPage(`chrome-extension://${ctx.extId}/options.html`);
+  const page = await ctx.newPage(`chrome-extension://${ctx.extId}/options/options.html`);
   await page.evaluate(
     "chrome.storage.sync.set({ language: 'de', preset: 'normal', targetSeconds: 240, stepSeconds: 3, intervalSeconds: 6, stepTimeoutMs: 12000, preloadMode: 'paused', preloadUnseen: false })"
   );
@@ -300,8 +300,8 @@ test('Options übernimmt Änderungen aus einem anderen Tab', { skip }, async (t)
   const ctx = await launch();
   t.after(() => ctx.close());
 
-  const first = await ctx.newPage(`chrome-extension://${ctx.extId}/options.html`);
-  const second = await ctx.newPage(`chrome-extension://${ctx.extId}/options.html`);
+  const first = await ctx.newPage(`chrome-extension://${ctx.extId}/options/options.html`);
+  const second = await ctx.newPage(`chrome-extension://${ctx.extId}/options/options.html`);
 
   await first.evaluate("chrome.storage.sync.set({ targetSeconds: 600 })");
   const value = await waitFor(
@@ -324,11 +324,11 @@ test('Popup und About rendern Englisch', { skip }, async (t) => {
   const ctx = await launch();
   t.after(() => ctx.close());
 
-  const options = await ctx.newPage(`chrome-extension://${ctx.extId}/options.html`);
+  const options = await ctx.newPage(`chrome-extension://${ctx.extId}/options/options.html`);
   await options.evaluate("chrome.storage.sync.set({ language: 'en' })");
   await options.close();
 
-  const popup = await ctx.newPage(`chrome-extension://${ctx.extId}/popup.html`);
+  const popup = await ctx.newPage(`chrome-extension://${ctx.extId}/popup/popup.html`);
   const idle = await popup.evaluate(render(BASE));
   assert.equal(idle.label, 'Fill buffer');
 
@@ -338,7 +338,7 @@ test('Popup und About rendern Englisch', { skip }, async (t) => {
   assert.deepEqual(popup.errors, []);
   await popup.close();
 
-  const about = await ctx.newPage(`chrome-extension://${ctx.extId}/about.html`);
+  const about = await ctx.newPage(`chrome-extension://${ctx.extId}/options/about.html`);
   const lang = await about.evaluate('document.documentElement.lang');
   assert.equal(lang, 'en');
   assert.deepEqual(about.errors, []);
@@ -349,7 +349,7 @@ test('Options erhält krumme gespeicherte Werte beim Speichern', { skip }, async
   const ctx = await launch();
   t.after(() => ctx.close());
 
-  const page = await ctx.newPage(`chrome-extension://${ctx.extId}/options.html`);
+  const page = await ctx.newPage(`chrome-extension://${ctx.extId}/options/options.html`);
   await page.evaluate(
     "chrome.storage.sync.set({ language: 'de', targetSeconds: 255, stepTimeoutMs: 12500 })"
   );

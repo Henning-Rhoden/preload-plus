@@ -358,7 +358,7 @@ els.openOptions.addEventListener('click', () => {
 });
 
 els.openAbout.addEventListener('click', () => {
-  chrome.tabs.create({ url: chrome.runtime.getURL('about.html') });
+  chrome.tabs.create({ url: chrome.runtime.getURL('options/about.html') });
 });
 
 chrome.storage.sync.get({ enabled: DEFAULTS.enabled }, ({ enabled }) => {

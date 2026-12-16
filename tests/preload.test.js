@@ -12,9 +12,9 @@ const vm = require('node:vm');
 const { read } = require('./helpers');
 
 const sandbox = { setTimeout, clearTimeout };
-vm.runInNewContext(read('settings.js'), sandbox, { filename: 'settings.js' });
-vm.runInNewContext(read('logic.js'), sandbox, { filename: 'logic.js' });
-vm.runInNewContext(read('preload.js'), sandbox, { filename: 'preload.js' });
+vm.runInNewContext(read('content/settings.js'), sandbox, { filename: 'settings.js' });
+vm.runInNewContext(read('content/logic.js'), sandbox, { filename: 'logic.js' });
+vm.runInNewContext(read('content/preload.js'), sandbox, { filename: 'preload.js' });
 
 const YTP = sandbox.YTP;
 const { createPreload, MIN_VIDEO_SECONDS } = sandbox.YTPPreload;

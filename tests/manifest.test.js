@@ -62,13 +62,12 @@ test('Tastenkürzel sind gültig und in beiden Sprachen erklärt', () => {
 
 test('Content-Scripts laden settings.js, logic.js und preload.js vor content.js', () => {
   const scripts = manifest.content_scripts[0].js;
-  assert.ok(scripts.includes('settings.js'));
-  assert.ok(scripts.includes('logic.js'));
-  assert.ok(scripts.includes('preload.js'));
-  assert.ok(scripts.includes('content.js'));
-  assert.ok(scripts.indexOf('settings.js') < scripts.indexOf('logic.js'));
-  assert.ok(scripts.indexOf('logic.js') < scripts.indexOf('preload.js'));
-  assert.ok(scripts.indexOf('preload.js') < scripts.indexOf('content.js'));
+  for (const name of ['content/settings.js', 'content/logic.js', 'content/preload.js', 'content/content.js']) {
+    assert.ok(scripts.includes(name), name);
+  }
+  assert.ok(scripts.indexOf('content/settings.js') < scripts.indexOf('content/logic.js'));
+  assert.ok(scripts.indexOf('content/logic.js') < scripts.indexOf('content/preload.js'));
+  assert.ok(scripts.indexOf('content/preload.js') < scripts.indexOf('content/content.js'));
 });
 
 test('Standardsprache ist vollständig, jede Nachricht nicht leer', () => {

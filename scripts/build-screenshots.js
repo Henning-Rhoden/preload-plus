@@ -205,7 +205,7 @@ function escapeHtml(value) {
 }
 
 async function setSettings(ctx, language) {
-  const page = await ctx.newPage(`chrome-extension://${ctx.extId}/about.html`);
+  const page = await ctx.newPage(`chrome-extension://${ctx.extId}/options/about.html`);
   await page.evaluate(
     `chrome.storage.sync.set(${JSON.stringify({ ...SETTINGS, language })})`
   );
@@ -240,7 +240,7 @@ async function capturePng(page, clip) {
 async function capturePopup(ctx, state) {
   const page = await preparePage(
     ctx,
-    `chrome-extension://${ctx.extId}/popup.html`,
+    `chrome-extension://${ctx.extId}/popup/popup.html`,
     400,
     900
   );
@@ -267,7 +267,7 @@ async function capturePopup(ctx, state) {
 async function captureOptions(ctx, scroll) {
   const page = await preparePage(
     ctx,
-    `chrome-extension://${ctx.extId}/options.html`,
+    `chrome-extension://${ctx.extId}/options/options.html`,
     800,
     1200
   );

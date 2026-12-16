@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const { read } = require('./helpers');
 
 const sandbox = {};
-vm.runInNewContext(read('logic.js'), sandbox, { filename: 'logic.js' });
+vm.runInNewContext(read('content/logic.js'), sandbox, { filename: 'logic.js' });
 const L = sandbox.YTPL;
 
 /** Baut ein minimales <video>-Objekt mit TimeRanges nach. */

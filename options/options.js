@@ -24,7 +24,7 @@ for (const element of document.querySelectorAll('#version, #version-foot')) {
 }
 
 field('open-about').addEventListener('click', () => {
-  chrome.tabs.create({ url: chrome.runtime.getURL('about.html') });
+  chrome.tabs.create({ url: chrome.runtime.getURL('options/about.html') });
 });
 
 const MINUTES = {

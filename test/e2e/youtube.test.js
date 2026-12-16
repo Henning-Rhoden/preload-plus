@@ -29,7 +29,7 @@ test('Füllen vergrößert den Puffer, setzt fort und stellt die Tab-Pause nach 
   t.after(() => ctx.close());
 
   // Zuerst die Erweiterungsseite, damit YouTube am Ende den aktiven Tab hat.
-  const ext = await ctx.newPage(`chrome-extension://${ctx.extId}/about.html`);
+  const ext = await ctx.newPage(`chrome-extension://${ctx.extId}/options/about.html`);
   const page = await ctx.newPage(VIDEO_URL);
 
   // YouTube ersetzt den Player beim Laden gelegentlich; deshalb im Retry starten.
@@ -164,7 +164,7 @@ test('Nutzer-Seek während des Füllens beendet den Lauf und bleibt erhalten', {
   const ctx = await launch();
   t.after(() => ctx.close());
 
-  const ext = await ctx.newPage(`chrome-extension://${ctx.extId}/about.html`);
+  const ext = await ctx.newPage(`chrome-extension://${ctx.extId}/options/about.html`);
   // Großes Ziel, damit der Fülllauf beim Nutzer-Seek sicher noch läuft.
   await ext.evaluate(
     `chrome.storage.sync.set({ enabled: true, targetSeconds: 600, stepSeconds: 6, intervalSeconds: 2, stepTimeoutMs: 12000, preloadMode: 'paused' })`
@@ -255,7 +255,7 @@ test('Stall-Warnung erscheint bei unterbrochener Wiedergabe', { skip, timeout: 1
   const ctx = await launch();
   t.after(() => ctx.close());
 
-  const ext = await ctx.newPage(`chrome-extension://${ctx.extId}/about.html`);
+  const ext = await ctx.newPage(`chrome-extension://${ctx.extId}/options/about.html`);
   const page = await ctx.newPage(VIDEO_URL);
   // YouTube pausiert programmatische Wiedergaben in der Automatisierung
   // gelegentlich selbst. Für diesen Test bleibt das Video laufen; gefüllt

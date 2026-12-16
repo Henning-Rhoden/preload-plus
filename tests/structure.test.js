@@ -8,7 +8,8 @@ const vm = require('node:vm');
 const { root, read, readJson } = require('./helpers');
 
 test('alle Skripte sind syntaktisch gültig', () => {
-  const scripts = fs.readdirSync(root).filter((file) => file.endsWith('.js'));
+  const scripts = ['background', 'content', 'popup', 'options']
+    .flatMap((dir) => fs.readdirSync(path.join(root, dir)).filter((file) => file.endsWith('.js')).map((file) => `${dir}/${file}`));
   assert.ok(scripts.length >= 7);
   for (const file of scripts) {
     const code = read(file);
@@ -22,7 +23,7 @@ test('die Version ist überall gleich', () => {
   for (const file of ['README.md', 'README.de.md']) {
     assert.ok(read(file).includes(`Version ${version}`), `${file} nennt ${version} nicht`);
   }
-  for (const file of ['popup.html', 'options.html', 'about.html']) {
+  for (const file of ['popup/popup.html', 'options/options.html', 'options/about.html']) {
     const found = [...read(file).matchAll(/v(\d+\.\d+\.\d+)/g)].map((match) => match[1]);
     for (const value of found) {
       assert.equal(value, version, `${file}: v${value}`);
@@ -33,15 +34,15 @@ test('die Version ist überall gleich', () => {
 
 test('keine Debug-Reste und keine Testhaken im Code', () => {
   const scripts = [
-    'background.js',
-    'settings.js',
-    'logic.js',
-    'preload.js',
-    'content.js',
-    'i18n.js',
-    'popup.js',
-    'options.js',
-    'about.js'
+    'background/service-worker.js',
+    'content/settings.js',
+    'content/logic.js',
+    'content/preload.js',
+    'content/content.js',
+    'popup/i18n.js',
+    'popup/popup.js',
+    'options/options.js',
+    'options/about.js'
   ];
   for (const file of scripts) {
     const code = read(file);

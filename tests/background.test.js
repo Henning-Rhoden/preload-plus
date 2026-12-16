@@ -7,7 +7,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { root } = require('./helpers');
 
-const source = fs.readFileSync(path.join(root, 'background.js'), 'utf8');
+const source = fs.readFileSync(path.join(root, 'background', 'service-worker.js'), 'utf8');
 
 function loadWorker({ tabs = null, deferQuery = false } = {}) {
   const calls = [];
