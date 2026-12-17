@@ -3,8 +3,8 @@
 Work through this once, top to bottom.
 
 > The privacy policy is hosted at
-> <https://rhodenhenning-commits.github.io/preload-plus-privacy/>
-> (repository: <https://github.com/rhodenhenning-commits/preload-plus-privacy>).
+> <https://Henning-Rhoden.github.io/preload-plus-privacy/>
+> (repository: <https://github.com/Henning-Rhoden/preload-plus-privacy>).
 > Check that it is reachable and use that URL in the “Privacy policy” field.
 > Everything for the store lives in `store/`; `release/` no longer exists.
 
@@ -70,7 +70,7 @@ Copy the texts from `store/listing.md`; field values are in `dashboard-felder.md
   - [ ] Small promo tile 440×280: `store/assets/promo-440x280.png`
   - [ ] Marquee 1400×560 (optional): `store/assets/marquee-1400x560.png`
 - [ ] Website / support URL: optional
-- [ ] Privacy policy URL: <https://rhodenhenning-commits.github.io/preload-plus-privacy/>
+- [ ] Privacy policy URL: <https://Henning-Rhoden.github.io/preload-plus-privacy/>
 
 ## 5. Privacy practices tab
 

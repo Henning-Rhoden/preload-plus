@@ -69,13 +69,13 @@ No. All code is packaged with the extension; nothing is loaded remotely.
 
 ## Datenschutzerklärung
 
-- Gehostet unter: <https://rhodenhenning-commits.github.io/preload-plus-privacy/>
-- Öffentliches Repo: <https://github.com/rhodenhenning-commits/preload-plus-privacy>
+- Gehostet unter: <https://Henning-Rhoden.github.io/preload-plus-privacy/>
+- Öffentliches Repo: <https://github.com/Henning-Rhoden/preload-plus-privacy>
   (enthält `index.html`, GitHub Pages baut bei jedem Commit automatisch).
 - Quelle im Projekt: `store/privacy/index.html` bzw. `store/privacy/privacy-policy.md`. Bei
   inhaltlichen Änderungen die Seite im Repo ersetzen und beide Dateien angleichen.
 - Die erreichbare URL im Feld „Privacy policy URL“ eintragen:
-  `https://rhodenhenning-commits.github.io/preload-plus-privacy/`
+  `https://Henning-Rhoden.github.io/preload-plus-privacy/`
 - Alternative Ablage: Netlify Drop, GitHub Gist (Raw-Link), eigene Website.
   Die URL muss ohne Anmeldung erreichbar sein und zur Erweiterung passen.
 

@@ -26,8 +26,8 @@ build and is not committed. `store/` stays the Chrome Web Store package.
 ## Order
 
 1. **Privacy policy.** Hosted at
-   <https://rhodenhenning-commits.github.io/preload-plus-privacy/>
-   (repository: <https://github.com/rhodenhenning-commits/preload-plus-privacy>).
+   <https://Henning-Rhoden.github.io/preload-plus-privacy/>
+   (repository: <https://github.com/Henning-Rhoden/preload-plus-privacy>).
    The policy is browser-neutral and also applies to Edge. Check that it is
    reachable and enter that URL as **Privacy policy URL**.
 2. **Account.** Sign in at

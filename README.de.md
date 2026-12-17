@@ -1,6 +1,6 @@
 # Preload+
 
-> ### ⬇ [Preload+ herunterladen](https://github.com/rhodenhenning-commits/preload-plus/releases/latest) · [Schritt-für-Schritt-Anleitung](INSTALLATION.de.md)
+> ### ⬇ [Preload+ herunterladen](https://github.com/Henning-Rhoden/preload-plus/releases/latest) · [Schritt-für-Schritt-Anleitung](INSTALLATION.de.md)
 >
 > Noch nicht im Chrome Web Store oder in den Microsoft Edge Add-ons. ZIP
 > entpacken, `chrome://extensions`, `brave://extensions` oder
@@ -17,7 +17,7 @@ dazu bringt, deutlich mehr als die üblichen 10–25 Sekunden vorzuladen. Sie nu
 kurze, vorsichtige Sprünge, eine adaptive Sprungweite und ein Freeze-Frame-Overlay
 – ohne Downloads, ohne externe Server, ohne Telemetrie.
 
-[![tests](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml)
+[![tests](https://github.com/Henning-Rhoden/preload-plus/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Henning-Rhoden/preload-plus/actions/workflows/tests.yml)
 [![Version 1.12.2](https://img.shields.io/badge/version-1.12.2-blue)](manifest.json)
 [![license](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE.md)
 [![Manifest V3](https://img.shields.io/badge/manifest-v3-8a2be2)](manifest.json)

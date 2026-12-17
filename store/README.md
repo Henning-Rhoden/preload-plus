@@ -24,8 +24,8 @@ package lives in `store/edge/`.
 ## Order
 
 1. **Privacy policy.** Hosted at
-   <https://rhodenhenning-commits.github.io/preload-plus-privacy/>
-   (repository: <https://github.com/rhodenhenning-commits/preload-plus-privacy>).
+   <https://Henning-Rhoden.github.io/preload-plus-privacy/>
+   (repository: <https://github.com/Henning-Rhoden/preload-plus-privacy>).
    Check that it is reachable and enter that URL as “Privacy policy URL”.
 2. **Prepare the account.** Developer account, 5 USD fee, verify the email,
    complete the EU trader declaration (`dashboard-felder.md`).

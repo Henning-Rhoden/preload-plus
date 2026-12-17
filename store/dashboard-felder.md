@@ -17,7 +17,7 @@ Werte zum direkten Übernehmen in das Chrome Web Store Developer Dashboard. Das 
 | Kontakt-E-Mail | `rhodenhenning@gmail.com` |
 | Website | leer lassen (optional) |
 | Support-URL | leer lassen; Support läuft über die Kontaktadresse |
-| Datenschutz-URL | `https://rhodenhenning-commits.github.io/preload-plus-privacy/` |
+| Datenschutz-URL | `https://Henning-Rhoden.github.io/preload-plus-privacy/` |
 
 ## Händlerstatus (EU)
 

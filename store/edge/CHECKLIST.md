@@ -3,15 +3,15 @@
 Work through this once, top to bottom.
 
 > The privacy policy is hosted at
-> <https://rhodenhenning-commits.github.io/preload-plus-privacy/>
-> (repository: <https://github.com/rhodenhenning-commits/preload-plus-privacy>).
+> <https://Henning-Rhoden.github.io/preload-plus-privacy/>
+> (repository: <https://github.com/Henning-Rhoden/preload-plus-privacy>).
 > Check that it is reachable and use that URL in the **Privacy policy** field.
 > Everything for Edge lives in `store/edge/`; screenshots and promo graphics are
 > shared with `store/`.
 
 ## 0. Before anything else
 
-- [ ] Check that <https://rhodenhenning-commits.github.io/preload-plus-privacy/>
+- [ ] Check that <https://Henning-Rhoden.github.io/preload-plus-privacy/>
       is reachable without a login.
 - [ ] Contact email `rhodenhenning@gmail.com` is verified in the Microsoft
       account.
@@ -92,7 +92,7 @@ Copy the texts from `store/edge/listing.md`.
       `video buffer`, `slow connection`, `buffering`
 - [ ] Support contact: `rhodenhenning@gmail.com`
 - [ ] Privacy policy URL:
-      <https://rhodenhenning-commits.github.io/preload-plus-privacy/>
+      <https://Henning-Rhoden.github.io/preload-plus-privacy/>
 - [ ] “What's new in 1.12.2” from `listing.md`
 
 ## 6. Submit and wait

@@ -1,6 +1,6 @@
 # Preload+
 
-> ### ⬇ [Download Preload+](https://github.com/rhodenhenning-commits/preload-plus/releases/latest) · [Step-by-step installation guide](INSTALLATION.de.md) (German)
+> ### ⬇ [Download Preload+](https://github.com/Henning-Rhoden/preload-plus/releases/latest) · [Step-by-step installation guide](INSTALLATION.de.md) (German)
 >
 > Not in the Chrome Web Store or the Microsoft Edge Add-ons yet. Unpack the
 > ZIP, open `chrome://extensions`, `brave://extensions` or
@@ -17,7 +17,7 @@ to buffer well beyond its usual 10–25 seconds. It uses short, careful seeks, a
 adaptive hop size and a freeze-frame overlay – no downloads, no external servers,
 no telemetry.
 
-[![tests](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/rhodenhenning-commits/preload-plus/actions/workflows/tests.yml)
+[![tests](https://github.com/Henning-Rhoden/preload-plus/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Henning-Rhoden/preload-plus/actions/workflows/tests.yml)
 [![Version 1.12.2](https://img.shields.io/badge/version-1.12.2-blue)](manifest.json)
 [![license](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE.md)
 [![Manifest V3](https://img.shields.io/badge/manifest-v3-8a2be2)](manifest.json)

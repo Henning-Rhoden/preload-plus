@@ -17,7 +17,7 @@ Werte zum direkten Übernehmen in das Microsoft Edge Add-ons Partner Center.
 | Altersfreigabe / Mature content | `Nein` |
 | Support-Kontakt | `rhodenhenning@gmail.com` |
 | Website | optional; leer lassen oder GitHub-Repo |
-| Datenschutz-URL | `https://rhodenhenning-commits.github.io/preload-plus-privacy/` |
+| Datenschutz-URL | `https://Henning-Rhoden.github.io/preload-plus-privacy/` |
 
 ## Store-Listing (pro Sprache)
 

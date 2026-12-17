@@ -9,7 +9,7 @@ Die Bilder unten stammen aus Chrome. In Brave und Edge sieht es genauso aus.
 
 ## 1. Datei herunterladen
 
-Öffne **https://github.com/rhodenhenning-commits/preload-plus/releases/latest**
+Öffne **https://github.com/Henning-Rhoden/preload-plus/releases/latest**
 und klicke unter **Assets** auf **`preload-plus-1.12.2-install.zip`**.
 
 Die Datei landet in deinem Download-Ordner. Die vielen anderen Dateien auf

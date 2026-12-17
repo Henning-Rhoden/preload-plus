@@ -3,8 +3,8 @@
 Copy the blocks below into the Developer Dashboard.
 
 > **Note:** The privacy policy is hosted at
-> <https://rhodenhenning-commits.github.io/preload-plus-privacy/>
-> (repository: <https://github.com/rhodenhenning-commits/preload-plus-privacy>).
+> <https://Henning-Rhoden.github.io/preload-plus-privacy/>
+> (repository: <https://github.com/Henning-Rhoden/preload-plus-privacy>).
 > Use that URL in the Privacy policy field. Support runs through the contact
 > email.
 
@@ -15,7 +15,7 @@ Copy the blocks below into the Developer Dashboard.
 - **Language:** German (add English as a second listing language)
 - **Website / support URL:** (optional – leave empty or add later)
 - **Contact:** rhodenhenning@gmail.com
-- **Privacy policy URL:** https://rhodenhenning-commits.github.io/preload-plus-privacy/
+- **Privacy policy URL:** https://Henning-Rhoden.github.io/preload-plus-privacy/
 
 ### Single purpose (required)
 

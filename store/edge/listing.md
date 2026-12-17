@@ -5,7 +5,7 @@ Beschreibungen sind auf Deutsch und Englisch; die Kurzbeschreibung kommt aus
 `manifest.json` (`extDescription`).
 
 > **Hinweis:** Die Datenschutzerklärung liegt unter
-> <https://rhodenhenning-commits.github.io/preload-plus-privacy/>. Diese URL im
+> <https://Henning-Rhoden.github.io/preload-plus-privacy/>. Diese URL im
 > Feld **Privacy policy URL** eintragen.
 
 ## Gemeinsame Felder
@@ -16,7 +16,7 @@ Beschreibungen sind auf Deutsch und Englisch; die Kurzbeschreibung kommt aus
 - **Languages:** German, English
 - **Website:** optional (leer lassen oder GitHub-Repo eintragen)
 - **Support contact detail:** rhodenhenning@gmail.com
-- **Privacy policy URL:** https://rhodenhenning-commits.github.io/preload-plus-privacy/
+- **Privacy policy URL:** https://Henning-Rhoden.github.io/preload-plus-privacy/
 - **Mature content:** No
 - **Short description (DE, aus dem Manifest):**
   `Lädt YouTube-Videos über den Standard-Puffer hinaus – für Chrome, Brave und Edge.`

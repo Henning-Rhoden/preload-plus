@@ -85,9 +85,9 @@ Note: Chromium caps the media buffer at roughly 150 MB. On long videos at high r
 
 ## Datenschutzerklärung
 
-- URL: <https://rhodenhenning-commits.github.io/preload-plus-privacy/>
+- URL: <https://Henning-Rhoden.github.io/preload-plus-privacy/>
 - öffentliches Repository:
-  <https://github.com/rhodenhenning-commits/preload-plus-privacy>
+  <https://github.com/Henning-Rhoden/preload-plus-privacy>
 - Quelle im Projekt: `store/privacy/index.html` und
   `store/privacy/privacy-policy.md` (browserneutral, gilt auch für Edge).
 
