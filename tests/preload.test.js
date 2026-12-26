@@ -309,6 +309,52 @@ test('eine Puffer-Verdrängung wird repariert und beendet das Vorladen sauber', 
   assert.equal(engine.status().bufferLimit, true);
 });
 
+test('eine Ausnahme beim Rücksprung lässt den Sprung nicht hängen', async () => {
+  const video = makeVideo({
+    onSeek: (v, value, ranges) => {
+      if (value === 20) throw new Error('Seek abgelehnt');
+      extendBuffer(v, value, ranges);
+    }
+  });
+  const state = makeState();
+  const engine = makeEngine(state, video);
+
+  await assert.rejects(engine.jumpOnce(), /Seek abgelehnt/);
+  assert.equal(state.jumpInProgress, false, 'Sprung ist beendet');
+  assert.equal(state.jumpOrigin, null);
+  assert.equal(state.lastJumpResult, 'error');
+  assert.equal(state.freezeCanvas, null, 'kein hängendes Overlay');
+  assert.notEqual(engine.blockReason(), 'busy');
+});
+
+test('manuelles Füllen setzt die Wiedergabe automatisch fort', async () => {
+  const video = makeVideo({ start: 20, ranges: [[0, 40]], onSeek: extendBuffer });
+  video.paused = false;
+  const state = makeState({ settings: { targetSeconds: 30 } });
+  const engine = makeEngine(state, video);
+
+  await engine.fillBuffer();
+
+  assert.ok(state.lastFill, 'Füllergebnis vorhanden');
+  assert.equal(state.lastFill.result, 'full');
+  assert.equal(state.lastFill.resumed, true, 'Resume-Status ist wahr');
+  assert.equal(video.paused, false, 'Wiedergabe läuft wieder');
+});
+
+test('manuelles Füllen meldet eine verweigerte Wiedergabe', async () => {
+  const video = makeVideo({ start: 20, ranges: [[0, 40]], onSeek: extendBuffer });
+  video.paused = false;
+  video.play = () => Promise.reject(new Error('vom Player abgelehnt'));
+  const state = makeState({ settings: { targetSeconds: 30 } });
+  const engine = makeEngine(state, video);
+
+  await engine.fillBuffer();
+
+  assert.ok(state.lastFill, 'Füllergebnis vorhanden');
+  assert.equal(state.lastFill.resumed, false, 'Resume-Fehler wird gemeldet');
+  assert.equal(video.paused, true);
+});
+
 test('an der Speichergrenze wird kein weiterer Sprung gestartet', async () => {
   let seeks = 0;
   const video = makeVideo({

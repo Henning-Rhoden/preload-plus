@@ -15,6 +15,7 @@
     isDataSaverActive,
     classifyPlayPause,
     classifySeek,
+    isEditableTarget,
     STALL_GRACE_MS
   } = globalThis.YTPL;
 
@@ -315,6 +316,39 @@
   }
 
   /**
+   * YouTube kann das <video>-Element austauschen. Der DOM-Beobachter erkennt
+   * das sofort, damit die Listener nicht erst beim nächsten Tick (bis zu 1 s
+   * später) am neuen Element hängen.
+   */
+  function observeVideoElementChanges() {
+    if (typeof MutationObserver !== 'function') return;
+    const root = document.documentElement;
+    if (!root) return;
+    const touchesVideo = (node) => {
+      if (!node || node.nodeType !== 1) return false;
+      if (node.tagName === 'VIDEO') return true;
+      return typeof node.querySelector === 'function' && Boolean(node.querySelector('video'));
+    };
+    const observer = new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) {
+          if (touchesVideo(node)) {
+            currentVideo();
+            return;
+          }
+        }
+        for (const node of mutation.removedNodes) {
+          if (touchesVideo(node)) {
+            currentVideo();
+            return;
+          }
+        }
+      }
+    });
+    observer.observe(root, { childList: true, subtree: true });
+  }
+
+  /**
    * Merkt sich, ob das Video im sichtbaren Bereich liegt. Ist es weggescrollt,
    * fällt ein Sprung niemandem auf – das erlaubt Vorladen ohne Ruckler.
    */
@@ -366,7 +400,16 @@
    * Signal lässt sich ein Nutzer-Seek nicht von einem internen Player-Seek
    * unterscheiden – der Rücksprung würde dann fälschlich ausbleiben.
    */
-  function markUserInput() {
+  function markUserInput(event) {
+    // Tippen in Formularfeldern (Suche, Kommentare, Chat) ist keine
+    // Player-Eingabe und darf einen laufenden Sprung nicht beeinflussen.
+    const target = event && event.target;
+    if (
+      target &&
+      isEditableTarget({ tagName: target.tagName, isContentEditable: target.isContentEditable })
+    ) {
+      return;
+    }
     state.lastUserInputAt = Date.now();
   }
 
@@ -542,5 +585,6 @@
   // Leichtgewichtiger Fallback; wird bei verwaistem Script gestoppt.
   state.fallbackTimer = setInterval(updateTicker, 8000);
 
+  observeVideoElementChanges();
   updateTicker();
 })();

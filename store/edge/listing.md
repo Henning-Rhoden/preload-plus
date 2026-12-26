@@ -11,7 +11,7 @@ Beschreibungen sind auf Deutsch und Englisch; die Kurzbeschreibung kommt aus
 ## Gemeinsame Felder
 
 - **Extension name:** Preload+
-- **Version:** 1.12.2
+- **Version:** 1.13.0
 - **Category:** Productivity
 - **Languages:** German, English
 - **Website:** optional (leer lassen oder GitHub-Repo eintragen)
@@ -44,7 +44,7 @@ Videodaten auf YouTube-Watch-Seiten vorladen, damit die Wiedergabe bei langsamen
   ```
   Stores the extension's settings (buffer target, hop size, switches, language, preset) via chrome.storage so they persist and can sync with the browser.
   ```
-- Host permissions `*://www.youtube.com/*` and `*://youtube.com/*`:
+- Host permissions `https://www.youtube.com/*` and `https://youtube.com/*`:
   ```
   The extension only works on YouTube watch pages. The content script has to run there to observe the video buffer and trigger the short preload seeks.
   ```
@@ -115,12 +115,13 @@ No telemetry, no analytics, no external servers. Settings are stored in the brow
 5. `screenshots/en/05-video-end.jpg` – "Buffered to the end of the video"
 6. `screenshots/en/06-buffer-limit.jpg` – "More buffer is not always possible"
 
-### What's new in 1.12.2
+### What's new in 1.13.0
 
 ```
-• Stops cleanly at Chromium's buffer limit instead of jumping back and forth: restores the buffer at the playback position, then stops automatic preloading and explains the limit.
-• Works in Chrome, Brave and Microsoft Edge; Edge store package added.
-• More reliable return to your position after a hop, including a still frame that follows player size or scroll changes.
+• Cleanup after a failed return seek: the hop always ends, so the tab no longer stays stuck on "busy".
+• Listeners re-attach instantly when YouTube swaps the video element.
+• Typing in search, comment and other form fields no longer counts as player input.
+• Host permissions now HTTPS-only for YouTube.
 ```
 
 ---
@@ -177,10 +178,11 @@ Keine Telemetrie, keine Analyse, keine externen Server. Einstellungen liegen im 
 5. `screenshots/de/05-video-end.jpg` – „Bis zum Videoende durchgepuffert“
 6. `screenshots/de/06-buffer-limit.jpg` – „Mehr Puffer geht nicht immer“
 
-### Was ist neu in 1.12.2
+### Was ist neu in 1.13.0
 
 ```
-• Stoppt an der Puffergrenze sauber, statt hin und her zu springen: stellt den Puffer an der Abspielposition wieder her, beendet dann das automatische Vorladen und erklärt die Grenze.
-• Funktioniert in Chrome, Brave und Microsoft Edge; Edge-Store-Paket ergänzt.
-• Zuverlässigere Rückkehr an deine Position nach einem Sprung – das Standbild folgt jetzt auch Größen- und Scroll-Änderungen des Players.
+• Aufräumen nach einem fehlgeschlagenen Rücksprung: Der Sprung endet immer, der Tab bleibt nicht mehr auf „busy“ hängen.
+• Listener hängen sofort am neuen Video-Element, wenn YouTube es austauscht.
+• Tippen in Suche, Kommentaren oder anderen Formularfeldern zählt nicht mehr als Player-Eingabe.
+• Host-Berechtigungen nur noch für HTTPS.
 ```

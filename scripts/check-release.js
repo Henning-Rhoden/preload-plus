@@ -179,6 +179,47 @@ for (const file of storeDocs) {
 }
 check(!exists('release'), 'Veralteter release/-Ordner existiert noch');
 
+// Doku-Parität: Deutsch und Englisch müssen dieselbe Struktur haben, sonst
+// fehlt eine Ergänzung in einer Sprache unbemerkt.
+function countMatches(text, pattern) {
+  return (text.match(pattern) || []).length;
+}
+
+const readmeEn = read('README.md');
+const readmeDe = read('README.de.md');
+const parityChecks = [
+  ['##-Überschriften', /^## /gm],
+  ['Funktionspunkte', /^- \*\*/gm],
+  ['Code-Zäune', /^```/gm],
+  ['Tabellenzeilen', /^\|/gm]
+];
+for (const [label, pattern] of parityChecks) {
+  const en = countMatches(readmeEn, pattern);
+  const de = countMatches(readmeDe, pattern);
+  check(en === de, `README.md und README.de.md weichen ab: ${label} (${en} vs ${de})`);
+}
+
+// Store-Texte: „What's new“ muss in beiden Listing-Dateien die aktuelle
+// Version nennen; die Host-Berechtigungen in den Unterlagen müssen zum
+// Manifest passen (aktuell nur HTTPS).
+for (const file of ['store/listing.md', 'store/edge/listing.md']) {
+  check(
+    read(file).includes(`What's new in ${version}`),
+    `${file} nennt nicht "What's new in ${version}"`
+  );
+}
+for (const file of [
+  'store/privacy-practices.md',
+  'store/listing.md',
+  'store/edge/privacy-practices.md',
+  'store/edge/listing.md',
+  'store/edge/CHECKLIST.md'
+]) {
+  for (const host of manifest.host_permissions) {
+    check(read(file).includes(host), `${file} nennt die Host-Berechtigung ${host} nicht`);
+  }
+}
+
 const zips = [
   `dist/preload-plus-${version}-install.zip`,
   `dist/preload-plus-${version}-edge-install.zip`

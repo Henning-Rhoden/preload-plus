@@ -15,7 +15,7 @@ Work through this once, top to bottom.
       is reachable without a login.
 - [ ] Contact email `rhodenhenning@gmail.com` is verified in the Microsoft
       account.
-- [ ] Version is `1.12.2` in `manifest.json` and `package.json`.
+- [ ] Version is `1.13.0` in `manifest.json` and `package.json`.
 
 ## 1. Developer account
 
@@ -34,15 +34,15 @@ npm run build
 npm run check:release
 ```
 
-`npm run build` writes `dist/preload-plus-1.12.2-install/` and
-`dist/preload-plus-1.12.2-edge-install.zip`, re-reads the archive and checks every
+`npm run build` writes `dist/preload-plus-1.13.0-install/` and
+`dist/preload-plus-1.13.0-edge-install.zip`, re-reads the archive and checks every
 entry and its size. The ZIP is a build output and is not committed to Git.
 
 Check before uploading:
 
 - [ ] `manifest.json` is at the ZIP root (not inside a folder).
 - [ ] No `store/`, `tests/`, `.git/` or `node_modules/` in the ZIP.
-- [ ] The version in the ZIP matches the listing (`1.12.2`).
+- [ ] The version in the ZIP matches the listing (`1.13.0`).
 - [ ] `npm run check:release` passes (version, docs, screenshots, Store files).
 - [ ] Screenshots show the current UI/version; regenerate if needed with
       `xvfb-run -a npm run screenshots` from the current UI.
@@ -50,7 +50,7 @@ Check before uploading:
 ## 3. Upload and properties
 
 - [ ] Partner Center → Microsoft Edge → **New extension** or **New submission**
-      → upload `dist/preload-plus-1.12.2-edge-install.zip`.
+      → upload `dist/preload-plus-1.13.0-edge-install.zip`.
 - [ ] Wait for automatic package validation.
 - [ ] **Properties** tab:
   - [ ] Category: **Productivity**
@@ -64,8 +64,8 @@ Copy the answers from `store/edge/privacy-practices.md`:
 
 - [ ] Single purpose
 - [ ] Permission justification for `storage`
-- [ ] Permission justification for `*://www.youtube.com/*` and
-      `*://youtube.com/*`
+- [ ] Permission justification for `https://www.youtube.com/*` and
+      `https://youtube.com/*`
 - [ ] Data usage: **no data collected, stored remotely, sold or shared**
 - [ ] Remote code: **No**
 - [ ] Certification notes: use the concrete review steps from
@@ -93,7 +93,7 @@ Copy the texts from `store/edge/listing.md`.
 - [ ] Support contact: `rhodenhenning@gmail.com`
 - [ ] Privacy policy URL:
       <https://Henning-Rhoden.github.io/preload-plus-privacy/>
-- [ ] “What's new in 1.12.2” from `listing.md`
+- [ ] “What's new in 1.13.0” from `listing.md`
 
 ## 6. Submit and wait
 

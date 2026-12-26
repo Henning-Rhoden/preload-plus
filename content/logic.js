@@ -343,6 +343,17 @@
   }
 
   /**
+   * Ein Tastendruck oder Klick in einem Formularfeld ist keine Player-Eingabe.
+   * Tippen in Kommentar-, Such- oder anderen Eingabefeldern darf einen
+   * laufenden Sprung nicht als Nutzereingabe werten.
+   */
+  function isEditableTarget({ tagName, isContentEditable } = {}) {
+    const tag = String(tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
+    return Boolean(isContentEditable);
+  }
+
+  /**
    * Eine Warnung ist nur sinnvoll, solange die Wiedergabe tatsächlich läuft.
    * Pausiert der Nutzer, ist ein kleiner Puffer gewollt; während eines eigenen
    * Sprungs wären knapper Puffer und Stocken falsche Alarme.
@@ -423,6 +434,7 @@
     isDataSaverActive,
     classifyPlayPause,
     classifySeek,
+    isEditableTarget,
     bufferWarning
   });
 })();

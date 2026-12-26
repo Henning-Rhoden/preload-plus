@@ -26,7 +26,7 @@ Copy the blocks below into the Developer Dashboard.
 
 - `storage`: "Stores the extension's settings (buffer target, hop size, switches,
   language, preset) via chrome.storage, so they persist and can sync with the browser."
-- Host permissions `*://www.youtube.com/*` and `*://youtube.com/*`: "The
+- Host permissions `https://www.youtube.com/*` and `https://youtube.com/*`: "The
   extension only works on YouTube watch pages. The content script has to run
   there to observe the video buffer and trigger the short preload seeks."
 
@@ -42,11 +42,12 @@ Copy the blocks below into the Developer Dashboard.
 ### What's new (500 characters max)
 
 ```
-What's new in 1.12.2
+What's new in 1.13.0
 
-• Stops cleanly at Chromium's buffer limit instead of jumping back and forth: restores the buffer at the playback position, then stops automatic preloading and explains the limit.
-• Works in Chrome, Brave and Microsoft Edge; Edge store package added.
-• More reliable return to your position after a hop, including a still frame that follows player size or scroll changes.
+• Cleanup after a failed return seek: the hop always ends, so the tab no longer stays stuck on "busy".
+• Listeners re-attach instantly when YouTube swaps the video element.
+• Typing in search, comment and other form fields no longer counts as player input.
+• Host permissions now HTTPS-only for YouTube.
 ```
 
 ---
@@ -197,9 +198,10 @@ und Demo im Ordner; der Store erlaubt höchstens fünf Screenshots.
 ## „Was ist neu?“ (max. 500 Zeichen)
 
 ```
-Neu in 1.12.2
+Neu in 1.13.0
 
-• Stoppt an der Puffergrenze sauber, statt hin und her zu springen: stellt den Puffer an der Abspielposition wieder her, beendet dann das automatische Vorladen und erklärt die Grenze.
-• Funktioniert in Chrome, Brave und Microsoft Edge; Edge-Store-Paket ergänzt.
-• Zuverlässigere Rückkehr an deine Position nach einem Sprung – das Standbild folgt jetzt auch Größen- und Scroll-Änderungen des Players.
+• Aufräumen nach einem fehlgeschlagenen Rücksprung: Der Sprung endet immer, der Tab bleibt nicht mehr auf „busy“ hängen.
+• Listener hängen sofort am neuen Video-Element, wenn YouTube es austauscht.
+• Tippen in Suche, Kommentaren oder anderen Formularfeldern zählt nicht mehr als Player-Eingabe.
+• Host-Berechtigungen nur noch für HTTPS.
 ```

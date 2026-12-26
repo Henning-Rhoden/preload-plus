@@ -18,7 +18,7 @@ adaptive hop size and a freeze-frame overlay – no downloads, no external serve
 no telemetry.
 
 [![tests](https://github.com/Henning-Rhoden/preload-plus/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Henning-Rhoden/preload-plus/actions/workflows/tests.yml)
-[![Version 1.12.2](https://img.shields.io/badge/version-1.12.2-blue)](manifest.json)
+[![Version 1.13.0](https://img.shields.io/badge/version-1.13.0-blue)](manifest.json)
 [![license](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE.md)
 [![Manifest V3](https://img.shields.io/badge/manifest-v3-8a2be2)](manifest.json)
 [![Chrome, Brave & Edge](https://img.shields.io/badge/browser-Chrome%20%7C%20Brave%20%7C%20Edge-f56a4a)](#installation)
@@ -93,6 +93,10 @@ player to fetch more of what it is already streaming.
 - **Real user input wins** – a seek or play/pause you perform during a hop is
   respected; seeks the player triggers itself (quality switch, stream restart)
   no longer block the return, so the video cannot be left at the far buffer point
+- **Form fields do not count as input** – typing in the search, comments or
+  other form fields leaves a running hop untouched
+- **Video element swap detected at once** – when YouTube replaces the `<video>`
+  element, the listeners attach immediately instead of on the next tick
 - **Cooldown after real user input** (seek, play, pause) to stay out of the way
 - **Skips ads, live streams, Shorts and videos under two minutes**
 - **Smarter preloading while the video is not visible** (background tab or
@@ -154,8 +158,8 @@ The Chrome Web Store package (listing, checklist, dashboard fields, privacy
 policy, screenshots, promo tile) lives in `store/`. The Edge package with a
 300×300 logo, listing, checklist and certification notes lives in
 `store/edge/`. `npm run build` cleans `dist/` and writes two identical upload
-ZIPs: `preload-plus-1.12.2-install.zip` and
-`preload-plus-1.12.2-edge-install.zip`; they are not committed. Until a listing
+ZIPs: `preload-plus-1.13.0-install.zip` and
+`preload-plus-1.13.0-edge-install.zip`; they are not committed. Until a listing
 is live, install the extension unpacked as described above.
 
 ## Usage
@@ -383,15 +387,20 @@ The Node tests cover settings normalisation, preset ranges and detection, the
 manifest, locale parity, placeholders and map keys, HTML ids, file references,
 the per-tab badge, the pure buffer, jump and timing calculations in `logic.js`
 (watch-page detection, data saver, seek and play/pause classification), the
-jump engine in `preload.js` against a simulated video, and the allow-list
+jump engine in `preload.js` against a simulated video, the page wiring in
+`content.js` against a fake DOM with controllable timers (video listeners,
+stall warning, video element swap, badge, tab pause), and the allow-list
 markup rendering in `i18n.js`. The engine test also covers a player-internal
-seek during a hop and a genuine user seek. Test files are discovered
+seek during a hop, a genuine user seek, cleanup after an error and the
+auto-resume after filling (success and refusal). Test files are discovered
 automatically from `tests/*.test.js`. The
 browser tests render the three pages in German and English, check the fill
 states, end-of-video progress, data-saver/hidden hints and the preset/custom
 switch; they need a local Brave or Chrome (path in `BROWSER_PATH`, default
-`brave-browser`). The UI tests run in CI on Node 22 under Xvfb and fail instead
-of skipping if no browser is available.
+`brave-browser`). Branded Google Chrome 137 and newer ignores
+`--load-extension`; for the browser tests use Brave, Chromium or Chrome for
+Testing and point `BROWSER_PATH` at it. The UI tests run in CI on Node 22 under
+Xvfb and fail instead of skipping if no browser is available.
 `npm run test:e2e:youtube` additionally checks a real watch page (network
 required) for buffer growth, auto-resume, tab-pause persistence after a reload,
 the stall warning and a user seek during filling; it stays manual. The store

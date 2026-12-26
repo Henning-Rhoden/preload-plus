@@ -453,10 +453,13 @@
     "message": "Erklärt im Popup, warum gerade nicht vorgeladen wird – etwa Datensparmodus oder ein unsichtbares Video"
   },
   "feature20": {
-    "message": "Nutzer-Eingaben haben Vorrang: Player-interne Seeks gelten nicht als Nutzeraktion und verhindern den Rücksprung nicht"
+    "message": "Nutzer-Eingaben haben Vorrang: Player-interne Seeks gelten nicht als Nutzeraktion und verhindern den Rücksprung nicht; Tippen in Formularfeldern zählt nicht als Player-Eingabe"
   },
   "feature21": {
     "message": "Am Videoende wird kein sinnloser Sprung mehr versucht; die Restlaufzeit gilt als vollständig gepuffert"
+  },
+  "feature22": {
+    "message": "Erkennt sofort, wenn YouTube das Video-Element austauscht, und hängt die Listener ohne Verzögerung neu an"
   },
   "networkLabel": {
     "message": "Netz"

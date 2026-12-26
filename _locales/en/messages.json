@@ -453,10 +453,13 @@
     "message": "Explains in the popup why automatic preloading is paused – for example data saver or an invisible video"
   },
   "feature20": {
-    "message": "User input wins: seeks triggered by the player itself are not treated as user actions and no longer block the return seek"
+    "message": "User input wins: seeks triggered by the player itself are not treated as user actions and no longer block the return seek; typing in form fields does not count as player input"
   },
   "feature21": {
     "message": "No pointless hop at the end of a video; the remaining runtime counts as fully buffered"
+  },
+  "feature22": {
+    "message": "Detects immediately when YouTube swaps the video element and re-attaches the listeners without delay"
   },
   "networkLabel": {
     "message": "Network"

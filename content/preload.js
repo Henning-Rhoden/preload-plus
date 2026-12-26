@@ -442,34 +442,45 @@
         buffered = await waitForBuffer(v, target, holdMs, wasPaused ? () => !v.paused : null);
         abortedByPlay = wasPaused && !buffered && !v.paused;
         if (buffered && wasPaused) await sleep(200);
+      } catch (error) {
+        state.lastJumpResult = 'error';
+        throw error;
       } finally {
-        const restore = await restoreOrigin(v, { origin, target, jumpStartedAt });
-        // Ein Nutzer-Play während des Sprungs darf nicht wieder pausiert werden.
-        const userActed = state.lastUserActionAt > jumpStartedAt;
-        if (wasPaused && restore && !userActed && !v.paused) {
-          state.expectedPlayPause = { paused: true, until: Date.now() + SELF_ACTION_WINDOW_MS };
-          v.pause();
+        // Aufräumen darf nie ausfallen: Auch wenn restoreOrigin oder recordHop
+        // werfen, muss der Sprung beendet und das Overlay entfernt werden.
+        // Sonst bleibt der Tab für immer auf "busy" blockiert.
+        try {
+          const restore = await restoreOrigin(v, { origin, target, jumpStartedAt });
+          // Ein Nutzer-Play während des Sprungs darf nicht wieder pausiert werden.
+          const userActed = state.lastUserActionAt > jumpStartedAt;
+          if (wasPaused && restore && !userActed && !v.paused) {
+            state.expectedPlayPause = { paused: true, until: Date.now() + SELF_ACTION_WINDOW_MS };
+            v.pause();
+          }
+          // Nur zurücksetzen, wenn der Nutzer während des Sprungs nicht selbst stummgeschaltet hat.
+          if (mutedByUs && state.lastVolumeActionAt <= jumpStartedAt) {
+            state.suppressVolumeUntil = Date.now() + 300;
+            v.muted = wasMuted;
+          }
+          recordHop({
+            v,
+            origin,
+            aheadBefore,
+            buffered,
+            abortedByPlay,
+            endClamped,
+            restore,
+            jumpStartedAt
+          });
+        } catch (error) {
+          state.lastJumpResult = 'error';
+          throw error;
+        } finally {
+          removeFreezeFrame();
+          state.jumpInProgress = false;
+          state.jumpOrigin = null;
+          reportBadge();
         }
-        // Nur zurücksetzen, wenn der Nutzer während des Sprungs nicht selbst stummgeschaltet hat.
-        if (mutedByUs && state.lastVolumeActionAt <= jumpStartedAt) {
-          state.suppressVolumeUntil = Date.now() + 300;
-          v.muted = wasMuted;
-        }
-        removeFreezeFrame();
-
-        recordHop({
-          v,
-          origin,
-          aheadBefore,
-          buffered,
-          abortedByPlay,
-          endClamped,
-          restore,
-          jumpStartedAt
-        });
-        state.jumpInProgress = false;
-        state.jumpOrigin = null;
-        reportBadge();
       }
       return state.lastJumpResult;
     }

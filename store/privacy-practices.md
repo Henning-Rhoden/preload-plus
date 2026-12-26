@@ -29,7 +29,7 @@ Sprache, Voreinstellung) über chrome.storage, damit sie erhalten bleiben und mi
 dem Browser synchronisiert werden können.
 ```
 
-### Host-Berechtigung `*://www.youtube.com/*` und `*://youtube.com/*`
+### Host-Berechtigung `https://www.youtube.com/*` und `https://youtube.com/*`
 
 ```
 The extension only works on YouTube watch pages. The content script has to run

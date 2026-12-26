@@ -32,7 +32,7 @@ Deutsch:
 Speichert die Einstellungen der Erweiterung (Zielpuffer, Sprungweite, Schalter, Sprache, Voreinstellung) über chrome.storage, damit sie erhalten bleiben und mit dem Browser synchronisiert werden können.
 ```
 
-### Host-Berechtigung `*://www.youtube.com/*` und `*://youtube.com/*`
+### Host-Berechtigung `https://www.youtube.com/*` und `https://youtube.com/*`
 
 Englisch:
 

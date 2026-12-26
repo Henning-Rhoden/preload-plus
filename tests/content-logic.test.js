@@ -321,6 +321,17 @@ test('shouldRestoreAfterHop schützt nur echte Nutzereingaben', () => {
   assert.equal(L.shouldRestoreAfterHop({}), false);
 });
 
+test('isEditableTarget trennt Formularfelder von Player-Eingaben', () => {
+  assert.equal(L.isEditableTarget({ tagName: 'INPUT' }), true);
+  assert.equal(L.isEditableTarget({ tagName: 'textarea' }), true);
+  assert.equal(L.isEditableTarget({ tagName: 'SELECT' }), true);
+  assert.equal(L.isEditableTarget({ tagName: 'DIV', isContentEditable: true }), true);
+  assert.equal(L.isEditableTarget({ tagName: 'DIV' }), false);
+  assert.equal(L.isEditableTarget({ tagName: 'BODY' }), false);
+  assert.equal(L.isEditableTarget({}), false);
+  assert.equal(L.isEditableTarget(), false);
+});
+
 test('bufferEvicted erkennt verlorenen Puffer an der Abspielposition', () => {
   assert.equal(
     L.bufferEvicted({ buffered: true, atOrigin: true, aheadBefore: 50, aheadAfter: 0 }),

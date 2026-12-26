@@ -1,5 +1,40 @@
 # Changelog
 
+## 1.13.0
+
+- **Aufräumen nach einem Fehler beim Rücksprung:** Wirft das Zurückspringen oder
+  das Verbuchen eine Ausnahme, wird der Sprung trotzdem beendet (Overlay weg,
+  Zustand frei, letzter Sprung „error“). Der Tab bleibt dadurch nicht mehr auf
+  „busy“ blockiert. Ein neuer Test deckt den Fall ab.
+- **Video-Element-Wechsel sofort erkannt:** Ein DOM-Beobachter hängt die Listener
+  an ein neues `<video>` sofort an, statt bis zu eine Sekunde auf den nächsten
+  Tick zu warten.
+- **Formularfelder zählen nicht als Nutzereingabe:** Tippen in Suche, Kommentaren
+  oder anderen Eingabefeldern wird nicht mehr als Player-Eingabe gewertet und
+  lässt einen laufenden Sprung unberührt.
+- **Nur noch HTTPS im Manifest:** Host-Berechtigungen und Content-Script-Regeln
+  gelten nur für `https://www.youtube.com/*` und `https://youtube.com/*`; die
+  Store-Unterlagen nennen dieselben Muster.
+- **Tests für die Verdrahtung in `content.js`:** Neuer Node-Test mit Fake-DOM und
+  steuerbaren Timern prüft Listener, Stall-Warnung, Video-Wechsel, Badge und
+  Tab-Pause. Die Engine-Tests decken jetzt auch das Aufräumen nach einer
+  Ausnahme und das automatische Fortsetzen (erfolgreich und verweigert) ab.
+- **Stabilerer YouTube-Test:** Seiten laden bei Bedarf mit frischer Navigation
+  neu, der Stall-Test wartet auf einen ruhigen Seitenstart und ein bereites
+  Video, der Nutzer-Seek im Füll-Test sendet eine echte Taste, und die
+  Tab-Pause wartet, bis kein Sprung mehr läuft. Der Auto-Resume wird nur
+  bestätigt, wenn YouTube die Wiedergabe nicht selbst gestört hat; den
+  Resume-Pfad decken die Engine-Tests für Erfolg und Verweigerung ab.
+- **Release-Prüfung erweitert:** Sie vergleicht die Struktur von `README.md` und
+  `README.de.md`, prüft „What's new“ auf die aktuelle Version und gleicht die
+  Host-Berechtigungen der Store-Unterlagen mit dem Manifest ab.
+- **Popup ohne doppelte Fallback-Texte:** Texte kommen nur noch aus den Locales;
+  die wiederholten deutschen Ersatztexte im Code sind entfernt.
+- **About-Seite aktualisiert:** Funktionen zu Formularfeldern und Video-Wechsel
+  ergänzt.
+- **Doku:** Hinweis auf Chrome for Testing in beiden READMEs (normales Chrome
+  ignoriert seit Version 137 `--load-extension`).
+
 ## 1.12.2
 
 - **Microsoft-Edge-Unterstützung:** Die Erweiterung nennt Edge in Manifest, Oberfläche und Anleitungen; das Store-Paket für die Microsoft Edge Add-ons liegt unter `store/edge/`.

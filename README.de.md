@@ -18,7 +18,7 @@ kurze, vorsichtige Sprünge, eine adaptive Sprungweite und ein Freeze-Frame-Over
 – ohne Downloads, ohne externe Server, ohne Telemetrie.
 
 [![tests](https://github.com/Henning-Rhoden/preload-plus/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Henning-Rhoden/preload-plus/actions/workflows/tests.yml)
-[![Version 1.12.2](https://img.shields.io/badge/version-1.12.2-blue)](manifest.json)
+[![Version 1.13.0](https://img.shields.io/badge/version-1.13.0-blue)](manifest.json)
 [![license](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE.md)
 [![Manifest V3](https://img.shields.io/badge/manifest-v3-8a2be2)](manifest.json)
 [![Chrome, Brave & Edge](https://img.shields.io/badge/browser-Chrome%20%7C%20Brave%20%7C%20Edge-f56a4a)](#installation)
@@ -99,6 +99,10 @@ vorhandenen Player nur dazu, mehr von dem zu laden, was ohnehin gestreamt wird.
   eines Sprungs wird respektiert; Seeks, die der Player selbst auslöst
   (Qualitätswechsel, Stream-Neustart), blockieren den Rücksprung nicht mehr –
   das Video bleibt nicht am fernen Pufferpunkt stehen
+- **Formularfelder zählen nicht als Eingabe** – Tippen in Suche, Kommentaren
+  oder anderen Eingabefeldern lässt einen laufenden Sprung unberührt
+- **Wechsel des Video-Elements sofort erkannt** – tauscht YouTube das `<video>`
+  aus, hängen die Listener sofort am neuen Element statt erst beim nächsten Tick
 - **Cooldown nach echten Nutzereingaben** (Seek, Play, Pause), um nicht zu stören
 - **Überspringt Werbung, Livestreams, Shorts und Videos unter zwei Minuten**
 - **Intelligenteres Vorladen bei unsichtbarem Video** (Hintergrund-Tab oder
@@ -161,8 +165,8 @@ Das Store-Paket für den Chrome Web Store (Listing, Checkliste,
 Dashboard-Felder, Privacy-Policy, Screenshots, Promo-Tile) liegt in `store/`.
 Das Edge-Paket mit Logo 300×300, Listing, Checkliste und
 Zertifizierungsangaben liegt in `store/edge/`. `npm run build` leert `dist/`
-und erzeugt zwei inhaltsgleiche Upload-ZIPs: `preload-plus-1.12.2-install.zip`
-und `preload-plus-1.12.2-edge-install.zip`; sie werden nicht ins Git gelegt.
+und erzeugt zwei inhaltsgleiche Upload-ZIPs: `preload-plus-1.13.0-install.zip`
+und `preload-plus-1.13.0-edge-install.zip`; sie werden nicht ins Git gelegt.
 Bis ein Listing live ist, die Erweiterung wie oben entpackt laden.
 
 ## Bedienung
@@ -402,15 +406,21 @@ Die Node-Tests prüfen Einstellungs-Validierung, Preset-Grenzen und -Erkennung,
 Manifest, Locale-Parität, Platzhalter und Map-Schlüssel, HTML-IDs, Dateiverweise,
 das Badge pro Tab, die reinen Puffer-, Sprung- und Timing-Berechnungen in
 `logic.js` (Watch-Seiten-Erkennung, Datensparmodus, Seek- und Play/Pause-Zuordnung),
-die Sprung-Engine in `preload.js` gegen ein nachgebautes Video sowie die
-Positivliste für übersetzte Auszeichnungen in `i18n.js`. Der Engine-Test deckt
-auch einen Player-internen Seek während eines Sprungs und einen echten
-Nutzer-Seek ab. Testdateien werden automatisch über `tests/*.test.js` gefunden. Die
+die Sprung-Engine in `preload.js` gegen ein nachgebautes Video, die Verdrahtung
+in `content.js` gegen eine Fake-DOM mit steuerbaren Timern (Video-Listener,
+Stall-Warnung, Video-Wechsel, Badge, Tab-Pause) sowie die Positivliste für
+übersetzte Auszeichnungen in `i18n.js`. Der Engine-Test deckt auch einen
+Player-internen Seek während eines Sprungs, einen echten Nutzer-Seek, das
+Aufräumen nach einer Ausnahme und das automatische Fortsetzen nach dem Füllen
+(erfolgreich und verweigert) ab. Testdateien werden automatisch über
+`tests/*.test.js` gefunden. Die
 Browsertests rendern die drei Seiten auf Deutsch und Englisch, prüfen die
 Füllzustände, den Fortschritt am Videoende, Datensparmodus-/Unsichtbar-Hinweise
 und die Preset-Umschaltung; sie brauchen ein lokales Brave oder Chrome (Pfad über
-`BROWSER_PATH`, Standard `brave-browser`). Die UI-Tests laufen in CI auf Node 22
-unter Xvfb und scheitern ohne Browser, statt still zu überspringen.
+`BROWSER_PATH`, Standard `brave-browser`). Marken-Chrome ab Version 137
+ignoriert `--load-extension`; für die Browsertests Brave, Chromium oder Chrome
+for Testing verwenden und `BROWSER_PATH` darauf setzen. Die UI-Tests laufen in CI
+auf Node 22 unter Xvfb und scheitern ohne Browser, statt still zu überspringen.
 `npm run test:e2e:youtube` prüft eine echte Watch-Seite (Netz nötig) auf
 Pufferwachstum, Auto-Resume, die Tab-Pause nach Reload, die Stall-Warnung und
 einen Nutzer-Seek während des Füllens; der Test bleibt manuell. Die

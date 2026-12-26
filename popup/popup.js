@@ -70,7 +70,7 @@ function fmt(seconds) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-function label(key, fallback) {
+function label(key) {
   return t(key) || fallback;
 }
 
@@ -109,7 +109,7 @@ function render(status) {
     els.progress.style.width = '0%';
     els.progressTrack.setAttribute('aria-valuenow', '0');
     els.fill.disabled = true;
-    els.fillLabel.textContent = label('fillBuffer', 'Puffer auffüllen');
+    els.fillLabel.textContent = label('fillBuffer');
     els.debug.hidden = true;
     const onWatch = Boolean(status && status.onWatchPage);
     const paused = Boolean(status && status.tabPaused);
@@ -117,16 +117,13 @@ function render(status) {
     els.tabPause.hidden = !onWatch && !paused;
     els.tabPause.disabled = false;
     els.tabPause.setAttribute('aria-pressed', String(Boolean(status && status.tabPaused)));
-    els.tabPauseLabel.textContent = label(
-      status && status.tabPaused ? 'resumeTab' : 'pauseTab',
-      status && status.tabPaused ? 'Tab wieder aktivieren' : 'Diesen Tab pausieren'
-    );
+    els.tabPauseLabel.textContent = label(status && status.tabPaused ? 'resumeTab' : 'pauseTab');
     if (!status) {
-      showHint(label('hintNoAccess', 'Kein Zugriff auf diesen Tab.'));
+      showHint(label('hintNoAccess'));
     } else if (!status.onWatchPage) {
-      showHint(label('hintOpenVideo', 'Öffne ein YouTube-Video.'));
+      showHint(label('hintOpenVideo'));
     } else {
-      showHint(label('hintStartPlayback', 'Noch kein Video gefunden.'));
+      showHint(label('hintStartPlayback'));
     }
     return;
   }
@@ -143,10 +140,7 @@ function render(status) {
   els.tabPause.hidden = !status.onWatchPage && !tabPaused;
   els.tabPause.disabled = false;
   els.tabPause.setAttribute('aria-pressed', String(tabPaused));
-  els.tabPauseLabel.textContent = label(
-    tabPaused ? 'resumeTab' : 'pauseTab',
-    tabPaused ? 'Tab wieder aktivieren' : 'Diesen Tab pausieren'
-  );
+  els.tabPauseLabel.textContent = label(tabPaused ? 'resumeTab' : 'pauseTab');
 
   function formatGain(fill) {
     if (!fill || !Number.isFinite(fill.gained)) return '';
@@ -160,103 +154,70 @@ function render(status) {
 
   if (!status.onWatchPage) {
     // z. B. Startseiten-Vorschau: Video vorhanden, aber kein Watch-Kontext
-    showHint(label('hintOpenVideo', 'Öffne ein YouTube-Video.'));
+    showHint(label('hintOpenVideo'));
   } else if (status.stalled) {
     showHint(
-      label(
-        'hintStalled',
-        'Die Wiedergabe stockt – der Puffer ist knapp. „Puffer auffüllen“ hilft.'
-      )
+      label('hintStalled')
     );
   } else if (status.lowBuffer) {
     showHint(
-      label(
-        'hintLowBuffer',
-        'Puffer wird knapp – weniger als 15 Sekunden. „Puffer auffüllen“ hilft.'
-      )
+      label('hintLowBuffer')
     );
   } else if (tabPaused && !fillable) {
     showHint(
-      label(
-        'hintTabPausedNotFillable',
-        'Automatisches Vorladen ist für diesen Tab pausiert. Livestreams, Kurzvideos und Werbung lassen sich nicht vorladen.'
-      )
+      label('hintTabPausedNotFillable')
     );
   } else if (!fillable) {
     showHint(
-      label('hintNotFillable', 'Livestreams, Kurzvideos und Werbung lassen sich nicht vorladen.')
+      label('hintNotFillable')
     );
   } else if (recentFill && status.lastFill.resumed === false) {
     // Der Puffer ist gefüllt, aber der Player blieb pausiert – das ist die
     // wichtigere Information als "voll" oder "teilweise".
     showHint(
-      label(
-        'hintResumeFailed',
-        'Puffer gefüllt, aber die Wiedergabe läuft nicht weiter – bitte Play drücken.'
-      )
+      label('hintResumeFailed')
     );
   } else if (recentFill && status.lastFill.result === 'full') {
     showHint(
-      label('hintFillFull', 'Puffer voll') + formatGain(status.lastFill)
+      label('hintFillFull') + formatGain(status.lastFill)
     );
   } else if (status.bufferLimit && !busy) {
     // Bewusst als Hinweis formuliert: Die Erkennung ist eine Heuristik.
     showHint(
-      label(
-        'hintBufferLimit',
-        'Der Browser nimmt vermutlich keinen weiteren Puffer an (Speicherlimit, oft ca. 150 MB).'
-      )
+      label('hintBufferLimit')
     );
   } else if (recentFill && status.lastFill.result === 'partial') {
     showHint(
-      label('hintFillPartial', 'Füllen beendet – nur teilweise gefüllt') +
+      label('hintFillPartial') +
         formatGain(status.lastFill)
     );
   } else if (tabPaused && full) {
     showHint(
-      label(
-        'hintTabPausedFull',
-        'Automatisches Vorladen ist für diesen Tab pausiert. Zielpuffer bereits erreicht.'
-      )
+      label('hintTabPausedFull')
     );
   } else if (tabPaused) {
     showHint(
-      label(
-        'hintTabPaused',
-        'Automatisches Vorladen ist für diesen Tab pausiert. Manuelles Füllen bleibt möglich.'
-      )
+      label('hintTabPaused')
     );
   } else if (full && status.targetCapped && !busy) {
     // Das eingestellte Ziel ist länger als das restliche Video. "Zielpuffer
     // erreicht" würde hier fälschlich einen unerreichbaren Wert suggerieren.
     showHint(
-      label(
-        'hintVideoEnd',
-        'Videoende – der Puffer ist bis zum Ende vollständig.'
-      )
+      label('hintVideoEnd')
     );
   } else if (full && !busy) {
-    showHint(label('hintFull', 'Zielpuffer erreicht.'));
+    showHint(label('hintFull'));
   } else if (status.reason === 'data-saver') {
     showHint(
-      label(
-        'hintDataSaver',
-        'Datensparmodus oder sehr langsame Verbindung – automatisches Vorladen ist pausiert. Manuelles Füllen bleibt möglich.'
-      )
+      label('hintDataSaver')
     );
   } else if (status.reason === 'hidden') {
     showHint(
-      label(
-        'hintHidden',
-        'Das Video ist nicht sichtbar – automatisches Vorladen ist aus. In den Einstellungen „Auch vorladen, wenn das Video nicht sichtbar ist“ aktivieren.'
-      )
+      label('hintHidden')
     );
   } else if (status.reason === 'paused-only') {
     showHint(
-      label(
-        'hintPauseOnly',
-        'Während der Wiedergabe wird nicht vorgepuffert. „Puffer auffüllen“ pausiert für den Fülllauf (bis zu etwa 60 s), füllt nach und spielt weiter.'
-      )
+      label('hintPauseOnly')
     );
   } else {
     els.hint.hidden = true;
@@ -264,10 +225,10 @@ function render(status) {
 
   els.fill.disabled = !status.onWatchPage || busy || !fillable || full;
   els.fillLabel.textContent = busy
-    ? label('filling', 'Puffer wird gefüllt …')
+    ? label('filling')
     : full
-      ? label('fillFull', 'Puffer voll')
-      : label('fillBuffer', 'Puffer auffüllen');
+      ? label('fillFull')
+      : label('fillBuffer');
 
   const ahead = status.bufferedAhead;
   const target = status.targetSeconds;
@@ -292,13 +253,10 @@ function render(status) {
   els.hop.textContent = `${status.effectiveHop ?? '–'} s`;
   els.player.textContent =
     status.hasVideo
-      ? label('playerFound', 'erkannt')
-      : label('playerMissing', 'nicht gefunden');
-  els.state.textContent = label(
-    REASON_KEYS[status.reason] || 'reasonIdle',
-    status.reason || 'bereit'
-  );
-  els.jump.textContent = label(JUMP_KEYS[status.lastJump] || 'jumpNone', '–');
+      ? label('playerFound')
+      : label('playerMissing');
+  els.state.textContent = label(REASON_KEYS[status.reason] || 'reasonIdle');
+  els.jump.textContent = label(JUMP_KEYS[status.lastJump] || 'jumpNone');
   // Netzwerkzustand und Ladezustand des Videos: zeigt, ob der Browser
   // ueberhaupt noch Daten nachlaedt.
   const NET_KEYS = {
@@ -308,14 +266,14 @@ function render(status) {
     3: 'networkNoSource'
   };
   els.network.textContent = status.hasVideo
-    ? `${label(NET_KEYS[status.network] || 'networkEmpty', '–')} · ${status.ready ?? '–'}`
+    ? `${label(NET_KEYS[status.network] || 'networkEmpty')} · ${status.ready ?? '–'}`
     : '–';
   els.hopTime.textContent =
     Number.isFinite(status.hopMs) ? `${(status.hopMs / 1000).toFixed(1)} s` : '–';
   els.noGainRow.hidden = !(status.noGain > 0);
   els.noGain.textContent = String(status.noGain ?? 0);
   els.lockRow.hidden = !status.hopLocked;
-  els.locked.textContent = status.hopLocked ? label('adjusted', 'angepasst') : '';
+  els.locked.textContent = status.hopLocked ? label('adjusted') : '';
 }
 
 let refreshing = false;
@@ -340,7 +298,7 @@ els.toggle.addEventListener('change', async () => {
 
 els.fill.addEventListener('click', async () => {
   els.fill.disabled = true;
-  els.fillLabel.textContent = label('filling', 'Puffer wird gefüllt …');
+  els.fillLabel.textContent = label('filling');
   await send('fillBuffer');
   // Der Status steuert ab jetzt Label und Freigabe (manualPreload).
   refresh();

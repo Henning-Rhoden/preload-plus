@@ -15,9 +15,11 @@ test('Manifest ist MV3 mit minimalen Rechten', () => {
   assert.equal(manifest.default_locale, 'en');
   assert.deepEqual(manifest.permissions, ['storage']);
   assert.deepEqual(manifest.host_permissions, [
-    '*://www.youtube.com/*',
-    '*://youtube.com/*'
+    'https://www.youtube.com/*',
+    'https://youtube.com/*'
   ]);
+  // Nur HTTPS: Das Manifest darf keine unverschlüsselten Aufrufe erlauben.
+  assert.ok(manifest.content_scripts[0].matches.every((match) => match.startsWith('https://')));
   assert.equal(manifest.minimum_chrome_version, '102');
   assert.ok(manifest.background && manifest.background.service_worker);
   assert.equal(manifest.version, readJson('package.json').version);
