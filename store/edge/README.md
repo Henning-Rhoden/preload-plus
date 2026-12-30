@@ -1,12 +1,12 @@
-# Preload+ 1.13.0 – Microsoft Edge Add-ons package
+# Preload+ 1.13.1 – Microsoft Edge Add-ons package
 
 Everything needed for the Microsoft Edge Add-ons listing and upload lives in
 this folder together with the shared screenshots and promo graphics in
 `store/`.
 
 The Edge package has the same contents as the Chrome package and an extra Edge
-file name. `npm run build` writes both `dist/preload-plus-1.13.0-install.zip`
-and `dist/preload-plus-1.13.0-edge-install.zip`; `dist/` is cleaned on every
+file name. `npm run build` writes both `dist/preload-plus-1.13.1-install.zip`
+and `dist/preload-plus-1.13.1-edge-install.zip`; `dist/` is cleaned on every
 build and is not committed. `store/` stays the Chrome Web Store package.
 
 ## Contents
@@ -34,7 +34,7 @@ build and is not committed. `store/` stays the Chrome Web Store package.
    <https://partner.microsoft.com/dashboard/microsoftedge/> with a Microsoft
    account and register for the Microsoft Edge program. Registration is free.
 3. **Build the ZIP.** Run `npm run build`; upload
-   `dist/preload-plus-1.13.0-edge-install.zip` in Partner Center under
+   `dist/preload-plus-1.13.1-edge-install.zip` in Partner Center under
    **New extension** (or **New submission** for an update). Wait for package
    validation.
 4. **Properties.** Category **Productivity**, support contact
@@ -58,12 +58,12 @@ build and is not committed. `store/` stays the Chrome Web Store package.
 ## Check before uploading
 
 - Rebuild the ZIP after any code change: `npm run build`. Upload
-  `dist/preload-plus-1.13.0-edge-install.zip`; it is not stored in Git.
+  `dist/preload-plus-1.13.1-edge-install.zip`; it is not stored in Git.
 - The ZIP has `manifest.json` at its root and contains no `store/`, `tests/`,
   `.git/` or `node_modules/`.
 - `npm run check:release` passes; it checks the version, screenshots, graphics
   and Store templates.
-- Screenshots show version 1.13.0. The popup/options images are shared with the
+- Screenshots show version 1.13.1. The popup/options images are shared with the
   Chrome package and can be regenerated with `xvfb-run -a npm run screenshots`.
 - The privacy URL is reachable without a login.
 - Contact email `rhodenhenning@gmail.com` is verified in the Microsoft account.

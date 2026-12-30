@@ -76,6 +76,10 @@ test('Popup zeigt Puffer-voll-, Teilfüll- und Nicht-vorladbar-Zustand', { skip 
   assert.equal(idle.disabled, false);
   assert.equal(idle.version, `v${version}`, 'Version kommt aus dem Manifest');
 
+  // Fehlt eine Übersetzung, zeigt das Popup den Schlüssel statt abzustürzen.
+  const missingLabel = await popup.evaluate("label('__does_not_exist__')");
+  assert.equal(missingLabel, '__does_not_exist__');
+
   const full = await popup.evaluate(render({ ...BASE, bufferedAhead: 240, full: true }));
   assert.equal(full.label, 'Puffer voll');
   assert.equal(full.disabled, true);

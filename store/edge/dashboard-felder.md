@@ -1,4 +1,4 @@
-# Partner-Center-Felder – Preload+ 1.13.0 (Microsoft Edge Add-ons)
+# Partner-Center-Felder – Preload+ 1.13.1 (Microsoft Edge Add-ons)
 
 Werte zum direkten Übernehmen in das Microsoft Edge Add-ons Partner Center.
 
@@ -7,7 +7,7 @@ Werte zum direkten Übernehmen in das Microsoft Edge Add-ons Partner Center.
 | Feld | Wert |
 | --- | --- |
 | Name | `Preload+` (aus `manifest.json`) |
-| Version | `1.13.0` |
+| Version | `1.13.1` |
 | Kurzbeschreibung | aus `manifest.json` (`extDescription`), DE/EN |
 | Kategorie | `Productivity` |
 | Sprachen | `Deutsch`, `English` |
@@ -30,7 +30,7 @@ Werte zum direkten Übernehmen in das Microsoft Edge Add-ons Partner Center.
 | Small Promotional Tile | `../assets/promo-440x280.png` (440×280, optional) |
 | Large Promotional Tile | `../assets/marquee-1400x560.png` (1400×560, optional) |
 | Suchbegriffe | `youtube`, `buffer`, `preload`, `preloading`, `video buffer`, `slow connection`, `buffering` (max. 7 Begriffe, je ≤ 30 Zeichen, zusammen ≤ 21 Wörter) |
-| „What's new“ | Abschnitt „What's new in 1.13.0“ / „Was ist neu in 1.13.0“ aus `listing.md` |
+| „What's new“ | Abschnitt „What's new in 1.13.1“ / „Was ist neu in 1.13.1“ aus `listing.md` |
 
 ## Privacy-Tab
 
@@ -44,6 +44,6 @@ Werte zum direkten Übernehmen in das Microsoft Edge Add-ons Partner Center.
 
 ## Paket
 
-- Upload-Datei: `dist/preload-plus-1.13.0-edge-install.zip` (mit `npm run build` erzeugen)
+- Upload-Datei: `dist/preload-plus-1.13.1-edge-install.zip` (mit `npm run build` erzeugen)
 - Gleiches Manifest-V3-Paket wie für Chrome/Brave; keine Edge-spezifischen Dateien nötig.
 - Das ZIP wird nicht ins Git gelegt.

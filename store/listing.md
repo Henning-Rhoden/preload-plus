@@ -42,12 +42,12 @@ Copy the blocks below into the Developer Dashboard.
 ### What's new (500 characters max)
 
 ```
-What's new in 1.13.0
+What's new in 1.13.1
 
-• Cleanup after a failed return seek: the hop always ends, so the tab no longer stays stuck on "busy".
-• Listeners re-attach instantly when YouTube swaps the video element.
-• Typing in search, comment and other form fields no longer counts as player input.
-• Host permissions now HTTPS-only for YouTube.
+• Popup no longer crashes when a translation is missing; it shows the text key instead.
+• Download ZIPs are now compressed (DEFLATE) and smaller.
+• Version headers in all scripts match the manifest, checked by a test.
+• More robust live test for user seeks; README, About and changelog updated.
 ```
 
 ---
@@ -198,10 +198,10 @@ und Demo im Ordner; der Store erlaubt höchstens fünf Screenshots.
 ## „Was ist neu?“ (max. 500 Zeichen)
 
 ```
-Neu in 1.13.0
+Neu in 1.13.1
 
-• Aufräumen nach einem fehlgeschlagenen Rücksprung: Der Sprung endet immer, der Tab bleibt nicht mehr auf „busy“ hängen.
-• Listener hängen sofort am neuen Video-Element, wenn YouTube es austauscht.
-• Tippen in Suche, Kommentaren oder anderen Formularfeldern zählt nicht mehr als Player-Eingabe.
-• Host-Berechtigungen nur noch für HTTPS.
+• Popup stürzt bei fehlender Übersetzung nicht mehr ab und zeigt stattdessen den Schlüsselnamen.
+• Download-ZIPs sind jetzt komprimiert (DEFLATE) und kleiner.
+• Versionsköpfe in allen Skripten passen jetzt zum Manifest – per Test geprüft.
+• Robusterer Live-Test für Nutzer-Seek; README, About und Changelog aktualisiert.
 ```

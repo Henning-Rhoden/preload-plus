@@ -1,4 +1,4 @@
-/* Preload+ – Puffer- und Timing-Berechnungen (v1.12.0)
+/* Preload+ – Puffer- und Timing-Berechnungen (v1.13.1)
  *
  * Wird als Content-Script VOR content.js geladen. Die Datei enthält bewusst
  * nur reine Funktionen ohne DOM-, Timer- oder chrome.*-Zugriff, damit die

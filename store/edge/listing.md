@@ -11,7 +11,7 @@ Beschreibungen sind auf Deutsch und Englisch; die Kurzbeschreibung kommt aus
 ## Gemeinsame Felder
 
 - **Extension name:** Preload+
-- **Version:** 1.13.0
+- **Version:** 1.13.1
 - **Category:** Productivity
 - **Languages:** German, English
 - **Website:** optional (leer lassen oder GitHub-Repo eintragen)
@@ -115,13 +115,13 @@ No telemetry, no analytics, no external servers. Settings are stored in the brow
 5. `screenshots/en/05-video-end.jpg` – "Buffered to the end of the video"
 6. `screenshots/en/06-buffer-limit.jpg` – "More buffer is not always possible"
 
-### What's new in 1.13.0
+### What's new in 1.13.1
 
 ```
-• Cleanup after a failed return seek: the hop always ends, so the tab no longer stays stuck on "busy".
-• Listeners re-attach instantly when YouTube swaps the video element.
-• Typing in search, comment and other form fields no longer counts as player input.
-• Host permissions now HTTPS-only for YouTube.
+• Popup no longer crashes when a translation is missing; it shows the text key instead.
+• Download ZIPs are now compressed (DEFLATE) and smaller.
+• Version headers in all scripts match the manifest, checked by a test.
+• More robust live test for user seeks; README, About and changelog updated.
 ```
 
 ---
@@ -178,11 +178,11 @@ Keine Telemetrie, keine Analyse, keine externen Server. Einstellungen liegen im 
 5. `screenshots/de/05-video-end.jpg` – „Bis zum Videoende durchgepuffert“
 6. `screenshots/de/06-buffer-limit.jpg` – „Mehr Puffer geht nicht immer“
 
-### Was ist neu in 1.13.0
+### Was ist neu in 1.13.1
 
 ```
-• Aufräumen nach einem fehlgeschlagenen Rücksprung: Der Sprung endet immer, der Tab bleibt nicht mehr auf „busy“ hängen.
-• Listener hängen sofort am neuen Video-Element, wenn YouTube es austauscht.
-• Tippen in Suche, Kommentaren oder anderen Formularfeldern zählt nicht mehr als Player-Eingabe.
-• Host-Berechtigungen nur noch für HTTPS.
+• Popup stürzt bei fehlender Übersetzung nicht mehr ab und zeigt stattdessen den Schlüsselnamen.
+• Download-ZIPs sind jetzt komprimiert (DEFLATE) und kleiner.
+• Versionsköpfe in allen Skripten passen jetzt zum Manifest – per Test geprüft.
+• Robusterer Live-Test für Nutzer-Seek; README, About und Changelog aktualisiert.
 ```

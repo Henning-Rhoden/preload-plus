@@ -1,4 +1,4 @@
-/* Preload+ – Popup (v1.12.0) */
+/* Preload+ – Popup (v1.13.1) */
 
 const { DEFAULTS } = globalThis.YTP;
 const { t } = globalThis.I18N;
@@ -71,7 +71,8 @@ function fmt(seconds) {
 }
 
 function label(key) {
-  return t(key) || fallback;
+  // Fehlt eine Übersetzung, bleibt das Popup bedienbar und zeigt den Schlüssel.
+  return t(key) || key;
 }
 
 async function activeTab() {

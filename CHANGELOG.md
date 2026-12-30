@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.13.1
+
+- **Popup stürzt bei fehlender Übersetzung nicht mehr ab:** `label()` griff auf
+  eine nicht definierte Variable `fallback` zu (`ReferenceError`). Fehlt ein
+  Text, zeigt das Popup jetzt den Schlüsselnamen; ein Browser-Test prüft das.
+- **Versionsköpfe aktualisiert:** Alle Skripte nennen im Kopf die aktuelle
+  Version 1.13.1. Ein Node-Test gleicht die Kopfzeilen mit `manifest.json` ab.
+- **Kleinere Download-ZIPs:** `npm run build` komprimiert die Einträge jetzt mit
+  DEFLATE; bereits komprimierte PNGs bleiben unkomprimiert (STORE). Beide ZIPs
+  bleiben inhaltsgleich und werden weiterhin nach dem Schreiben geprüft.
+- **Stabilerer Nutzer-Seek-Test:** Der Live-Test merkt sich das Video-Element
+  und beobachtet die Position über einen kurzen Zeitraum. Tauscht YouTube das
+  Element aus oder setzt der Player die Wiedergabe neu auf, wird das als
+  Diagnose gemeldet statt als Fehler der Erweiterung.
+- **About-Seite:** Funktionspunkt zu stabiler Oberfläche bei fehlenden
+  Übersetzungen ergänzt.
+- **Doku & Screenshots:** Screenshots neu erzeugt (Version 1.13.1), Store-Texte,
+  Checklisten, Dashboard-Felder und READMEs auf 1.13.1 aktualisiert.
+
 ## 1.13.0
 
 - **Aufräumen nach einem Fehler beim Rücksprung:** Wirft das Zurückspringen oder

@@ -461,6 +461,9 @@
   "feature22": {
     "message": "Erkennt sofort, wenn YouTube das Video-Element austauscht, und hängt die Listener ohne Verzögerung neu an"
   },
+  "feature23": {
+    "message": "Stabile Oberfläche: Fehlt eine Übersetzung, bleibt das Popup bedienbar statt abzustürzen"
+  },
   "networkLabel": {
     "message": "Netz"
   },

@@ -1,5 +1,5 @@
 /*
- * Preload+ – Content Script (v1.12.0)
+ * Preload+ – Content Script (v1.13.1)
  *
  * Verdrahtung auf der YouTube-Seite: Video erkennen, echte Nutzereingaben
  * beobachten, Einstellungen und Tab-Pause laden, Ticker und Nachrichten.

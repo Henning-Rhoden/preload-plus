@@ -18,7 +18,7 @@ adaptive hop size and a freeze-frame overlay – no downloads, no external serve
 no telemetry.
 
 [![tests](https://github.com/Henning-Rhoden/preload-plus/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Henning-Rhoden/preload-plus/actions/workflows/tests.yml)
-[![Version 1.13.0](https://img.shields.io/badge/version-1.13.0-blue)](manifest.json)
+[![Version 1.13.1](https://img.shields.io/badge/version-1.13.1-blue)](manifest.json)
 [![license](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE.md)
 [![Manifest V3](https://img.shields.io/badge/manifest-v3-8a2be2)](manifest.json)
 [![Chrome, Brave & Edge](https://img.shields.io/badge/browser-Chrome%20%7C%20Brave%20%7C%20Edge-f56a4a)](#installation)
@@ -158,8 +158,8 @@ The Chrome Web Store package (listing, checklist, dashboard fields, privacy
 policy, screenshots, promo tile) lives in `store/`. The Edge package with a
 300×300 logo, listing, checklist and certification notes lives in
 `store/edge/`. `npm run build` cleans `dist/` and writes two identical upload
-ZIPs: `preload-plus-1.13.0-install.zip` and
-`preload-plus-1.13.0-edge-install.zip`; they are not committed. Until a listing
+ZIPs: `preload-plus-1.13.1-install.zip` and
+`preload-plus-1.13.1-edge-install.zip`; they are not committed. Until a listing
 is live, install the extension unpacked as described above.
 
 ## Usage

@@ -30,6 +30,25 @@ test('die Version ist überall gleich', () => {
     }
   }
   assert.ok(read('CHANGELOG.md').includes(`## ${version}`));
+
+  // Auch die Kommentar-Köpfe der Skripte sollen zur Manifest-Version passen.
+  const scripts = [
+    'background/service-worker.js',
+    'content/settings.js',
+    'content/logic.js',
+    'content/preload.js',
+    'content/content.js',
+    'popup/i18n.js',
+    'popup/popup.js',
+    'options/options.js',
+    'options/about.js'
+  ];
+  for (const file of scripts) {
+    const head = read(file).split('\n').slice(0, 3).join('\n');
+    const match = head.match(/\(v(\d+\.\d+\.\d+)\)/);
+    assert.ok(match, `${file}: Versionskopf fehlt`);
+    assert.equal(match[1], version, `${file}: Kopf nennt v${match[1]}`);
+  }
 });
 
 test('keine Debug-Reste und keine Testhaken im Code', () => {

@@ -18,7 +18,7 @@ kurze, vorsichtige Sprünge, eine adaptive Sprungweite und ein Freeze-Frame-Over
 – ohne Downloads, ohne externe Server, ohne Telemetrie.
 
 [![tests](https://github.com/Henning-Rhoden/preload-plus/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Henning-Rhoden/preload-plus/actions/workflows/tests.yml)
-[![Version 1.13.0](https://img.shields.io/badge/version-1.13.0-blue)](manifest.json)
+[![Version 1.13.1](https://img.shields.io/badge/version-1.13.1-blue)](manifest.json)
 [![license](https://img.shields.io/badge/license-GPL--3.0-green)](LICENSE.md)
 [![Manifest V3](https://img.shields.io/badge/manifest-v3-8a2be2)](manifest.json)
 [![Chrome, Brave & Edge](https://img.shields.io/badge/browser-Chrome%20%7C%20Brave%20%7C%20Edge-f56a4a)](#installation)
@@ -165,8 +165,8 @@ Das Store-Paket für den Chrome Web Store (Listing, Checkliste,
 Dashboard-Felder, Privacy-Policy, Screenshots, Promo-Tile) liegt in `store/`.
 Das Edge-Paket mit Logo 300×300, Listing, Checkliste und
 Zertifizierungsangaben liegt in `store/edge/`. `npm run build` leert `dist/`
-und erzeugt zwei inhaltsgleiche Upload-ZIPs: `preload-plus-1.13.0-install.zip`
-und `preload-plus-1.13.0-edge-install.zip`; sie werden nicht ins Git gelegt.
+und erzeugt zwei inhaltsgleiche Upload-ZIPs: `preload-plus-1.13.1-install.zip`
+und `preload-plus-1.13.1-edge-install.zip`; sie werden nicht ins Git gelegt.
 Bis ein Listing live ist, die Erweiterung wie oben entpackt laden.
 
 ## Bedienung

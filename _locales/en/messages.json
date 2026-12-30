@@ -461,6 +461,9 @@
   "feature22": {
     "message": "Detects immediately when YouTube swaps the video element and re-attaches the listeners without delay"
   },
+  "feature23": {
+    "message": "Resilient interface: a missing translation keeps the popup usable instead of crashing"
+  },
   "networkLabel": {
     "message": "Network"
   },

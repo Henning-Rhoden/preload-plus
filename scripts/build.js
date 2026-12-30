@@ -12,6 +12,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const zlib = require('node:zlib');
 
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
@@ -70,7 +71,10 @@ function dosDateTime(date) {
   return { time, day };
 }
 
-/** Ein ZIP mit STORE-Einträgen (die PNGs sind bereits komprimiert). */
+/**
+ * Ein ZIP mit DEFLATE-Einträgen. Bereits gepackte Daten (PNG) bleiben
+ * unkomprimiert, wenn DEFLATE sie nicht kleiner macht.
+ */
 function createZip(entries, date = new Date()) {
   const { time, day } = dosDateTime(date);
   const localParts = [];
@@ -81,31 +85,34 @@ function createZip(entries, date = new Date()) {
     const name = Buffer.from(entry.name, 'utf8');
     const data = entry.data;
     const crc = crc32(data);
+    const deflated = zlib.deflateRawSync(data, { level: 9 });
+    const method = deflated.length < data.length ? 8 : 0;
+    const stored = method === 8 ? deflated : data;
 
     const local = Buffer.alloc(30);
     local.writeUInt32LE(0x04034b50, 0);
     local.writeUInt16LE(20, 4);
     local.writeUInt16LE(0x0800, 6); // Namen sind UTF-8.
-    local.writeUInt16LE(0, 8); // STORE
+    local.writeUInt16LE(method, 8); // 8 = DEFLATE, 0 = STORE
     local.writeUInt16LE(time, 10);
     local.writeUInt16LE(day, 12);
     local.writeUInt32LE(crc, 14);
-    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(stored.length, 18);
     local.writeUInt32LE(data.length, 22);
     local.writeUInt16LE(name.length, 26);
     local.writeUInt16LE(0, 28);
-    localParts.push(local, name, data);
+    localParts.push(local, name, stored);
 
     const central = Buffer.alloc(46);
     central.writeUInt32LE(0x02014b50, 0);
     central.writeUInt16LE(0x031e, 4); // Unix, Version 3.0
     central.writeUInt16LE(20, 6);
     central.writeUInt16LE(0x0800, 8);
-    central.writeUInt16LE(0, 10);
+    central.writeUInt16LE(method, 10);
     central.writeUInt16LE(time, 12);
     central.writeUInt16LE(day, 14);
     central.writeUInt32LE(crc, 16);
-    central.writeUInt32LE(data.length, 20);
+    central.writeUInt32LE(stored.length, 20);
     central.writeUInt32LE(data.length, 24);
     central.writeUInt16LE(name.length, 28);
     central.writeUInt16LE(0, 30);
@@ -116,7 +123,7 @@ function createZip(entries, date = new Date()) {
     central.writeUInt32LE(offset, 42);
     centralParts.push(central, name);
 
-    offset += local.length + name.length + data.length;
+    offset += local.length + name.length + stored.length;
   }
 
   const centralBuffer = Buffer.concat(centralParts);
@@ -153,7 +160,9 @@ function readZipEntries(buffer) {
     const commentLength = buffer.readUInt16LE(cursor + 32);
     const name = buffer.subarray(cursor + 46, cursor + 46 + nameLength).toString('utf8');
     const compressedSize = buffer.readUInt32LE(cursor + 20);
-    entries.push({ name, size: compressedSize });
+    const size = buffer.readUInt32LE(cursor + 24);
+    const method = buffer.readUInt16LE(cursor + 10);
+    entries.push({ name, size, compressedSize, method });
     cursor += 46 + nameLength + extraLength + commentLength;
   }
   return entries;
